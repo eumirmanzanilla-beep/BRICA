@@ -4,14 +4,14 @@
 **Fecha:** 2026-11-25  
 **Estado:** Propuesto  
 **Spec:** [spec.md](spec.md) · **Seguimiento:** [review.md](review.md)  
-**Autorización / límites:** el usuario autorizó redactar la spec, el plan y el seguimiento en una rama nueva desde la rama anterior. Implementación, decisiones de negocio, dependencias, migraciones, commits, push y despliegue requieren autorización posterior.
+**Autorización / límites:** el usuario confirmó las decisiones funcionales D-001 a D-012 y solicitó hacer efectiva la spec en `docs/spec-003-integrated`. El plan de implementación, las dependencias, migraciones, commits, push y despliegue requieren autorización posterior.
 
 ## 1. Resultado, alcance y fuentes
 
 - **Resultado:** elaborar DOCX para una obra con valores resueltos y versiones fijadas, conservando historial y acceso autorizado.
-- **Incluido / excluido:** véase alcance de `spec.md`; borradores, revisión y descarga requieren concretar decisiones abiertas. Estimaciones, etapas, PDF y extracción adicional quedan excluidos.
+- **Incluido / excluido:** véase alcance de `spec.md`; borradores, revisión renderizada, sustituciones y descarga individual/múltiple están incluidos. Estimaciones, etapas, PDF y extracción adicional quedan excluidos.
 - **Fuentes:** ERS, DAS, Diccionario, Constitución, spec 001, README de módulos, código de `documents`, analizador Python y migraciones. Los README documentan árboles objetivo, no garantizan implementación.
-- **Rama/estado observado:** `docs/spec-003-document-generation`, creada desde `fix/spec-002-source-extraction`; se preservan `.impeccable/`, `.opencode/commands/impeccable.md` y `.opencode/skills/`, sin seguimiento y ajenos al cambio. La base no es `main` por indicación expresa; no se conoce issue.
+- **Rama/estado observado:** `docs/spec-003-integrated`, basada en `integration/spec-002-visual`, tenía el árbol de trabajo limpio antes de incorporar los acuerdos. La propuesta inicial se elaboró en `docs/spec-003-document-generation`; en aquel árbol se preservaron `.impeccable/`, `.opencode/commands/impeccable.md` y `.opencode/skills/`, sin seguimiento y ajenos al cambio. No se conoce issue.
 
 ## 2. Diagnóstico del repositorio
 
@@ -29,19 +29,24 @@
 
 | ID | Decisión / alternativa | Pros y riesgos | Estado / aprobador / fecha |
 |---|---|---|---|
-| D-001 | Reutilizar o ampliar permisos documentales frente a permisos específicos. | Menos cambios frente a separación de privilegios. | Pendiente / responsable / — |
-| D-002 | Fijar valores al inicio o al confirmar, o combinar instantánea y detección de cambios. | Reproducibilidad frente a frescura y concurrencia. | Pendiente / responsable / — |
-| D-003 | Vista previa DOCX renderizada o revisión estructurada; exportación de borradores. | Fidelidad frente a complejidad y archivos temporales. | Pendiente / responsable / — |
-| D-004 | Política de opcionales, inválidos y plantillas estáticas. | Evita contenido ambiguo; requiere criterio de negocio. | Pendiente / responsable / — |
-| D-005 | Estados, control optimista, idempotencia y recuperación de errores parciales. | Integridad frente a complejidad transaccional. | Pendiente / responsable / — |
-| D-006 | Descarga individual o múltiple y política histórica/retención. | Usabilidad frente a límites y privacidad. | Pendiente / responsable / — |
-| D-007 | Captura adicional y precedencia frente a datos de origen. | Flexibilidad frente a discrepancias y trazabilidad. | Pendiente / responsable / — |
+| D-001 | Permisos separados; Gerencial y Administrativo todos, Practicante consulta/elabora, Invitado sin acceso. | Menor privilegio; requiere asignaciones y pruebas. | Decidido / usuario / 2026-11-25 |
+| D-002 | Instantánea revisada y nueva revisión ante cambios en origen. | Trazabilidad; requiere control concurrente. | Decidido / usuario / 2026-11-25 |
+| D-003 | Vista previa renderizada; descarga de borradores identificados, restringida al permiso de descarga. | Fidelidad; requiere solución visual y manejo seguro. | Decidido / usuario / 2026-11-25 |
+| D-004 | Reglas estrictas para inválidos/marcadores; opcionales vacíos advertidos y estáticos admitidos. | Evita errores; puede requerir corrección en origen. | Decidido / usuario / 2026-11-25 |
+| D-005 | Revisión optimista, prevención de duplicados y recuperación explícita. | Protege integridad; exige diseño transaccional. | Decidido / usuario / 2026-11-25 |
+| D-006 | Descarga individual/múltiple e historial tras baja lógica. | Usabilidad y trazabilidad; formato, límites y retención pendientes. | Decidido / usuario / 2026-11-25 |
+| D-007 | Sustitución justificada para generación, incluida propuesta de Practicante; revisión al confirmar. | Flexibilidad con trazabilidad; puede diferir de la fuente. | Decidido / usuario / 2026-11-25 |
+| D-008 | Vista previa interna; seleccionar tecnología tras prueba de viabilidad y fidelidad. | Conserva flujo y evita anticipar dependencias; requiere evaluación. | Decidido / usuario / 2026-11-25 |
+| D-009 | ZIP completo o fallo sin entrega parcial. | Protege integridad; un fallo bloquea esa descarga. | Decidido / usuario / 2026-11-25 |
+| D-010 | Límites de cantidad y tamaño configurables, con valores determinados mediante pruebas. | Protege recursos; requiere evidencia para valores iniciales. | Decidido / usuario / 2026-11-25 |
+| D-011 | Filtro o sección de obras dadas de baja; historial autorizado en solo lectura. | Permite consulta histórica; requiere interfaz y consultas. | Decidido / usuario / 2026-11-25 |
+| D-012 | Retención indefinida sin eliminación automática hasta aprobar política y procedimiento. | Preserva historial; aumenta necesidades de almacenamiento. | Decidido / usuario / 2026-11-25 |
 | T-001 | Evaluar reutilizar `docxtpl` y restricciones actuales frente a otro motor. | Aprovecha infraestructura, pero renderizado seguro y fidelidad deben comprobarse; dependencia nueva requiere autorización. | Propuesto / sin aprobador / — |
 
 ## 4. Diseño y cambios previstos
 
 - **Flujo entre módulos/capas:** JavaFX solicita selección y resolución al servidor; una aplicación de generación valida permisos y selección, fija versiones, gestiona elaboración y delega renderizado/almacenamiento a puertos. `documents` continúa siendo dueño de configuración y resolución.
-- **Contratos API/UI:** operaciones para iniciar, consultar, guardar, revisar, confirmar, listar y descargar, sujetas a decisiones; DTO propios y errores compatibles con `ProblemDetail`. No fijar rutas, verbos ni estados HTTP sin diseño aprobado.
+- **Contratos API/UI:** operaciones para iniciar, consultar, guardar, revisar, confirmar, listar y descargar, incluidos origen/sustitución/motivo y control de revisión; vista previa interna, ZIP completo y acceso histórico de solo lectura por filtro o sección diferenciada. DTO propios y errores compatibles con `ProblemDetail`. No fijar rutas, verbos ni estados HTTP sin diseño aprobado.
 - **Entidades y migraciones Flyway:** evaluar registros de ejecución, selección, valores necesarios y archivos, incluyendo revisión y restricciones. Comparar V20, entidades y datos existentes; si procede, migración nueva sin editar históricas, validando instalación nueva y actualización.
 - **Archivos/rutas previstos:** nombres ilustrativos, no archivos existentes ni orden de creación:
   - Servidor `brica-server/src/main/java/com/brica/generation/{api,application,application/port,domain,infrastructure}/`: controladores/DTO, servicios de borrador y confirmación, puertos de contexto y renderizado, modelo y adaptadores.
@@ -56,10 +61,10 @@
 
 | Fase | Entrega | Archivos/áreas | Pruebas/evidencia | Dependencias / aprobación |
 |---|---|---|---|---|
-| F0 | Aclarar decisiones, matriz de campos y contrato; revisar esquema y plantillas representativas. | Spec, configuración, obra y archivos | Decisiones registradas y escenarios aprobados. | D-001 a D-007; autorización. |
+| F0 | Detallar matriz de campos y contrato; revisar esquema, permisos, vista previa, límites y plantillas representativas. | Spec, configuración, obra y archivos | Prueba de viabilidad y fidelidad, límites iniciales justificados y diseño revisado. | Autorización del plan y detalles técnicos pendientes. |
 | F1 | Diseñar persistencia, selección fijada y permisos. | `generation`, `documents`, Flyway si procede | Pruebas unitarias, seguridad y migración nueva/actualizada. | F0 y aprobación de esquema. |
 | F2 | Resolver contexto y generar DOCX sin alterar originales. | Servidor, adaptador y Python | Valores, marcadores, formato, límites y errores con fixtures. | F1; decisión T-001. |
-| F3 | Elaboración recuperable, confirmación e historial/descarga. | API, almacenamiento y persistencia | Integración, reintentos, concurrencia y fallo parcial. | F1–F2 y D-003/D-005/D-006. |
+| F3 | Elaboración recuperable, confirmación e historial/descarga. | API, almacenamiento y persistencia | Integración, reintentos, concurrencia y fallo parcial. | F1–F2 y diseño técnico aprobado. |
 | F4 | Flujo JavaFX accesible desde obra. | Cliente, FXML si aplica | Pruebas de contrato y recorrido visual en Windows. | Contratos aprobados y F3. |
 | F5 | Validación integral y aceptación. | Ambos módulos y seguimiento | Maven, Python, DOCX abierto y evidencia manual. | F0–F4; responsable de aceptación. |
 
@@ -77,5 +82,5 @@
 
 - **Riesgos:** discrepancia entre configuración actual y requisitos históricos; pérdida de formato; cambios de valores o versiones durante la elaboración; persistencia parcial entre archivo y BD; filtración de datos.
 - **Datos/instancias:** no consultar datos reales, eliminar volúmenes ni alterar migraciones históricas; usar fixtures y bases aisladas.
-- **Bloqueos:** decisiones D-001 a D-007, diseño de contratos y permisos, y aprobación de cualquier dependencia o migración.
-- **Próximo paso sujeto a autorización:** revisión de la spec y resolución de decisiones con el responsable; ninguna fase de implementación se inicia por la existencia de este plan.
+- **Bloqueos:** aprobación del plan; diseño de contratos y permisos, selección técnica de vista previa, valores iniciales de límites y aprobación de cualquier dependencia o migración. La eliminación física queda fuera hasta aprobar una política y procedimiento específicos.
+- **Próximo paso sujeto a autorización:** revisar los acuerdos, concretar detalles técnicos y aprobar el plan; ninguna fase de implementación se inicia por la existencia de este documento.

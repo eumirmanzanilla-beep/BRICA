@@ -1,6 +1,6 @@
 # Spec 003 — Generación documental a partir de datos de obra
 
-**Estado:** Propuesto  
+**Estado:** Aprobado
 **Fecha / actualización:** 2026-11-25  
 **Issue:** pendiente  
 **Plan:** [plan.md](plan.md) · **Seguimiento:** [review.md](review.md)
@@ -22,7 +22,7 @@ Una persona autorizada puede elaborar documentos DOCX para una obra a partir de 
 
 - Selección para una obra de paquete aplicable y plantillas elegibles; fijación de sus versiones para cada ejecución.
 - Resolución y revisión de valores de referencia, procedencia, presentación y faltantes, reutilizando las fuentes existentes.
-- Generación de DOCX, conservación de historial y acceso autorizado a las salidas. Contemplar borrador recuperable, revisión previa y descarga, con detalles sujetos a las decisiones abiertas.
+- Generación de DOCX, conservación de historial y acceso autorizado a las salidas. Incluye borrador recuperable, vista previa renderizada y descarga individual o múltiple.
 - Manejo de errores, permisos, concurrencia, integridad del archivo y pruebas con datos ficticios.
 
 ### No incluye
@@ -35,17 +35,20 @@ Una persona autorizada puede elaborar documentos DOCX para una obra a partir de 
 
 | Actor | Permiso necesario | Precondiciones / límites |
 |---|---|---|
-| Usuario interno | Autenticación y permisos de lectura, generación y descarga a definir | Obra disponible y paquete aplicable listo; el servidor verifica la autorización. |
+| Gerencial y Administrativo | Permisos de consulta, elaboración, confirmación y descarga de generación | Obra disponible y paquete aplicable listo; el servidor verifica la autorización. |
+| Practicante | Permisos de consulta y elaboración de generación | Puede proponer sustituciones; no confirma ni descarga borradores o definitivos. |
+| Invitado | Ningún permiso de generación por defecto | No consulta, elabora, confirma ni descarga generaciones. |
 | Administrador documental | Permisos existentes de configuración | Configura previamente las plantillas y campos; esta spec no amplía sus facultades. |
 
-La lectura actual de valores usa `DOCUMENT_VALUES_READ`; no se presume que ese permiso autorice crear o descargar documentos.
+La lectura actual de valores usa `DOCUMENT_VALUES_READ`; no autoriza por sí sola generar o descargar. Se proponen permisos separados `GENERATION_READ`, `GENERATION_DRAFT_WRITE`, `GENERATION_CONFIRM` y `GENERATED_DOCUMENT_DOWNLOAD`, sujetos al diseño técnico y a los permisos de obra y lectura de valores correspondientes. La asignación anterior es la acordada para roles estándar, no una afirmación sobre instalaciones existentes.
 
 ## 4. Reglas y datos
 
 - **Reglas:** una ejecución pertenece a una obra y registra paquete, revisión y versión exacta de cada plantilla utilizada. Las nuevas selecciones reutilizan las reglas vigentes de elegibilidad y versión; los borradores conservan su selección fijada. La corrección de información se realiza en su fuente y una nueva generación no modifica las anteriores.
-- **Validaciones y estados:** identificar campos obligatorios y opcionales, presentes, faltantes o inválidos antes de confirmar. No emitir como definitiva una salida con campos obligatorios sin resolver. Los estados exactos y el tratamiento de opcionales están pendientes de decisión.
-- **Entradas/salidas y procedencia:** obra, selección de paquete/plantillas, valores y su origen; salida DOCX asociada a ejecución y versión. El resolver actual obtiene atributos permitidos de obra, cliente y adicionales; no evalúa rutas arbitrarias. Registrar el contexto suficiente para explicar la salida, sujeto a la decisión de captura de datos.
-- **Persistencia e historial:** los archivos físicos corresponden al almacenamiento administrado por el servidor; los metadatos y relaciones se conservarán de acuerdo con el diseño aprobado. No sobrescribir salidas históricas. Controlar cambios concurrentes y reintentos; la política específica queda pendiente.
+- **Validaciones y estados:** bloquear obligatorios faltantes o inválidos, opcionales inválidos y marcadores no reconocidos o sin resolver; sustituir opcionales ausentes por vacío, con advertencia. Admitir plantillas registradas explícitamente como estáticas sin alterar el original. Se proponen estados Borrador, Procesando, Finalizada y Error, sujetos a diseño.
+- **Entradas/salidas y procedencia:** conservar una instantánea de los valores revisados y los efectivamente utilizados. Antes de confirmar, detectar cambios en el origen, mostrar diferencias y exigir actualización y nueva revisión; proteger también el intervalo entre revisión y confirmación.
+- **Sustituciones:** el usuario que elabora, incluido Practicante, puede proponer un valor distinto solo para esa generación, sin cambiar obra o cliente. Mostrar original y propuesta; exigir motivo, registrar ambos valores, motivo y persona, y aplicar validaciones de tipo y obligatoriedad. El confirmante revisa expresamente las sustituciones. Si cambia el origen, advertir y exigir nueva revisión.
+- **Persistencia e historial:** los archivos físicos corresponden al almacenamiento administrado por el servidor; los metadatos y relaciones se conservarán de acuerdo con el diseño aprobado. No sobrescribir salidas históricas; mantenerlas consultables por usuarios autorizados tras bajas lógicas mediante un filtro o sección diferenciada, en modo de solo lectura. Conservar archivos y metadatos indefinidamente, sin eliminación automática, hasta aprobar una política específica y un procedimiento de eliminación. Controlar revisión concurrente, reintentos y duplicados de confirmación.
 - **Seguridad:** autorización en servidor, sesión y CSRF existentes, límites de procesamiento y validación de DOCX. No exponer rutas internas, secretos ni datos reales en pruebas o registros.
 
 ## 5. Requisitos funcionales
@@ -58,9 +61,15 @@ La lectura actual de valores usa `DOCUMENT_VALUES_READ`; no se presume que ese p
 | REQ-004 | Identificar faltantes o inválidos y evitar confirmar con obligatorios pendientes. | Must | ERS |
 | REQ-005 | Generar DOCX sustituyendo marcadores admitidos con valores resueltos y conservando la plantilla original. | Must | ERS; solicitud |
 | REQ-006 | Guardar y retomar una elaboración parcial vinculada a la obra. | Must | ERS; DAS |
-| REQ-007 | Ofrecer revisión previa antes de confirmar; representación renderizada o listado de datos sujetos a D-003. | Must | ERS |
-| REQ-008 | Consultar historial y descargar salidas autorizadas sin alterar documentos anteriores. | Must | ERS; Constitución IV |
+| REQ-007 | Mostrar revisión de campos y vista previa DOCX renderizada antes de confirmar; identificar los borradores descargados en nombre y contenido. | Must | ERS; decisión del responsable |
+| REQ-008 | Consultar historial y descargar individualmente o en grupo, con autorización, incluso tras baja lógica, sin alterar documentos anteriores. | Must | ERS; Constitución IV; decisión del responsable |
 | REQ-009 | Informar fallos sin declarar éxito si el archivo o sus metadatos no se guardaron correctamente. | Must | Constitución III–IV |
+| REQ-010 | Detectar cambios de origen respecto de la instantánea revisada y exigir actualización y nueva revisión antes de confirmar. | Must | Decisión del responsable |
+| REQ-011 | Permitir sustituciones justificadas y trazables para la generación, sin modificar el origen, y exigir su revisión por quien confirma. | Must | Decisión del responsable |
+| REQ-012 | Mostrar la vista previa dentro de BRICA; comprobar su fidelidad con documentos representativos antes de seleccionar tecnología. | Must | Decisión del responsable |
+| REQ-013 | Entregar descargas múltiples en un único ZIP solo si todos los documentos están disponibles y superan la verificación de integridad; informar fallos sin entregar un ZIP parcial. | Must | Decisión del responsable |
+| REQ-014 | Localizar obras dadas de baja mediante filtro o sección diferenciada y permitir consultar su historial en solo lectura con autorización. | Must | Decisión del responsable |
+| REQ-015 | Conservar archivos y metadatos sin eliminación automática hasta que se aprueben una política de retención y un procedimiento de eliminación. | Must | Decisión del responsable |
 
 ## 6. Historias y criterios de aceptación
 
@@ -83,9 +92,12 @@ Como usuario autorizado, quiero guardar y completar la elaboración para obtener
 |---|---|---|---|
 | CA-005 | Una elaboración parcial guardada | La retomo después de registrar una versión nueva | Recupero la selección y versión fijadas; no se sustituye silenciosamente la plantilla. |
 | CA-006 | Una plantilla representativa y valores válidos de prueba | Confirmo | Obtengo un DOCX con sustituciones verificables, sin modificar el original; se registra su procedencia. |
-| CA-007 | Datos de obra corregidos tras una generación | Creo otra generación | La nueva usa los datos conforme a la política aprobada y la anterior permanece accesible e inalterada. |
+| CA-007 | Datos de obra corregidos tras una generación | Creo otra generación | La nueva usa los datos revisados vigentes y la anterior permanece accesible e inalterada. |
 | CA-008 | Falla el renderizado o el almacenamiento | Confirmo | No se informa éxito ni queda una salida incompleta presentada como definitiva; se informa cómo recuperar o reintentar. |
-| CA-009 | Dos sesiones o un reintento concurren sobre la misma elaboración | Guardan o confirman | Se aplica la política aprobada sin pérdida silenciosa ni duplicados inadvertidos. |
+| CA-009 | Dos sesiones o un reintento concurren sobre la misma elaboración | Guardan o confirman | Se rechaza la revisión obsoleta y no hay pérdida silenciosa ni duplicados inadvertidos. |
+| CA-012 | Cambia un dato de origen después de la revisión | Solicito confirmar | Se muestran las diferencias y se exige actualizar y revisar nuevamente antes de confirmar. |
+| CA-013 | Practicante propone sustituir un valor | Guarda y un responsable revisa el borrador | Se muestran valores y motivo; se registra la autoría y se revisa la sustitución sin modificar la obra. |
+| CA-014 | Un opcional está ausente, otro inválido o hay un marcador desconocido | Solicito confirmar | El ausente se advierte y sustituye por vacío; los otros impiden confirmar. |
 
 ### HU-003 — Consultar resultados
 
@@ -95,6 +107,11 @@ Como usuario autorizado, quiero revisar y obtener documentos previos para utiliz
 |---|---|---|---|
 | CA-010 | Una generación finalizada | Consulto su historial y descargo una salida | Se identifica obra, versión y ejecución y se obtiene el archivo correspondiente. |
 | CA-011 | Un usuario sin el permiso requerido | Consulta, modifica, confirma o descarga | El servidor rechaza la operación sin revelar contenido protegido. |
+| CA-015 | Una obra, paquete o plantilla fue dada de baja lógica tras generar | Una persona autorizada consulta el historial | Las generaciones previas permanecen disponibles sin alterar sus salidas. |
+| CA-016 | Existe un borrador o varias salidas | Una persona autorizada solicita vista previa o descarga | La vista previa se muestra; el borrador descargado lleva BORRADOR en nombre y contenido y las salidas pueden descargarse individualmente o en grupo. |
+| CA-017 | Varios documentos seleccionados incluyen uno no disponible o con integridad incorrecta | Solicito el ZIP | No se entrega un paquete parcial y se informa el fallo. |
+| CA-018 | Una obra dada de baja tiene historial | Una persona autorizada usa el filtro o sección de bajas | Encuentra la obra y consulta su historial en modo de solo lectura. |
+| CA-019 | No existe una política de eliminación aprobada | Transcurre el tiempo o se da de baja una obra | Los archivos y metadatos se conservan sin eliminación automática. |
 
 ## 7. Requisitos no funcionales y restricciones
 
@@ -105,21 +122,29 @@ Como usuario autorizado, quiero revisar y obtener documentos previos para utiliz
 | NFR-003 | Conservar historial y migraciones existentes; Flyway evoluciona el esquema si se aprueba. | Integración en base nueva y actualizada con datos ficticios. |
 | NFR-004 | Verificar sustituciones, tablas, encabezados y pies admitidos, así como formato y marcadores pendientes. | Pruebas DOCX y apertura manual de salida de prueba. |
 | NFR-005 | Mantener errores comprensibles y permisos aplicados por el servidor. | Pruebas API, seguridad y recorrido de errores. |
+| NFR-006 | Limitar cantidad y tamaño total de descargas agrupadas mediante configuración; definir valores iniciales a partir de la configuración vigente y pruebas representativas. | Pruebas de límites y documentación de valores. |
 
-## 8. Decisiones abiertas
+## 8. Decisiones y detalles abiertos
 
 | ID | Pregunta / alternativas | Impacto | Responsable / estado |
 |---|---|---|---|
-| D-001 | ¿Qué permisos y roles autorizan crear, retomar, consultar y descargar? | Seguridad y migración de permisos. | Responsable del proyecto / Pendiente |
-| D-002 | ¿Cuándo se fijan valores de obra: inicio, revisión o confirmación? ¿Cómo avisar cambios posteriores y qué instantánea conservar? | Reproducibilidad y concurrencia. | Responsable / Pendiente |
-| D-003 | ¿La revisión previa requiere DOCX renderizado o basta una revisión estructurada? ¿Se admite descargar borradores? | Alcance, almacenamiento y experiencia. | Responsable / Pendiente |
-| D-004 | ¿Cómo tratar opcionales vacíos, inválidos, documentos estáticos y marcadores no resueltos? | Contenido y validación de salida. | Responsable / Pendiente |
-| D-005 | ¿Qué estados, reintentos, idempotencia y recuperación se requieren ante fallo parcial o concurrencia? | Persistencia y operación. | Responsable / Pendiente |
-| D-006 | ¿Se descarga un archivo por vez o también varios agrupados? ¿Retención y acceso histórico tras baja lógica? | API, almacenamiento y privacidad. | Responsable / Pendiente |
-| D-007 | ¿Qué captura adicional pertenece al borrador y puede sobrescribir valores de origen, si acaso? | Precedencia y fuente de verdad. | Responsable / Pendiente |
+| D-001 | Permisos separados: Gerencial y Administrativo con todos; Practicante consulta/elabora; Invitado sin acceso. | Seguridad y migración de permisos. | Usuario / Decidido, 2026-11-25 |
+| D-002 | Instantánea revisada, detección de cambios y nueva revisión antes de confirmar. | Reproducibilidad y concurrencia. | Usuario / Decidido, 2026-11-25 |
+| D-003 | Vista previa renderizada y descarga de borradores marcados en nombre y contenido; descarga solo para Gerencial y Administrativo. | Renderizado y experiencia. | Usuario / Decidido, 2026-11-25 |
+| D-004 | Reglas estrictas para inválidos y marcadores; opcional ausente vacío con advertencia; estáticos admitidos. | Contenido de salida. | Usuario / Decidido, 2026-11-25 |
+| D-005 | Control optimista, confirmación sin duplicados y recuperación explícita ante fallos. | Persistencia y operación. | Usuario / Decidido, 2026-11-25 |
+| D-006 | Descarga individual/múltiple e historial consultable tras baja lógica. | API y almacenamiento. | Usuario / Decidido, 2026-11-25 |
+| D-007 | Sustitución por generación con motivo y trazabilidad; Practicante puede proponer y el confirmante revisa. | Precedencia y fuente de verdad. | Usuario / Decidido, 2026-11-25 |
+| D-008 | Vista previa dentro de BRICA; elegir tecnología tras prueba de viabilidad y fidelidad, con aprobación antes de nuevas dependencias. | Renderizado y experiencia. | Usuario / Decidido, 2026-11-25 |
+| D-009 | Descarga múltiple en ZIP completo; abortar y avisar si algún archivo falla o no está disponible. | Integridad de la descarga. | Usuario / Decidido, 2026-11-25 |
+| D-010 | Límites configurables de cantidad y tamaño, con valores iniciales basados en revisión y pruebas. | Recursos y operación. | Usuario / Decidido, 2026-11-25 |
+| D-011 | Filtro o sección diferenciada de obras dadas de baja y consulta histórica autorizada en solo lectura. | Acceso e interfaz. | Usuario / Decidido, 2026-11-25 |
+| D-012 | Retención indefinida sin eliminación automática hasta política y procedimiento aprobados. | Almacenamiento y conservación. | Usuario / Decidido, 2026-11-25 |
+
+La spec está aprobada como definición funcional; la tecnología concreta de vista previa, los valores iniciales de límites y el diseño técnico requieren evaluación y aprobación. Esto no autoriza implementación, migraciones ni dependencias.
 
 ## 9. Condición de aceptación
 
-Con datos ficticios, una obra y un paquete configurado, una persona autorizada selecciona, revisa, guarda y retoma una elaboración, confirma la generación y descarga el DOCX; corrige un dato en su origen, genera otra salida y comprueba que la anterior permanece intacta. Se verifican faltantes, permisos, concurrencia, fallos e integridad según las decisiones aprobadas.
+Con datos ficticios, una obra y un paquete configurado, una persona autorizada selecciona, revisa, guarda y retoma una elaboración, confirma la generación y descarga el DOCX; corrige un dato en su origen, genera otra salida y comprueba que la anterior permanece intacta. Se verifican faltantes, permisos, sustituciones, concurrencia, fallos e integridad según las decisiones registradas.
 
 Las pruebas automáticas deben cubrir dominio, API, seguridad, persistencia y procesador documental en entornos aislados. La aceptación manual requiere Windows para JavaFX y apertura de DOCX en un editor compatible, incluyendo cuerpo, tablas, encabezados y pies cuando la plantilla los contenga. Registrar plantilla, versión, entorno, resultados y responsable en `review.md`; todo permanece pendiente hasta contar con evidencia.
