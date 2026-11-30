@@ -147,7 +147,7 @@ BRICA/ # Raíz del repositorio que reúne el cliente, el servidor y la configura
         │   │   │   │   └── ClientCatalogLoader.java # Prepara la lista de clientes seleccionables para un formulario de obra.
         │   │   │   └── presentation/ # Implementa tabla, formularios, fechas y acciones de obra.
         │   │   │       ├── WorksController.java # Coordina la pantalla de obras sin implementar acceso HTTP.
-        │   │   │       ├── WorkCaptureDialog.java # Reúne la captura y revisión visible antes de guardar.
+        │   │   │       ├── WorkCreationWizard.java # Reúne la captura y revisión visible antes de guardar.
         │   │   │       ├── WorkInformationForm.java # Edita los datos generales de la obra.
         │   │   │       ├── WorkDocumentInformationDialog.java # Captura datos de obra usados en documentación.
         │   │   │       ├── WorkAttachmentActions.java # Presenta operaciones de carga y consulta de adjuntos.
