@@ -48,6 +48,7 @@ public final class WorkCreationWizard {
     private final Button finish = new Button("Guardar información");
     private int step;
     private WorkInformationForm form;
+    private final WorkWizardOperationState operation = new WorkWizardOperationState();
 
     private WorkCreationWizard(
             Window owner,
@@ -109,6 +110,8 @@ public final class WorkCreationWizard {
         dialog.getDialogPane().setContent(new VBox(12, heading, detail, content, message, controls));
         dialog.getDialogPane().setPrefWidth(820);
         dialog.getDialogPane().getButtonTypes().setAll(ButtonType.CANCEL);
+        dialog.setOnCloseRequest(event -> { if (!operation.canClose()) { event.consume(); } });
+        dialog.setOnHidden(event -> operation.closed());
         back.setOnAction(event -> { step--; message.setText(""); render(); });
         next.setOnAction(event -> continueStep());
         finish.setOnAction(event -> save());
@@ -123,8 +126,8 @@ public final class WorkCreationWizard {
     private void render() {
         heading.setText((step + 1) + ". " + STEPS.get(step));
         detail.setText(step == 0
-                ? "Elige el cliente vigente e identifica la obra. Podrás completar los demás datos después."
-                : "El progreso vive solo mientras esta ventana está abierta.");
+                ? "Al continuar se crea la obra. Cerrar el asistente no la elimina."
+                : "La obra ya existe. Cerrar el asistente no la elimina; los cambios no guardados se perderán.");
         if (step == 0) { content.getChildren().setAll(initialPane()); }
         if (step == 1) { content.getChildren().setAll(attachmentsPane()); }
         if (step == 2) { content.getChildren().setAll(informationPane()); }
@@ -152,10 +155,18 @@ public final class WorkCreationWizard {
         var description = new TextArea(draft.description());
         description.setWrapText(true);
         description.setPrefRowCount(4);
+        boolean created = draft.work() != null;
+        client.setDisable(created);
+        name.setDisable(created);
+        description.setDisable(created);
+        var savedNote = new Label(created
+                ? "La obra ya fue creada. Para cambiar sus datos, continúa a Información de la obra."
+                : "Al continuar se registrará la obra.");
+        savedNote.setWrapText(true);
         var pane = new VBox(9,
                 new Label("Cliente"), client,
                 new Label("Nombre de la obra"), name, nameError,
-                new Label("Descripción (opcional)"), description);
+                new Label("Descripción (opcional)"), description, savedNote);
         pane.getStyleClass().add("work-wizard-step");
         next.setUserData(new InitialInput(client, name, description));
         return pane;
@@ -191,7 +202,7 @@ public final class WorkCreationWizard {
                     "Documentos de obra", "*.docx", "*.pdf", "*.xls", "*.xlsx"));
             var file = chooser.showOpenDialog(owner);
             if (file != null) {
-                uploadAttachment(kind, file.toPath(), selected, choose, value);
+                uploadAttachment(kind, file.toPath(), selected, value);
             }
         });
         return new VBox(4, new Label(title), new Label(note), new HBox(10, choose, value));
@@ -242,6 +253,12 @@ public final class WorkCreationWizard {
     }
 
     private void createWork(InitialInput input) {
+        if (draft.work() != null) {
+            setBusy(true, "Recuperando la obra ya creada…");
+            api.getInformation(draft.work().id()).whenComplete((information, failure) ->
+                    Platform.runLater(() -> completeCreation(information, failure)));
+            return;
+        }
         var selected = input.client().getValue();
         if (selected == null) { message.setText("Selecciona un cliente vigente."); return; }
         String name = input.name().getText();
@@ -260,30 +277,34 @@ public final class WorkCreationWizard {
                     draft.work(work);
                     return api.getInformation(work.id());
                 })
-                .whenComplete((information, failure) -> Platform.runLater(() -> {
-                    setBusy(false, "");
-                    if (failure != null) {
-                        message.setText(DocumentUi.cause(failure).getMessage());
-                        return;
-                    }
-                    draft.information(information);
-                    step = 1;
-                    render();
-                }));
+                .whenComplete((information, failure) -> Platform.runLater(() -> completeCreation(information, failure)));
+    }
+
+    private void completeCreation(WorksApiClient.VersionedInformation information, Throwable failure) {
+        if (!operation.acceptsResponse()) { return; }
+        setBusy(false, "");
+        if (failure != null) {
+            message.setText((draft.work() == null ? "" : "La obra ya se creó. Continúa para recuperar su información. ")
+                    + DocumentUi.cause(failure).getMessage());
+            return;
+        }
+        draft.information(information);
+        step = 1;
+        render();
     }
 
     private void uploadAttachment(
-            String kind, Path file, Consumer<Path> selected, Button choose, Label value) {
+            String kind, Path file, Consumer<Path> selected, Label value) {
         if (draft.work() == null) {
             message.setText("Crea la obra antes de adjuntar un archivo.");
             return;
         }
-        var previous = "CONTRACT".equals(kind) ? draft.uploadedContract() : draft.uploadedBaseBudget();
-        choose.setDisable(true);
+        setBusy(true, "Cargando adjunto…");
         value.setText("Validando y cargando " + fileName(file) + "…");
         message.setText("");
         api.upload(draft.work().id(), kind, file).whenComplete((attachment, failure) -> Platform.runLater(() -> {
-            choose.setDisable(false);
+            if (!operation.acceptsResponse()) { return; }
+            setBusy(false, "");
             if (failure != null) {
                 value.setText(fileName("CONTRACT".equals(kind) ? draft.contractAttachment() : draft.baseBudgetAttachment()));
                 message.setText(DocumentUi.cause(failure).getMessage());
@@ -296,14 +317,6 @@ public final class WorkCreationWizard {
                 draft.uploadedBaseBudget(attachment);
             }
             value.setText(fileName(file));
-            if (previous != null) {
-                api.deleteAttachment(draft.work().id(), previous.id()).whenComplete((ignored, deletionFailure) -> {
-                    if (deletionFailure != null) {
-                        Platform.runLater(() -> message.setText("El nuevo adjunto se cargó, pero no se pudo retirar el anterior: "
-                                + DocumentUi.cause(deletionFailure).getMessage()));
-                    }
-                });
-            }
             message.setText("Adjunto cargado.");
             render();
         }));
@@ -314,11 +327,15 @@ public final class WorkCreationWizard {
         if (selected == null || draft.work() == null) {
             return;
         }
-        DocumentUi.run(uploaded, message, () -> api.deleteAttachment(draft.work().id(), selected.id()), ignored -> {
+        setBusy(true, "Eliminando adjunto…");
+        api.deleteAttachment(draft.work().id(), selected.id()).whenComplete((ignored, failure) -> Platform.runLater(() -> {
+            if (!operation.acceptsResponse()) { return; }
+            setBusy(false, "");
+            if (failure != null) { message.setText(DocumentUi.cause(failure).getMessage()); return; }
             draft.clearAttachment(selected);
             uploaded.getItems().remove(selected);
             message.setText("Adjunto eliminado.");
-        });
+        }));
     }
 
     private void save() {
@@ -333,6 +350,7 @@ public final class WorkCreationWizard {
                     form.description.getText(),
                     information
             ).whenComplete((value, failure) -> Platform.runLater(() -> {
+                if (!operation.acceptsResponse()) { return; }
                 setBusy(false, "");
                 if (failure != null) {
                     message.setText(DocumentUi.cause(failure).getMessage());
@@ -348,9 +366,12 @@ public final class WorkCreationWizard {
     }
 
     private void setBusy(boolean busy, String text) {
+        operation.setBusy(busy);
         back.setDisable(busy);
         next.setDisable(busy);
         finish.setDisable(busy);
+        content.setDisable(busy);
+        dialog.getDialogPane().lookupButton(ButtonType.CANCEL).setDisable(busy);
         message.setText(text);
     }
 

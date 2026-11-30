@@ -244,6 +244,12 @@ class WorkControllerTest {
                                 }
                                 """)
         ).andExpect(status().isBadRequest());
+        for (String invalid : new String[]{"123", "_Nombre", "A.B", "", "   "}) {
+            mockMvc.perform(post("/api/v1/works")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"clientId\":1,\"name\":\"" + invalid + "\"}"))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

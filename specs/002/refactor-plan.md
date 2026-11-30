@@ -27,12 +27,12 @@ El progreso de la interfaz vive únicamente mientras el asistente está abierto.
 
 ### Incluido
 
-- Validar en servidor nombres de obra legibles: espacios, acentos, números y puntuación de escritura normal; obligatorios y de máximo 255 caracteres.
+- Validar nombres de obra obligatorios de hasta 255 caracteres: letra Unicode inicial y, después, letras, números, espacios, guion bajo o guion; se rechazan puntos y nombres solo numéricos.
 - Reutilizar la API y el almacenamiento existente para adjuntos `CONTRACT` y `BASE_BUDGET`, sin iniciar extracción automáticamente.
 - Crear un asistente de JavaFX con pasos visibles, navegación hacia atrás y mensajes orientados a corrección.
 - Conservar ETag, `If-Match`, sesión, CSRF, autorización y operaciones asíncronas existentes.
 - Separar la acción documental de la creación de obra:
-  - Crear o completar una obra: `CLIENTS_READ` y `WORKS_WRITE`.
+  - Crear o completar una obra desde el asistente: `CLIENTS_READ`, `WORKS_READ` y `WORKS_WRITE`.
   - Consultar/configurar documentos para una obra: `WORKS_READ` y `DOCUMENT_CONFIG_ADMIN`.
 - Crear plantillas originadas en esta experiencia con `documentType = "Documental"` sin exponer ese campo al usuario.
 - Precargar el nombre de versión desde el nombre del DOCX sin extensión y conservar la regla técnica actual de nombres para paquete, plantilla y versión.
@@ -80,7 +80,7 @@ El progreso de la interfaz vive únicamente mientras el asistente está abierto.
 | D-02 | Contrato y presupuesto son adjuntos opcionales; se prioriza captura manual y no se inicia extracción automática. | Confirmada. |
 | D-03 | El valor de tipo documental para plantillas creadas desde la interfaz será `Documental`, enviado sin solicitarlo ni mostrarlo al usuario. | Confirmada. |
 | D-04 | Acciones de obra y administración documental requieren permisos separados. | Confirmada. |
-| D-05 | `CLIENTS_READ` + `WORKS_WRITE` permite crear/completar obra. `WORKS_READ` + `DOCUMENT_CONFIG_ADMIN` permite configurar documentos de una obra existente. | Confirmada como experiencia; la autorización de servidor no cambia. |
+| D-05 | El asistente para crear/completar obra requiere `CLIENTS_READ`, `WORKS_READ` y `WORKS_WRITE`. `WORKS_READ` + `DOCUMENT_CONFIG_ADMIN` permite configurar documentos de una obra existente. | Actualizada el 2026-11-30 por aprobación del responsable; la autorización de servidor no cambia. |
 | D-06 | El nombre de obra es texto de presentación y no usa la regla técnica de nombres documentales. Paquete, plantilla y versión conservan la regla técnica existente. | Confirmada. |
 | D-07 | Los experimentos F0 no se incorporan como código de producción. | Confirmada. |
 | D-08 | Retirar por completo los artefactos F0 y conservar únicamente la evidencia histórica documental. | Resuelta en R0. |
@@ -253,7 +253,7 @@ Cada fase se revisará, compilará y verificará antes de iniciar la siguiente. 
 | Fase | Entrega atómica | Archivos y áreas | Evidencia de salida | Dependencia |
 |---|---|---|---|---|
 | R0 | Línea base y Experimentos F0 (ejecutada) | Estado Git, banco F0, `WindowsSourceLaunch`, pruebas de Extracción | F0 retirado por autorización y resultados registrados en §6 como evidencia histórica | Autorizada |
-| R1 | Nombre de obra legible (ejecutada) | `Work.java`, pruebas de validación/API de Obras | Espacios, acentos, números y puntuación aceptados; vacío y >255 rechazados; sin migración | R0 |
+| R1 | Nombre de obra legible (ejecutada) | `Work.java`, pruebas de validación/API de Obras | Letra inicial; espacios, acentos, números posteriores y guiones aceptados; puntos, vacío y >255 rechazados; sin migración | R0 |
 | R2 | Núcleo, autenticación y API por módulo (ejecutada) | Movimientos de `core/http`, `core/ui`, `auth`, `clients`, `works`, `documents`, `extraction`; imports de todos los consumidores | Compilación y pruebas API; una única `ServerSession.shared` usada por todos los clientes | R1 |
 | R3 | Recursos y controladores funcionales (ejecutada) | Movimientos de shell, clientes, obras, documentos, extracción, FXML y CSS | Contrato FXML y pruebas del cliente aprobados; no quedan referencias a los recursos migrados bajo `presentation/` | R2 |
 | R4 | Asistente de nueva obra (ejecutada) | `WorkCreationDraft`, `WorkCreationWizard`, `WorksController`, formulario y CSS | Datos iniciales, adjuntos opcionales, captura, revisión, volver y guardado con ETag | R3 |
@@ -301,6 +301,8 @@ Cada fase se revisará, compilará y verificará antes de iniciar la siguiente. 
 
 ### Evidencia de R1 — 2026-11-23
 
+> Actualización 2026-11-30: la regla aprobada exige letra inicial y rechaza puntos; el detalle siguiente conserva la evidencia histórica de esa ejecución, no describe la validación actual.
+
 - `Work` valida el nombre como texto obligatorio de hasta 255 caracteres mediante `InputRules.requiredText`; la regla técnica `InputRules.validName` sigue intacta para paquete, plantilla y versión.
 - `.\mvnw.cmd -pl brica-server '-Dtest=WorkValidationTest,WorkControllerTest' test`: 8 pruebas aprobadas. El dominio rechaza `null`, vacío/solo espacios y más de 255 caracteres; HTTP acepta un nombre legible y rechaza uno de más de 255.
 - No se añadió migración: `works.name` ya es `VARCHAR(255)`.
@@ -341,6 +343,8 @@ Cada fase se revisará, compilará y verificará antes de iniciar la siguiente. 
 - `.\mvnw.cmd -pl brica-client test`: 27 pruebas aprobadas, incluida la matriz de permisos de `DocumentContextAccessTest`. Sigue pendiente la comprobación manual de cuentas de prueba en Windows.
 
 ### Evidencia de R7 — 2026-11-23
+
+> Actualización 2026-11-30: la expectativa HTTP de nombres se ha alineado con la regla actual (letra inicial; no puntos ni nombres solo numéricos). Los resultados siguientes son históricos.
 
 - `.\mvnw.cmd -pl brica-client verify`: **27 pruebas aprobadas** y JAR del cliente generado. Incluye contrato FXML, sesión/CSRF, API documental, nombres, estado temporal del asistente y matriz de acceso documental.
 - `git diff --check` pasó. Las búsquedas no encontraron paquetes o recursos migrados bajo `com.brica.client.presentation`, `com.brica.client.api`, `presentation/`, `WorkCaptureDialog` ni el acceso documental desde Clientes.

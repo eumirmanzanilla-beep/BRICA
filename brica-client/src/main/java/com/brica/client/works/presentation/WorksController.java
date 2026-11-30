@@ -63,7 +63,10 @@ public final class WorksController {
             { box.setAlignment(javafx.geometry.Pos.CENTER); }
             @Override protected void updateItem(Void value, boolean empty) {
                 super.updateItem(value, empty); setGraphic(empty ? null : box);
-                edit.setDisable(!can("WORKS_WRITE")); capture.setDisable(!can("WORKS_WRITE"));
+                edit.setDisable(!can("WORKS_WRITE")); capture.setDisable(!canUseAssistant());
+                capture.setTooltip(new Tooltip(canUseAssistant()
+                        ? "Documentos, información y revisión"
+                        : "Requiere CLIENTS_READ, WORKS_READ y WORKS_WRITE."));
                 boolean canConfigureDocuments = DocumentContextAccess.canConfigureForWork(ServerSession.shared(ClientConfig.serverBaseUri()).user());
                 documents.setDisable(!canConfigureDocuments);
                 documentsTooltip.setText(canConfigureDocuments
@@ -80,6 +83,9 @@ public final class WorksController {
     }
     private boolean can(String permission) {
         var user = ServerSession.shared(ClientConfig.serverBaseUri()).user(); return user != null && user.can(permission);
+    }
+    private boolean canUseAssistant() {
+        return WorkCreationAccess.canUseAssistant(ServerSession.shared(ClientConfig.serverBaseUri()).user());
     }
     private String clientName(Long id) { return clients.stream().filter(c -> c.id().equals(id)).map(ClientDto::name).findFirst().orElse("Cliente #" + id); }
     private void loadClients(int p) {
@@ -110,7 +116,11 @@ public final class WorksController {
         statusLabel.setText(items.size() + " obra(s)"); buttons();
     }
     private void buttons() {
-        newWorkButton.setDisable(!can("WORKS_WRITE") || !can("CLIENTS_READ")); deleteWorkButton.setDisable(busy || !can("WORKS_WRITE") || worksTable.getSelectionModel().getSelectedItem() == null);
+        newWorkButton.setDisable(!canUseAssistant());
+        newWorkButton.setTooltip(new Tooltip(canUseAssistant()
+                ? "Registrar una obra"
+                : "Requiere CLIENTS_READ, WORKS_READ y WORKS_WRITE."));
+        deleteWorkButton.setDisable(busy || !can("WORKS_WRITE") || worksTable.getSelectionModel().getSelectedItem() == null);
         refreshButton.setDisable(busy); previousPageButton.setDisable(busy); nextPageButton.setDisable(busy);
         UiPagination.update(previousPageButton, nextPageButton, pageLabel, page, hasNext);
     }
@@ -118,6 +128,10 @@ public final class WorksController {
     @FXML private void onPreviousPage() { if (page > 0) { load(page - 1, false); } }
     @FXML private void onNextPage() { if (hasNext) { load(page + 1, false); } }
     @FXML private void onNewWork() {
+        if (!canUseAssistant()) {
+            statusLabel.setText("Crear una obra requiere CLIENTS_READ, WORKS_READ y WORKS_WRITE.");
+            return;
+        }
         if (clients.isEmpty()) {
             statusLabel.setText("Carga los clientes vigentes antes de crear una obra.");
             loadClients(0);
@@ -146,6 +160,10 @@ public final class WorksController {
     }
     private void detail(WorkDto work, int mode) {
         if (work == null) { return; }
+        if (mode == 1 && !canUseAssistant()) {
+            statusLabel.setText("Completar una obra requiere CLIENTS_READ, WORKS_READ y WORKS_WRITE.");
+            return;
+        }
         var loading = new Dialog<ButtonType>(); loading.initOwner(worksTable.getScene().getWindow()); loading.setTitle(work.name());
         loading.getDialogPane().setContent(new HBox(10, new ProgressIndicator(), new Label("Cargando información…")));
         loading.getDialogPane().getButtonTypes().add(ButtonType.CANCEL); DocumentUi.style(loading); loading.show();

@@ -14,5 +14,11 @@ class WorkNameInputRulesTest {
         assertEquals("Usa letras, números, espacios y guiones; el nombre debe iniciar con una letra.", WorkNameInputRules.error("_Obra"));
         assertEquals("Usa letras, números, espacios y guiones; el nombre debe iniciar con una letra.", WorkNameInputRules.error("-Obra"));
         assertEquals("Usa letras, números, espacios y guiones; el nombre debe iniciar con una letra.", WorkNameInputRules.error(" Obra"));
+        assertEquals("Usa letras, números, espacios y guiones; el nombre debe iniciar con una letra.", WorkNameInputRules.error("123"));
+        assertEquals("Usa letras, números, espacios y guiones; el nombre debe iniciar con una letra.", WorkNameInputRules.error("A.B"));
+        assertEquals("El nombre de la obra es obligatorio.", WorkNameInputRules.error(""));
+        assertEquals("El nombre de la obra es obligatorio.", WorkNameInputRules.error("   "));
+        assertEquals("El nombre de la obra no debe superar 255 caracteres.", WorkNameInputRules.error("A".repeat(256)));
+        assertEquals("", WorkNameInputRules.error("A".repeat(255)));
     }
 }
