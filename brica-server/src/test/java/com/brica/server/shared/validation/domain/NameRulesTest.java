@@ -16,13 +16,13 @@ class NameRulesTest {
                         new com.brica.clients.domain.Client("Cliente", "Representante libre"), name, null, null, null, null));
             }
             assertDoesNotThrow(() -> new DocumentTemplate(name, "Tipo libre", TemplateState.CURRENT));
-            assertDoesNotThrow(() -> new DocumentPackage().edit(null, name, java.util.List.of(), false));
+            assertDoesNotThrow(() -> new DocumentPackage().edit(1L, name, java.util.List.of(), false));
         }
         for (String name : new String[]{"", "123", "123_456", "_Obra", "Obra uno", "Obrá", "á", "A-B", "a.b", "A\n", "Ａ", "A😀"}) {
             var errors = new LinkedHashMap<String, String>(); InputRules.validName(errors, "name", name, 150);
             assertTrue(errors.containsKey("name"), name);
             assertThrows(InvalidDataException.class, () -> new DocumentTemplate(name, "ACTA", TemplateState.CURRENT));
-            assertThrows(InvalidDataException.class, () -> new DocumentPackage().edit(null, name, java.util.List.of(), false));
+            assertThrows(InvalidDataException.class, () -> new DocumentPackage().edit(1L, name, java.util.List.of(), false));
         }
     }
 }
