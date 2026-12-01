@@ -113,8 +113,12 @@ public class GenerationService {
                 throw new DocumentException(409, "GENERATION_SUBSTITUTIONS_UNREVIEWED",
                         "Revisa expresamente las sustituciones antes de confirmar.");
             }
+            var items = new ArrayList<RenderDocument>();
             for (var document : docs) {
-                values(document);
+                var resolvedValues = values(document);
+                var template = documents.file(document.getTemplateFileId());
+                items.add(new RenderDocument(document.getId(), name(document), template.getRelativePath(),
+                        template.getSizeBytes(), template.getSha256(), resolvedValues));
             }
             if (substitutionsReviewed) {
                 docs.stream()
@@ -122,20 +126,19 @@ public class GenerationService {
                         .forEach(GeneratedDocument::reviewSubstitutions);
             }
             generation.beginRendering();
-            return new RenderRequest(generation.getId(), docs);
+            return new RenderRequest(generation.getId(), List.copyOf(items));
         });
         try {
             var outputs = new ArrayList<Output>();
-            for (var document : request.documents()) {
-                var template = documents.file(document.getTemplateFileId());
-                byte[] source = files.read(template.getRelativePath());
-                if (source.length != template.getSizeBytes() || !DocumentHashes.sha256(source).equals(template.getSha256())) {
+            for (var item : request.documents()) {
+                byte[] source = files.read(item.templateRelativePath());
+                if (source.length != item.templateSizeBytes() || !DocumentHashes.sha256(source).equals(item.templateSha256())) {
                     throw new DocumentException(503, "TEMPLATE_FILE_UNAVAILABLE", "La plantilla fijada no está disponible.");
                 }
-                var rendered = renderer.render(source, values(document));
+                var rendered = renderer.render(source, item.values());
                 UUID fileId = UUID.randomUUID();
                 files.put(fileId, rendered.content());
-                outputs.add(new Output(document.getId(), fileId, name(document), rendered.content(), rendered.sha256()));
+                outputs.add(new Output(item.documentId(), fileId, item.outputName(), rendered.content(), rendered.sha256()));
             }
             return tx.execute(status -> {
                 var generation = owned(workId, id, true);
@@ -155,7 +158,7 @@ public class GenerationService {
             tx.executeWithoutResult(status -> {
                 var generation = owned(workId, id, true);
                 if (generation.getState() == GenerationStatus.PROCESSING) {
-                    generation.fail("No se pudo generar o guardar todas las salidas. Revisa el borrador y vuelve a intentar.");
+                    generation.fail(failureSummary(error));
                 }
             });
             throw error;
@@ -486,6 +489,16 @@ public class GenerationService {
     public record DocumentSourceChange(Long documentId, String templateName, List<SourceFieldChange> fields) { }
     public record SourceFieldChange(String key, String previousValue, String previousStatus, String previousOrigin,
             String currentValue, String currentStatus, String currentOrigin) { }
-    private record RenderRequest(Long id, List<GeneratedDocument> documents) { }
+    private static String failureSummary(RuntimeException error) {
+        if (error instanceof DocumentException document && document.getMessage() != null && !document.getMessage().isBlank()) {
+            String detail = document.getMessage().trim();
+            return detail.length() <= 255 ? detail : detail.substring(0, 252) + "...";
+        }
+        return "No se pudo generar o guardar todas las salidas. Revisa el borrador y vuelve a intentar.";
+    }
+
+    private record RenderDocument(Long documentId, String outputName, String templateRelativePath, long templateSizeBytes,
+            String templateSha256, Map<String, String> values) { }
+    private record RenderRequest(Long id, List<RenderDocument> documents) { }
     private record Output(Long documentId, UUID fileId, String name, byte[] content, String sha256) { }
 }

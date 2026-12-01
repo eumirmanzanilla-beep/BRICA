@@ -1,5 +1,8 @@
+import base64
 import io
+import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 import zipfile
@@ -8,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "main/python"))
 from brica_docx import prepare, render_document
 from docxtpl import DocxTemplate
 
+SCRIPT = Path(__file__).resolve().parents[2] / "main/python/brica_docx.py"
 FIXTURES = Path(__file__).resolve().parents[1] / "resources/documents"
 
 
@@ -173,6 +177,39 @@ class DocxTests(unittest.TestCase):
             prepare(self.content, max_entries=1)
         with self.assertRaises(ValueError):
             prepare(self.content, max_expanded=100)
+
+    def test_cli_render_rejection_returns_structured_error_and_nonzero_exit(self):
+        payload = json.dumps({
+            "operation": "render",
+            "content": base64.b64encode(self.content).decode("ascii"),
+            "values": {"NOMBRE_OBRA": "Solo uno"},
+            "maxEntries": 512,
+            "maxExpandedBytes": 20 * 1024 * 1024,
+            "maxOutputBytes": 10 * 1024 * 1024,
+        }).encode("utf-8")
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT)], input=payload, capture_output=True, check=False)
+
+        self.assertEqual(2, result.returncode)
+        body = json.loads(result.stdout.decode("utf-8"))
+        self.assertEqual("RENDER_REJECTED", body["error"])
+        self.assertIn("Los valores no coinciden", body["message"])
+        self.assertNotIn("occurrences", body)
+
+    def test_cli_render_invalid_docx_returns_render_failed_and_nonzero_exit(self):
+        payload = json.dumps({
+            "operation": "render",
+            "content": base64.b64encode(b"not-a-zip").decode("ascii"),
+            "values": {},
+            "maxEntries": 512,
+            "maxExpandedBytes": 20 * 1024 * 1024,
+            "maxOutputBytes": 10 * 1024 * 1024,
+        }).encode("utf-8")
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT)], input=payload, capture_output=True, check=False)
+
+        self.assertEqual(1, result.returncode)
+        body = json.loads(result.stdout.decode("utf-8"))
+        self.assertEqual("RENDER_FAILED", body["error"])
+        self.assertNotIn("occurrences", body)
 
 
 if __name__ == "__main__":

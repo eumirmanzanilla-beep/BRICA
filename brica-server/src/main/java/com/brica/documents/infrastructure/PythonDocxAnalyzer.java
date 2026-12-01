@@ -77,7 +77,8 @@ public class PythonDocxAnalyzer implements DocxAnalyzer {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw unavailable();
-        } catch (IOException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException exception) {
+        } catch (IOException | tools.jackson.core.JacksonException | java.util.concurrent.ExecutionException
+                | java.util.concurrent.TimeoutException exception) {
             throw unavailable();
         } finally {
             if (process != null) { process.destroyForcibly(); }

@@ -169,10 +169,11 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 continue
             data = archive.read(e)
             root = xml(data)
-            if any(any(token in value for token in ("{{", "}}", "{%", "{#"))
-                   for node in root.iter() for value in node.attrib.values()):
+            attr_value = next((value for node in root.iter() for value in node.attrib.values()
+                               if any(token in value for token in ("{{", "}}", "{%", "{#"))), None)
+            if attr_value is not None:
                 error("UNSUPPORTED_REGION", e.filename, "Marcador en un atributo XML no admitido.",
-                      next((marker_in(value) for value in node.attrib.values() if marker_in(value)), None))
+                      marker_in(attr_value))
             if e.filename == "[Content_Types].xml" and b"macroEnabled" in data:
                 raise ValueError("No se admiten documentos con macros.")
             if e.filename.endswith(".rels"):
@@ -258,45 +259,65 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                                                staticDocument=not occurrences and not diagnostics)
 
 
+class RenderValidationError(ValueError):
+    """Controlled domain validation failure during DOCX rendering."""
+
+
 def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1024,
                     max_output=10 * 1024 * 1024):
     """Render an already-approved marker set without mutating the source bytes."""
     normalized, aliases, report = prepare(content, max_entries, max_expanded)
     if report["diagnostics"]:
-        raise ValueError("La plantilla contiene marcadores no admitidos.")
+        raise RenderValidationError("La plantilla contiene marcadores no admitidos.")
     if not isinstance(values, dict) or set(values) != set(aliases.values()):
-        raise ValueError("Los valores no coinciden con los marcadores registrados.")
+        raise RenderValidationError("Los valores no coinciden con los marcadores registrados.")
     if any(not isinstance(value, str) for value in values.values()):
-        raise ValueError("Los valores de generación deben ser texto.")
+        raise RenderValidationError("Los valores de generación deben ser texto.")
     template = DocxTemplate(io.BytesIO(normalized))
     template.render({alias: values[key] for alias, key in aliases.items()}, autoescape=True)
     output = io.BytesIO()
     template.save(output)
     rendered = output.getvalue()
     if not rendered or len(rendered) > max_output:
-        raise ValueError("La salida supera el límite permitido.")
+        raise RenderValidationError("La salida supera el límite permitido.")
     return rendered
 
 
 def main():
+    operation = "analyze"
     try:
         # Bound JSON and base64 before decoding; Java enforces its own smaller upload limit.
         raw = sys.stdin.buffer.read(16 * 1024 * 1024 + 1)
         if len(raw) > 16 * 1024 * 1024:
             raise ValueError("Carga demasiado grande.")
         request = json.loads(raw)
+        operation = request.get("operation", "analyze")
         content = base64.b64decode(request["content"], validate=True)
-        if request.get("operation", "analyze") == "analyze":
+        if operation == "analyze":
             _, _, report = prepare(content, request["maxEntries"], request["maxExpandedBytes"])
             print(json.dumps(report, ensure_ascii=True))
-        elif request["operation"] == "render":
+        elif operation == "render":
             rendered = render_document(content, request["values"], request["maxEntries"],
                                        request["maxExpandedBytes"], request["maxOutputBytes"])
             print(json.dumps(dict(content=base64.b64encode(rendered).decode("ascii"),
                                   sha256=hashlib.sha256(rendered).hexdigest()), ensure_ascii=True))
         else:
             raise ValueError("Operación no admitida.")
-    except Exception:
+    except RenderValidationError as error:
+        if operation == "render":
+            print(json.dumps(dict(error="RENDER_REJECTED", message=str(error)), ensure_ascii=True))
+            sys.exit(2)
+        # Neither parser traces nor internal paths belong in the protocol.
+        print(json.dumps(dict(occurrences=[], staticDocument=False, diagnostics=[dict(
+            code="INVALID_DOCX", location="file", message="DOCX inválido, inseguro o no procesable.")])))
+    except Exception as error:
+        if operation == "render":
+            # Neither parser traces nor internal paths belong in the protocol.
+            print(type(error).__name__, file=sys.stderr)
+            print(json.dumps(dict(error="RENDER_FAILED",
+                                  message="No se pudo procesar el DOCX en el renderizador documental."),
+                             ensure_ascii=True))
+            sys.exit(1)
         # Neither parser traces nor internal paths belong in the protocol.
         print(json.dumps(dict(occurrences=[], staticDocument=False, diagnostics=[dict(
             code="INVALID_DOCX", location="file", message="DOCX inválido, inseguro o no procesable.")])))
