@@ -2,7 +2,7 @@
 
 **Funcionalidad:** generación documental desde datos de obra  
 **Fecha:** 2026-11-25  
-**Estado:** Propuesto  
+**Estado:** F0–F2 completadas; F3 en preparación
 **Spec:** [spec.md](spec.md) · **Seguimiento:** [review.md](review.md)  
 **Autorización / límites:** el usuario confirmó las decisiones funcionales D-001 a D-012 y solicitó hacer efectiva la spec en `docs/spec-003-integrated`. El plan de implementación, las dependencias, migraciones, commits, push y despliegue requieren autorización posterior.
 
@@ -41,7 +41,7 @@
 | D-010 | Límites de cantidad y tamaño configurables, con valores determinados mediante pruebas. | Protege recursos; requiere evidencia para valores iniciales. | Decidido / usuario / 2026-11-25 |
 | D-011 | Filtro o sección de obras dadas de baja; historial autorizado en solo lectura. | Permite consulta histórica; requiere interfaz y consultas. | Decidido / usuario / 2026-11-25 |
 | D-012 | Retención indefinida sin eliminación automática hasta aprobar política y procedimiento. | Preserva historial; aumenta necesidades de almacenamiento. | Decidido / usuario / 2026-11-25 |
-| T-001 | Evaluar reutilizar `docxtpl` y restricciones actuales frente a otro motor. | Aprovecha infraestructura, pero renderizado seguro y fidelidad deben comprobarse; dependencia nueva requiere autorización. | Propuesto / sin aprobador / — |
+| T-001 | Reutilizar `docxtpl` y las restricciones actuales para producir DOCX; usar LibreOffice local aislado para convertir la salida a PDF y PDFBox, ya presente, para rasterizar la vista previa interna. | No incorpora dependencias Maven/Python nuevas; exige instalar y configurar LibreOffice en el entorno del servidor y comprobar fidelidad antes de aceptación. | Decidido / usuario / 2026-11-25 |
 
 ## 4. Diseño y cambios previstos
 
@@ -61,9 +61,9 @@
 
 | Fase | Entrega | Archivos/áreas | Pruebas/evidencia | Dependencias / aprobación |
 |---|---|---|---|---|
-| F0 | Detallar matriz de campos y contrato; revisar esquema, permisos, vista previa, límites y plantillas representativas. | Spec, configuración, obra y archivos | Prueba de viabilidad y fidelidad, límites iniciales justificados y diseño revisado. | Autorización del plan y detalles técnicos pendientes. |
-| F1 | Diseñar persistencia, selección fijada y permisos. | `generation`, `documents`, Flyway si procede | Pruebas unitarias, seguridad y migración nueva/actualizada. | F0 y aprobación de esquema. |
-| F2 | Resolver contexto y generar DOCX sin alterar originales. | Servidor, adaptador y Python | Valores, marcadores, formato, límites y errores con fixtures. | F1; decisión T-001. |
+| F0 | Detallar matriz de campos y contrato; revisar esquema, permisos, vista previa, límites y plantillas representativas. | Spec, configuración, obra y archivos | Motor DOCX existente revisado; DOCX→PDF local por LibreOffice aprobado; límites iniciales: 20 documentos y 50 MiB por ZIP. La prueba de fidelidad queda pendiente de disponer de LibreOffice y Python. | Completada para diseño; la evidencia operativa se verifica en F5. |
+| F1 | Diseñar persistencia, selección fijada y permisos. | `generation`, `documents`, Flyway si procede | Migración V21 verificada contra PostgreSQL 18 efímero; entidades de generación con selección y huella de origen fijadas, control optimista e idempotencia de creación. | Completada. |
+| F2 | Resolver contexto y generar DOCX sin alterar originales. | Servidor, adaptador y Python | 13 pruebas Python y 8 pruebas Java aprobadas, incluida la ejecución aislada del renderizador con el DOCX representativo. | Completada. |
 | F3 | Elaboración recuperable, confirmación e historial/descarga. | API, almacenamiento y persistencia | Integración, reintentos, concurrencia y fallo parcial. | F1–F2 y diseño técnico aprobado. |
 | F4 | Flujo JavaFX accesible desde obra. | Cliente, FXML si aplica | Pruebas de contrato y recorrido visual en Windows. | Contratos aprobados y F3. |
 | F5 | Validación integral y aceptación. | Ambos módulos y seguimiento | Maven, Python, DOCX abierto y evidencia manual. | F0–F4; responsable de aceptación. |

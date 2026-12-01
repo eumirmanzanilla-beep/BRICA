@@ -5,7 +5,7 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "main/python"))
-from brica_docx import prepare
+from brica_docx import prepare, render_document
 from docxtpl import DocxTemplate
 
 FIXTURES = Path(__file__).resolve().parents[1] / "resources/documents"
@@ -43,6 +43,32 @@ class DocxTests(unittest.TestCase):
     def test_static_is_explicit_candidate(self):
         _, _, report = prepare((FIXTURES / "documento-estatico.docx").read_bytes())
         self.assertTrue(report["staticDocument"])
+
+    def test_render_document_replaces_registered_markers_without_mutating_the_template(self):
+        original = bytes(self.content)
+
+        rendered = render_document(original, {
+            "NOMBRE_OBRA": "Obra <A> & B",
+            "NOMBRE_CLIENTE": "Cliente <C> & D",
+        })
+
+        self.assertEqual(original, self.content)
+        with zipfile.ZipFile(io.BytesIO(rendered)) as archive:
+            for name in ["word/document.xml", "word/header1.xml", "word/footer1.xml"]:
+                data = archive.read(name)
+                self.assertNotIn(b"{{", data)
+                self.assertIn(b"&lt;", data)
+                self.assertIn(b"&amp;", data)
+
+    def test_render_document_rejects_missing_or_unregistered_values(self):
+        with self.assertRaises(ValueError):
+            render_document(self.content, {"NOMBRE_OBRA": "Obra"})
+        with self.assertRaises(ValueError):
+            render_document(self.content, {
+                "NOMBRE_OBRA": "Obra",
+                "NOMBRE_CLIENTE": "Cliente",
+                "EXTRA": "No permitido",
+            })
 
     def test_cross_paragraph_marker_is_invalid_not_static(self):
         _, _, report = prepare((FIXTURES / "marcador-entre-parrafos.docx").read_bytes())

@@ -25,6 +25,9 @@ public interface WorkRepository
     Page<Work> findAllByDeletedAtIsNull(Pageable pageable);
 
     @EntityGraph(attributePaths = "client")
+    Page<Work> findAllByDeletedAtIsNotNull(Pageable pageable);
+
+    @EntityGraph(attributePaths = "client")
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT w

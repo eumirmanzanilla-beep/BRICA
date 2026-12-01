@@ -1,5 +1,6 @@
 """Restricted BRICA DOCX analysis. No database, network, user code or persistent files."""
 import base64
+import hashlib
 import io
 import json
 import re
@@ -175,7 +176,27 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             error("UNSUPPORTED_REGION", "document", "El procesador no reconoce todos los marcadores.")
     occurrences.sort(key=lambda o: (o["location"], o["key"]))
     return normalized.getvalue(), aliases, dict(occurrences=occurrences, diagnostics=diagnostics,
-                                              staticDocument=not occurrences and not diagnostics)
+                                               staticDocument=not occurrences and not diagnostics)
+
+
+def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1024,
+                    max_output=10 * 1024 * 1024):
+    """Render an already-approved marker set without mutating the source bytes."""
+    normalized, aliases, report = prepare(content, max_entries, max_expanded)
+    if report["diagnostics"]:
+        raise ValueError("La plantilla contiene marcadores no admitidos.")
+    if not isinstance(values, dict) or set(values) != set(aliases.values()):
+        raise ValueError("Los valores no coinciden con los marcadores registrados.")
+    if any(not isinstance(value, str) for value in values.values()):
+        raise ValueError("Los valores de generación deben ser texto.")
+    template = DocxTemplate(io.BytesIO(normalized))
+    template.render({alias: values[key] for alias, key in aliases.items()}, autoescape=True)
+    output = io.BytesIO()
+    template.save(output)
+    rendered = output.getvalue()
+    if not rendered or len(rendered) > max_output:
+        raise ValueError("La salida supera el límite permitido.")
+    return rendered
 
 
 def main():
@@ -186,8 +207,16 @@ def main():
             raise ValueError("Carga demasiado grande.")
         request = json.loads(raw)
         content = base64.b64decode(request["content"], validate=True)
-        _, _, report = prepare(content, request["maxEntries"], request["maxExpandedBytes"])
-        print(json.dumps(report, ensure_ascii=True))
+        if request.get("operation", "analyze") == "analyze":
+            _, _, report = prepare(content, request["maxEntries"], request["maxExpandedBytes"])
+            print(json.dumps(report, ensure_ascii=True))
+        elif request["operation"] == "render":
+            rendered = render_document(content, request["values"], request["maxEntries"],
+                                       request["maxExpandedBytes"], request["maxOutputBytes"])
+            print(json.dumps(dict(content=base64.b64encode(rendered).decode("ascii"),
+                                  sha256=hashlib.sha256(rendered).hexdigest()), ensure_ascii=True))
+        else:
+            raise ValueError("Operación no admitida.")
     except Exception:
         # Neither parser traces nor internal paths belong in the protocol.
         print(json.dumps(dict(occurrences=[], staticDocument=False, diagnostics=[dict(

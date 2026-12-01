@@ -59,6 +59,7 @@ public class DocumentSelectionService {
         return resolveVersion(workId, templateId, number);
     }
     private ResolvedDocument resolveVersion(Long workId, Long templateId, int number) {
+        var template = store.template(templateId, false);
         var version = store.version(new TemplateVersionId(templateId, number));
         var bindings = store.versionFields(version.getId());
         var required = new HashMap<Long, Boolean>();
@@ -70,7 +71,8 @@ public class DocumentSelectionService {
             result.add(new ResolvedField(v.marker(), v.key(), v.type(), v.textValue(), v.presentationValue(), v.origin(),
                     required.get(bindings.get(i).getFieldId()), v.status()));
         }
-        return new ResolvedDocument(templateId, number, version.isStaticDocument(), result);
+        return new ResolvedDocument(templateId, template.getName(), number, version.getName(), version.getFileId(),
+                version.isStaticDocument(), result);
     }
     private DocumentException stale() { return new DocumentException(409, "DOCUMENT_SELECTION_STALE", "La selección ya no es elegible. Consulta las opciones vigentes."); }
     public record TemplateOption(Long id, String name, String documentType, int version) { }
@@ -78,5 +80,6 @@ public class DocumentSelectionService {
     public record Selection(Long templateId, Integer version) { }
     public record ResolvedField(String marker, String key, ReferenceDataType type, String textValue, String presentationValue,
             ReferenceOrigin origin, boolean required, ResolutionStatus status) { }
-    public record ResolvedDocument(Long templateId, int version, boolean staticDocument, List<ResolvedField> fields) { }
+    public record ResolvedDocument(Long templateId, String templateName, int version, String versionName, Long fileId,
+            boolean staticDocument, List<ResolvedField> fields) { }
 }

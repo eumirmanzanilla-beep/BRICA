@@ -27,6 +27,11 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.CONFLICT, exception.code(), "Configuración documental",
                 exception.getMessage(), "Revisa el estado y la selección antes de continuar.");
     }
+    @ExceptionHandler(com.brica.generation.domain.GenerationRuleException.class)
+    public ProblemDetail generationRule(com.brica.generation.domain.GenerationRuleException exception) {
+        return problem(HttpStatus.CONFLICT, exception.code(), "Generación documental",
+                exception.getMessage(), "Revisa el borrador y su estado antes de continuar.");
+    }
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
         return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",

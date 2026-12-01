@@ -50,6 +50,13 @@ brica:
     max-entries: 512
     timeout-seconds: 20
     storage-root: ${BRICA_DOCUMENT_STORAGE:./var/documents}
+  generation:
+    max-output-bytes: ${BRICA_GENERATION_MAX_OUTPUT_BYTES:10485760}
+    max-download-documents: ${BRICA_GENERATION_MAX_DOWNLOAD_DOCUMENTS:20}
+    max-download-bytes: ${BRICA_GENERATION_MAX_DOWNLOAD_BYTES:52428800}
+    libreoffice: ${BRICA_LIBREOFFICE_PATH:soffice}
+    preview-max-pages: ${BRICA_GENERATION_PREVIEW_MAX_PAGES:20}
+    preview-max-bytes: ${BRICA_GENERATION_PREVIEW_MAX_BYTES:10485760}
   security:
     # Solo para desarrollo local explícito; en operación se requiere HTTPS.
     allow-insecure-http: ${BRICA_ALLOW_HTTP:false}

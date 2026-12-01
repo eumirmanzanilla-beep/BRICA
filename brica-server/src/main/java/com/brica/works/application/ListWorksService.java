@@ -25,10 +25,14 @@ public class ListWorksService {
     }
     @Transactional(readOnly = true)
     public List<Work> listWorks(int page, int size) {
+        return listWorks(page, size, false);
+    }
+    @Transactional(readOnly = true)
+    public List<Work> listWorks(int page, int size, boolean deleted) {
         if (page < 0 || size < 1 || size > 200) {
             throw new com.brica.server.shared.validation.domain.InvalidDataException(
                     java.util.Map.of("pagination", "Usa page >= 0 y size entre 1 y 200."));
         }
-        return workRepository.list(page, size);
+        return deleted ? workRepository.listDeleted(page, size) : workRepository.list(page, size);
     }
 }
