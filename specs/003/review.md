@@ -27,6 +27,13 @@
 
 ## 3. Bitácora cronológica
 
+### 2026-12-01 — Integración de historiales divergentes
+
+- `origin/main` incorpora migraciones V21 y V22 distintas de las documentales creadas en el espacio anterior. En una copia temporal de la base local persistente se comprobó que su historial contiene las V21 y V22 documentales; la base original no se modificó.
+- Para instalaciones nuevas y actualizaciones desde `main`, se copiaron los contenidos documentales a V23 y V24, sin alterar las migraciones históricas de `main` ni los archivos originales del otro espacio.
+- `.\mvnw.cmd -pl brica-server "-Dtest=GenerationMigrationIntegrationTest,AttachmentUniquenessMigrationIntegrationTest" test` aprobó 2 pruebas con PostgreSQL efímero. Cubren instalación nueva, actualización desde V20/V21 y el rechazo transaccional de adjuntos duplicados.
+- **Bloqueo:** la base local con historial documental V21/V22 no puede validar contra el historial de `main`. No se ha diseñado ni probado su reconciliación; no ejecutar el servidor ni `repair` contra ella con estas migraciones. La ruta de actualización de esa base y su aprobación específica siguen pendientes.
+
 ### 2026-11-25 — Propuesta documental
 
 - **Objetivo y autorización:** redactar spec, plan y seguimiento, y crear rama desde `fix/spec-002-source-extraction`.
