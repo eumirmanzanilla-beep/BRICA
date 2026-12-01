@@ -13,20 +13,21 @@ import org.springframework.transaction.annotation.Transactional;
 @PreAuthorize("@accessPolicy.hasPermission('DOCUMENT_VALUES_READ')")
 public class DocumentSelectionService {
     private final DocumentConfigurationStore store;
-    private final DocumentFileStore files;
     private final ResolveReferenceValuesService values;
-    public DocumentSelectionService(DocumentConfigurationStore store, DocumentFileStore files, ResolveReferenceValuesService values) {
-        this.store = store; this.files = files; this.values = values;
+    private final PackageReadiness readiness;
+    public DocumentSelectionService(DocumentConfigurationStore store, ResolveReferenceValuesService values, PackageReadiness readiness) {
+        this.store = store; this.values = values; this.readiness = readiness;
     }
     public List<PackageOption> options(Long workId, int page, int size) {
         TemplateManagementService.pagination(page, size);
         Long client = store.workClient(workId).orElseThrow(() -> new WorkNotFoundException(workId));
         return store.packages(page, size, client, true).stream()
+                .filter(p -> p.isReady() && readiness.problem(p, false) == null)
                 .filter(p -> p.getWorkId() == null || p.getWorkId().equals(workId)).map(p -> {
             var templates = p.getTemplateIds().stream().map(id -> store.template(id, false))
                     .filter(t -> t.isEligible() && t.appliesTo(client, workId))
                     .sorted(Comparator.comparing(DocumentTemplate::getName).thenComparing(DocumentTemplate::getId))
-                    .map(t -> store.latest(t.getId()).filter(this::available)
+                    .map(t -> readiness.availableVersion(t.getId())
                             .map(v -> new TemplateOption(t.getId(), t.getName(), t.getDocumentType(), v.getId().number())).orElse(null))
                     .filter(Objects::nonNull).toList();
             return new PackageOption(p.getId(), p.getName(), p.getRevision(), templates);
@@ -35,7 +36,7 @@ public class DocumentSelectionService {
     public List<ResolvedDocument> resolve(Long workId, Long packageId, Long packageRevision, List<Selection> selections) {
         Long client = store.workClient(workId).orElseThrow(() -> new WorkNotFoundException(workId));
         var p = store.documentPackage(packageId, false);
-        if (p.getState() != DocumentPackage.State.CONFIRMED || !Objects.equals(p.getClientId(), client)
+        if (!p.isReady() || readiness.problem(p, false) != null || p.getState() != DocumentPackage.State.CONFIRMED || !Objects.equals(p.getClientId(), client)
                 || p.getWorkId() != null && !p.getWorkId().equals(workId)
                 || !Objects.equals(p.getRevision(), packageRevision)) { throw stale(); }
         if (selections == null || selections.isEmpty() || selections.stream().anyMatch(Objects::isNull)) {
@@ -47,8 +48,8 @@ public class DocumentSelectionService {
             if (selection.templateId() == null || selection.version() == null) { throw stale(); }
             var t = store.template(selection.templateId(), false);
             if (!p.getTemplateIds().contains(t.getId()) || !t.isEligible() || !t.appliesTo(client, workId) || !types.add(t.getDocumentType())) { throw stale(); }
-            var v = store.latest(t.getId()).orElseThrow(this::stale);
-            if (!v.getId().number().equals(selection.version()) || !available(v)) { throw stale(); }
+            var v = readiness.availableVersion(t.getId()).orElseThrow(this::stale);
+            if (!v.getId().number().equals(selection.version())) { throw stale(); }
             result.add(resolveVersion(workId, t.getId(), v.getId().number()));
         }
         return List.copyOf(result);
@@ -70,13 +71,6 @@ public class DocumentSelectionService {
                     required.get(bindings.get(i).getFieldId()), v.status()));
         }
         return new ResolvedDocument(templateId, number, version.isStaticDocument(), result);
-    }
-    private boolean available(TemplateVersion v) {
-        var file = store.file(v.getFileId());
-        try {
-            var content = files.read(file.getRelativePath());
-            return content.length == file.getSizeBytes() && DocumentHashes.sha256(content).equals(file.getSha256());
-        } catch (DocumentException exception) { return false; }
     }
     private DocumentException stale() { return new DocumentException(409, "DOCUMENT_SELECTION_STALE", "La selección ya no es elegible. Consulta las opciones vigentes."); }
     public record TemplateOption(Long id, String name, String documentType, int version) { }

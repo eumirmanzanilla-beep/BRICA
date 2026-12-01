@@ -12,6 +12,11 @@ public class JpaWorkAttachmentStore implements WorkAttachmentStore {
     private final EntityManager em;
     public JpaWorkAttachmentStore(EntityManager em) { this.em = em; }
     public WorkAttachment save(WorkAttachment value) { em.persist(value); em.flush(); return value; }
+    public void retireActive(Long workId, WorkAttachment.Kind kind) {
+        em.createQuery("update WorkAttachment a set a.deletedAt = CURRENT_TIMESTAMP "
+                + "where a.workId = :work and a.kind = :kind and a.deletedAt is null")
+                .setParameter("work", workId).setParameter("kind", kind).executeUpdate();
+    }
     public List<WorkAttachment> list(Long workId, int page, int size) {
         return em.createQuery("select a from WorkAttachment a where a.workId=:work and a.deletedAt is null order by a.id", WorkAttachment.class)
                 .setParameter("work", workId).setFirstResult(page * size).setMaxResults(size).getResultList();
