@@ -25,13 +25,15 @@ public class WorkAttachmentService {
     }
     @PreAuthorize("@accessPolicy.hasPermission('WORKS_WRITE')")
     public View upload(Long workId, WorkAttachment.Kind kind, String filename, byte[] content) {
-        work(workId);
         if (kind == null || content == null || content.length == 0 || content.length > 10 * 1024 * 1024) {
             throw new DocumentException(400, "INVALID_WORK_ATTACHMENT", "Selecciona tipo y archivo de hasta 10 MiB.");
         }
         String mime = AttachmentFormat.mime(filename, content);
+        var lockedWork = works.findForUpdate(workId).orElseThrow(() -> new WorkNotFoundException(workId));
+        if (lockedWork.getClient().getDeletedAt() != null) { throw new WorkNotFoundException(workId); }
         String safeName = filename.replace('\\', '/'); safeName = safeName.substring(safeName.lastIndexOf('/') + 1);
         var key = UUID.randomUUID(); files.put(key, content);
+        store.retireActive(workId, kind);
         return View.from(store.save(new WorkAttachment(workId, kind, safeName, mime, files.relativePath(key),
                 content.length, DocumentHashes.sha256(content))));
     }

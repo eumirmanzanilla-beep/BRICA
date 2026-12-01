@@ -51,7 +51,7 @@ public class DocumentPackage {
         var errors = new java.util.LinkedHashMap<String, String>();
         com.brica.server.shared.validation.domain.InputRules.validName(errors, "name", name, 150);
         com.brica.server.shared.validation.domain.InputRules.rejectErrors(errors);
-        {
+        if (confirm) {
             if (clientId == null || name == null || name.isBlank()) {
                 throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
             }
@@ -66,7 +66,13 @@ public class DocumentPackage {
     public void delete() { deletedAt = java.time.OffsetDateTime.now(); }
     public java.time.OffsetDateTime getDeletedAt() { return deletedAt; }
     public boolean isReady() { return ready; }
-    public void markReady() { ready = true; }
+    public void markReady() {
+        if (clientId == null || name == null || name.isBlank()) {
+            throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
+        }
+        state = State.CONFIRMED;
+        ready = true;
+    }
     public void invalidateReadiness() { ready = false; }
     public Long getClientId() { return clientId; }
     public String getName() { return name; }

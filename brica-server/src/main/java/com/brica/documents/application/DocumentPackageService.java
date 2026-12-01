@@ -109,6 +109,11 @@ public class DocumentPackageService {
                         "La plantilla «" + t.getName() + "» está eliminada y no se puede incluir en el paquete.");
             }
         }
+        if (confirm) {
+            String problem = readiness.problem(value, true);
+            if (problem != null) { throw new DocumentException(409, "PACKAGE_NOT_READY", problem); }
+            value.markReady();
+        }
         readiness.invalidateIfNecessary(value);
     }
     private void precondition(DocumentPackage value, String expected) {

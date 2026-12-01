@@ -10,7 +10,7 @@ class PackageAvailabilityTest {
     void emptyPackageIsImmediatelyAvailableAndCanBeRenamedAndDeleted() {
         var documentPackage = new DocumentPackage();
         documentPackage.edit(1L, "Paquete", List.of(), false);
-        assertEquals(DocumentPackage.State.CONFIRMED, documentPackage.getState());
+        assertEquals(DocumentPackage.State.DRAFT, documentPackage.getState());
         assertTrue(documentPackage.getTemplateIds().isEmpty());
         documentPackage.edit(1L, "Nuevo_nombre", List.of(), false);
         assertEquals("Nuevo_nombre", documentPackage.getName());

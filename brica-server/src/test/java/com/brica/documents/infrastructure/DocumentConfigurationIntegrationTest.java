@@ -92,8 +92,9 @@ class DocumentConfigurationIntegrationTest {
     @Test void packageAvailabilityAndVersionFallbackPreserveHistory() throws Exception {
         long clientId = client(), workId = work(clientId), templateId = template("ACTA");
         var empty = as(() -> packages.create(clientId, uniqueName("Vacio_"), List.of(), false));
-        assertEquals(DocumentPackage.State.CONFIRMED, empty.state());
-        assertThrows(DocumentException.class, () -> as(() -> packages.confirmReady(empty.id(), DocumentPackageService.etag(empty.revision()))));
+        assertEquals(DocumentPackage.State.DRAFT, empty.state());
+        var readyEmpty = as(() -> packages.confirmReady(empty.id(), DocumentPackageService.etag(empty.revision())));
+        assertTrue(readyEmpty.ready());
         assertTrue(as(() -> selection.options(workId, 0, 100)).stream().noneMatch(p -> p.id().equals(empty.id())));
         byte[] content = fixture("acta-inicio-prototipo");
         String hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(content));
@@ -105,8 +106,8 @@ class DocumentConfigurationIntegrationTest {
             jdbc.update("insert into template_versions(template_id, version_number, file_id, static_document, analysis_json, name) values (?, ?, ?, true, cast('{}' as jsonb), ?)",
                     templateId, number, fileId, "Acta_" + number);
         }
-        var p = as(() -> packages.update(empty.id(), DocumentPackageService.etag(empty.revision()), clientId,
-                empty.name(), List.of(templateId), false));
+        var p = as(() -> packages.update(readyEmpty.id(), DocumentPackageService.etag(readyEmpty.revision()), clientId,
+                readyEmpty.name(), List.of(templateId), false));
         long missing = template("SIN_VERSION");
         var mixed = as(() -> packages.create(clientId, uniqueName("Mixto_"), List.of(templateId, missing), false));
         assertThrows(DocumentException.class, () -> as(() -> packages.confirmReady(mixed.id(), DocumentPackageService.etag(mixed.revision()))));
@@ -124,6 +125,8 @@ class DocumentConfigurationIntegrationTest {
         assertFalse(as(() -> packages.get(p.id())).ready());
         as(() -> templates.changeVersionAvailability(templateId, 1, true));
         assertFalse(as(() -> packages.get(p.id())).ready());
+        var restored = as(() -> packages.get(p.id()));
+        assertTrue(as(() -> packages.confirmReady(p.id(), DocumentPackageService.etag(restored.revision()))).ready());
         as(() -> { templates.delete(templateId); return null; });
         assertTrue(as(() -> packages.get(p.id())).templates().isEmpty());
         var current = as(() -> packages.get(p.id()));
@@ -152,6 +155,30 @@ class DocumentConfigurationIntegrationTest {
         SecurityTestData.install(jdbc, passwords, user, "DOCUMENT_VALUES_READ");
         var reader = new Session(); reader.login(user);
         assertEquals(403, reader.send("PUT", path, "{\"current\":false}", true).statusCode());
+    }
+    @Test void packageConfirmationAppliesReadinessThroughHttp() throws Exception {
+        var admin = new Session(); admin.login("IntegrationAdmin");
+        long owner = client();
+        var empty = admin.send("POST", "/document-packages",
+                JSON.writeValueAsString(Map.of("clientId", owner, "name", uniqueName("VacioHttp_"),
+                        "templateIds", List.of(), "confirm", false)), true);
+        assertEquals(201, empty.statusCode(), empty.body());
+        long emptyId = JSON.readTree(empty.body()).path("id").asLong();
+        var ready = admin.sendWithEtag("POST", "/document-packages/" + emptyId + "/confirmation", "{}",
+                empty.headers().firstValue("ETag").orElseThrow());
+        assertEquals(200, ready.statusCode(), ready.body());
+        assertTrue(JSON.readTree(ready.body()).path("ready").asBoolean());
+
+        long templateId = template("HTTP_READINESS");
+        var request = Map.of("clientId", owner, "name", uniqueName("IncompletoHttp_"),
+                "templateIds", List.of(templateId), "confirm", true);
+        var rejected = admin.send("POST", "/document-packages", JSON.writeValueAsString(request), true);
+        assertEquals(409, rejected.statusCode(), rejected.body());
+        assertEquals("PACKAGE_NOT_READY", JSON.readTree(rejected.body()).path("code").asText());
+        register(templateId);
+        var accepted = admin.send("POST", "/document-packages", JSON.writeValueAsString(request), true);
+        assertEquals(201, accepted.statusCode(), accepted.body());
+        assertTrue(JSON.readTree(accepted.body()).path("ready").asBoolean());
     }
     @Test void shouldAnalyzeAllRegionsRejectUnknownAndDemandCompleteClassification() {
         long id = template("ACTA");
@@ -208,7 +235,7 @@ class DocumentConfigurationIntegrationTest {
         assertEquals(DocumentPackage.State.CONFIRMED,
                 as(() -> packages.create(clientId, "Paquete_activado", List.of(templateId), true)).state());
     }
-    @Test void shouldActivateAnExistingVersionedDraftWhenConfirmingItsPackage() {
+    @Test void shouldNotActivateAnExistingVersionedDraftWhenConfirmingItsPackage() {
         long clientId = client();
         long templateId = as(() -> templates.create(uniqueName("Recuperar_"), "ACTA", TemplateState.DRAFT)).id();
         register(templateId);
@@ -217,7 +244,7 @@ class DocumentConfigurationIntegrationTest {
         var confirmed = as(() -> packages.create(clientId, "Paquete_recuperado", List.of(templateId), true));
 
         assertEquals(DocumentPackage.State.CONFIRMED, confirmed.state());
-        assertEquals(TemplateState.CURRENT, as(() -> templates.get(templateId)).state());
+        assertEquals(TemplateState.DRAFT, as(() -> templates.get(templateId)).state());
     }
     @Test void shouldCreateMinimalWorkAndAtomicallyEditItsCompleteInformation() throws Exception {
         var admin = new Session(); admin.login("IntegrationAdmin");
@@ -248,12 +275,13 @@ class DocumentConfigurationIntegrationTest {
                 draft.name(), List.of(first.template().id(), second.template().id()), true));
         var third = as(() -> packages.createTemplate(draft.id(), DocumentPackageService.etag(confirmed.revision()), uniqueName("Tercera_"), "OTRA"));
         assertEquals(DocumentPackage.State.CONFIRMED, third.documentPackage().state());
-        assertEquals(2, third.documentPackage().templates().size(), "La composición confirmada sigue válida durante la preparación");
-        assertThrows(DocumentException.class, () -> as(() -> packages.update(draft.id(), DocumentPackageService.etag(confirmed.revision()), clientId,
-                draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), false)));
+        assertEquals(3, third.documentPackage().templates().size());
+        assertFalse(third.documentPackage().ready(), "Una plantilla vigente sin versión invalida la disponibilidad");
+        assertThrows(DocumentException.class, () -> as(() -> packages.update(draft.id(), DocumentPackageService.etag(third.documentPackage().revision()), clientId,
+                draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), true)));
         register(third.template().id());
-        var appended = as(() -> packages.update(draft.id(), DocumentPackageService.etag(confirmed.revision()), clientId,
-                draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), false));
+        var appended = as(() -> packages.update(draft.id(), DocumentPackageService.etag(third.documentPackage().revision()), clientId,
+                draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), true));
         assertEquals(3, appended.templates().size()); assertEquals(DocumentPackage.State.CONFIRMED, appended.state());
         assertThrows(DocumentException.class, () -> as(() -> packages.createTemplate(draft.id(), DocumentPackageService.etag(confirmed.revision()), uniqueName("Obsoleta_"), "X")));
         long a = work(clientId), b = work(clientId);
@@ -298,8 +326,9 @@ class DocumentConfigurationIntegrationTest {
     @Test void shouldKeepTechnicalNamesForDocumentsAcceptReadableWorkNamesAndRejectReversedDatesThroughHttp() throws Exception {
         var admin = new Session(); admin.login("IntegrationAdmin"); long clientId = client();
         for (String name : List.of("123", "123_456", "_Nombre", "Con espacio", "Conácento", "A.B")) {
-            assertEquals(400, admin.send("POST", "/clients", JSON.writeValueAsString(Map.of("name", name, "legalRepresentative", "Representante")), true).statusCode());
-            assertEquals(201, admin.send("POST", "/works", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId)), true).statusCode());
+            int expected = name.equals("Con espacio") || name.equals("Conácento") ? 201 : 400;
+            assertEquals(expected, admin.send("POST", "/clients", JSON.writeValueAsString(Map.of("name", name, "legalRepresentative", "Representante")), true).statusCode());
+            assertEquals(expected, admin.send("POST", "/works", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId)), true).statusCode());
             assertEquals(400, admin.send("POST", "/document-templates", JSON.writeValueAsString(Map.of("name", name, "documentType", "X", "state", "CURRENT")), true).statusCode());
             assertEquals(400, admin.send("POST", "/document-packages", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId, "templateIds", List.of(), "confirm", false)), true).statusCode());
         }
@@ -320,10 +349,14 @@ class DocumentConfigurationIntegrationTest {
         assertEquals(200, download.statusCode()); assertArrayEquals(pdf, download.body());
         assertEquals(404, admin.get("/works/" + other + "/attachments/" + id + "/file").statusCode());
         assertEquals(400, admin.attachment(workId, "CONTRACT", "fake.pdf", new byte[]{1, 2, 3}).statusCode());
-        assertEquals(201, admin.attachment(workId, "BASE_BUDGET", "base.docx", fixture("documento-estatico")).statusCode());
+        var originalBudget = admin.attachment(workId, "BASE_BUDGET", "base.docx", fixture("documento-estatico"));
+        assertEquals(201, originalBudget.statusCode(), originalBudget.body());
+        long originalBudgetId = JSON.readTree(originalBudget.body()).path("id").asLong();
         byte[] larger = new byte[1048576 + 100]; System.arraycopy(pdf, 0, larger, 0, pdf.length);
         var largeUpload = admin.attachment(workId, "BASE_BUDGET", "presupuesto-grande.pdf", larger);
         assertEquals(201, largeUpload.statusCode(), largeUpload.body());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM work_attachments WHERE work_id=? AND kind='BASE_BUDGET' AND deleted_at IS NULL", Integer.class, workId));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM work_attachments WHERE id_attachment=? AND deleted_at IS NOT NULL", Integer.class, originalBudgetId));
         long largeId = JSON.readTree(largeUpload.body()).path("id").asLong();
         var largeDownload = admin.http.send(HttpRequest.newBuilder(admin.uri("/works/" + workId + "/attachments/" + largeId + "/file")).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
         assertEquals(200, largeDownload.statusCode()); assertArrayEquals(larger, largeDownload.body());
@@ -339,6 +372,24 @@ class DocumentConfigurationIntegrationTest {
         assertArrayEquals(pdf, Files.readAllBytes(STORAGE.resolve(retainedPath)));
         var visibleAttachments = JSON.readTree(admin.get("/works/" + workId + "/attachments").body());
         for (var attachment : visibleAttachments) { assertNotEquals(id, attachment.path("id").asLong()); }
+    }
+    @Test void shouldSerializeConcurrentReplacementOfTheSameAttachmentKind() throws Exception {
+        long workId = work(client());
+        var first = new Session(); first.login("IntegrationAdmin");
+        var second = new Session(); second.login("IntegrationAdmin");
+        byte[] pdf = "%PDF-1.7\nPrueba sintetica\n%%EOF".getBytes(StandardCharsets.UTF_8);
+        var start = new CountDownLatch(1);
+        try (var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+            var a = tasks.submit(() -> { start.await(); return first.attachment(workId, "CONTRACT", "a.pdf", pdf); });
+            var b = tasks.submit(() -> { start.await(); return second.attachment(workId, "CONTRACT", "b.pdf", pdf); });
+            start.countDown();
+            var responseA = a.get(60, TimeUnit.SECONDS);
+            var responseB = b.get(60, TimeUnit.SECONDS);
+            assertEquals(201, responseA.statusCode(), responseA.body());
+            assertEquals(201, responseB.statusCode(), responseB.body());
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM work_attachments WHERE work_id=? AND kind='CONTRACT' AND deleted_at IS NULL", Integer.class, workId));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM work_attachments WHERE work_id=? AND kind='CONTRACT' AND deleted_at IS NOT NULL", Integer.class, workId));
     }
     @Test void shouldDeleteAnUnlinkedFieldAndProtectLinkedFieldOverHttp() throws Exception {
         var free = as(() -> registerFields.register("FREE_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
@@ -588,7 +639,11 @@ class DocumentConfigurationIntegrationTest {
             assertFalse(as(() -> templates.list(0, 100)).stream().noneMatch(t -> t.id().equals(id)));
             assertFalse(as(() -> templates.versions(id)).isEmpty());
             assertEquals(RegistrationOperation.Status.COMPLETED, register(id).status());
-            assertThrows(DocumentException.class, () -> as(() -> packages.create(client(), "Invalid", List.of(id), true)));
+            as(() -> templates.update(id, "Visible", "STATUS", state));
+            long owner = client(), workId = work(owner);
+            var inactivePackage = as(() -> packages.create(owner, uniqueName("Inactivo_"), List.of(id), true));
+            assertTrue(inactivePackage.ready());
+            assertTrue(as(() -> selection.options(workId, 0, 100)).stream().noneMatch(p -> p.id().equals(inactivePackage.id())));
             assertEquals(DocumentPackage.State.DRAFT, as(() -> packages.create(null, "Draft", List.of(id), false)).state());
         }
         as(() -> { templates.delete(id); return null; });

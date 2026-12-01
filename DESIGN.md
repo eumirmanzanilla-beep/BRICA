@@ -91,8 +91,10 @@ The palette is a cool construction dossier: dark structural ink frames pale arch
 
 ## Typography
 
-**Display Font:** Segoe UI, Arial  
-**Body Font:** Segoe UI, Arial  
+**Display Font:** Segoe UI, Arial
+
+**Body Font:** Segoe UI, Arial
+
 **Label Font:** Segoe UI, Arial
 
 **Character:** Clear, quiet and native to the Windows desktop environment. Weight and spacing establish hierarchy instead of novelty type treatments.
