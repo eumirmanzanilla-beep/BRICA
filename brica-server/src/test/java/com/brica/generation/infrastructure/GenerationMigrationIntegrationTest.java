@@ -49,5 +49,13 @@ class GenerationMigrationIntegrationTest {
                   and p.key in ('GENERATION_READ', 'GENERATION_DRAFT_WRITE',
                                 'GENERATION_CONFIRM', 'GENERATED_DOCUMENT_DOWNLOAD')
                 """, Integer.class, role)));
+
+        String checkDef = jdbc.queryForObject("""
+                select pg_get_constraintdef(oid)
+                from pg_constraint
+                where conname = 'document_generation_documents_substitutions_reviewed_check'
+                """, String.class);
+        assertNotNull(checkDef);
+        assertTrue(checkDef.contains("output_file_id IS NULL"), checkDef);
     }
 }

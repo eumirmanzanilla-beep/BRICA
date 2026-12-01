@@ -28,7 +28,12 @@ public final class GenerationApiClient {
     }
 
     public CompletableFuture<Generation> start(long workId, UUID key, DocumentDtos.PackageOption option) {
-        var selections = option.templates().stream().map(value -> Map.of("templateId", value.id(), "version", value.version())).toList();
+        return start(workId, key, option, option.templates());
+    }
+
+    public CompletableFuture<Generation> start(long workId, UUID key, DocumentDtos.PackageOption option,
+            List<DocumentDtos.TemplateOption> selectedTemplates) {
+        var selections = selectedTemplates.stream().map(value -> Map.of("templateId", value.id(), "version", value.version())).toList();
         return request("POST", "/works/" + workId + "/generations", Map.of("creationKey", key, "packageId", option.id(),
                 "packageRevision", option.revision(), "selections", selections), null, new TypeReference<>() { });
     }
@@ -81,7 +86,14 @@ public final class GenerationApiClient {
         var request = HttpRequest.newBuilder(base.resolve("/api/v1" + path)).timeout(Duration.ofSeconds(60)).GET().build();
         return session.sendBytes(request).thenAccept(response -> {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new GenerationApiException(response.statusCode(), "No se pudo descargar el documento solicitado.");
+                String detail = "No se pudo descargar el documento solicitado.";
+                try {
+                    String parsed = json.readTree(response.body()).path("detail").asText("");
+                    if (!parsed.isBlank()) {
+                        detail = parsed;
+                    }
+                } catch (Exception ignored) { }
+                throw new GenerationApiException(response.statusCode(), detail);
             }
             try {
                 Files.write(destination, response.body());
@@ -124,6 +136,11 @@ public final class GenerationApiClient {
     public record Document(Long id, Long templateId, String templateName, int version, String versionName, String outputName,
             List<Field> fields, List<Substitution> substitutions, boolean substitutionsReviewed) {
         public boolean finalized() { return outputName != null; }
+        @Override public String toString() {
+            return templateName + " · v" + version
+                    + (versionName == null || versionName.isBlank() ? "" : " (" + versionName + ")")
+                    + (finalized() ? " · Finalizado" : " · Borrador");
+        }
     }
     public record Generation(Long id, Long workId, Long packageId, Long packageRevision, String state, Long revision,
             String createdAt, String updatedAt, String failure, List<Document> documents) { }

@@ -108,18 +108,21 @@ public class GenerationService {
                 throw new DocumentException(409, "GENERATION_SOURCE_STALE",
                         "La información de origen cambió. Actualiza y revisa el borrador antes de confirmar.");
             }
-            if (generations.documents(generation.getId()).stream().anyMatch(document ->
-                    !substitutions(document).isEmpty() && !substitutionsReviewed)) {
+            var docs = generations.documents(generation.getId());
+            if (docs.stream().anyMatch(document -> !substitutions(document).isEmpty() && !substitutionsReviewed)) {
                 throw new DocumentException(409, "GENERATION_SUBSTITUTIONS_UNREVIEWED",
                         "Revisa expresamente las sustituciones antes de confirmar.");
             }
+            for (var document : docs) {
+                values(document);
+            }
             if (substitutionsReviewed) {
-                generations.documents(generation.getId()).stream()
+                docs.stream()
                         .filter(document -> !substitutions(document).isEmpty())
                         .forEach(GeneratedDocument::reviewSubstitutions);
             }
             generation.beginRendering();
-            return new RenderRequest(generation.getId(), generations.documents(generation.getId()));
+            return new RenderRequest(generation.getId(), docs);
         });
         try {
             var outputs = new ArrayList<Output>();
@@ -279,11 +282,13 @@ public class GenerationService {
             var output = new ByteArrayOutputStream();
             try (var zip = new ZipOutputStream(output, StandardCharsets.UTF_8)) {
                 int total = 0;
+                var usedNames = new HashSet<String>();
                 for (Long documentId : documentIds) {
                     var file = readOutput(generation, documentId);
                     total = Math.addExact(total, file.content().length);
                     if (total > maxDownloadBytes) { throw new DocumentException(413, "DOWNLOAD_TOO_LARGE", "La descarga agrupada supera el límite configurado."); }
-                    zip.putNextEntry(new ZipEntry(file.name()));
+                    String entryName = uniqueZipName(file.name(), usedNames);
+                    zip.putNextEntry(new ZipEntry(entryName));
                     zip.write(file.content());
                     zip.closeEntry();
                 }
@@ -292,6 +297,21 @@ public class GenerationService {
             }
             return new Download("generacion-" + generation.getId() + ".zip", "application/zip", output.toByteArray());
         });
+    }
+
+    private static String uniqueZipName(String baseName, Set<String> used) {
+        if (used.add(baseName)) {
+            return baseName;
+        }
+        int dot = baseName.lastIndexOf('.');
+        String stem = dot > 0 ? baseName.substring(0, dot) : baseName;
+        String ext = dot > 0 ? baseName.substring(dot) : "";
+        int counter = 2;
+        String candidate;
+        do {
+            candidate = stem + "-" + counter++ + ext;
+        } while (!used.add(candidate));
+        return candidate;
     }
 
     private DocumentGeneration owned(Long workId, Long id, boolean lock) {
@@ -323,14 +343,23 @@ public class GenerationService {
         var replacements = substitutions(document).stream().collect(java.util.stream.Collectors
                 .toMap(SubstitutionSnapshot::key, value -> value, (first, ignored) -> first, LinkedHashMap::new));
         var values = new LinkedHashMap<String, String>();
+        var problems = new ArrayList<String>();
         for (var field : fields) {
             var replacement = replacements.get(field.key());
             String value = replacement == null ? field.presentationValue() : replacement.proposedValue();
             boolean present = value != null && !value.isBlank();
-            if ((replacement == null && "INVALID".equals(field.status())) || field.required() && !present) {
-                throw new DocumentException(409, "GENERATION_VALUES_INVALID", "La elaboración contiene valores pendientes.");
+            if (replacement == null && "INVALID".equals(field.status())) {
+                problems.add(field.key() + " (inválido)");
+            } else if (field.required() && !present) {
+                problems.add(field.key() + " (obligatorio faltante)");
+            } else {
+                values.put(field.key(), present ? value : "");
             }
-            values.put(field.key(), present ? value : "");
+        }
+        if (!problems.isEmpty()) {
+            throw new DocumentException(409, "GENERATION_VALUES_INVALID",
+                    "El documento «" + document.getTemplateName() + "» tiene campos pendientes o inválidos: "
+                            + String.join(", ", problems) + ". Corrige los datos en la obra o propón una sustitución.");
         }
         return values;
     }

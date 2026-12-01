@@ -3,11 +3,13 @@ package com.brica.client.documents.presentation;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import com.brica.client.core.http.ServerSession;
 import com.brica.client.core.ui.AsyncDialogSave;
 import com.brica.client.core.ui.UiPagination;
 import com.brica.client.documents.api.DocumentDtos.*;
 import com.brica.client.documents.api.DocumentDtos.Package;
 import com.brica.client.documents.api.DocumentsApiClient;
+import com.brica.client.generation.presentation.GenerationWindow;
 import com.brica.client.shared.presentation.NameInputRules;
 import com.brica.client.config.ClientConfig;
 import javafx.application.Platform;
@@ -21,6 +23,7 @@ import javafx.stage.Window;
 /** Context never comes from an editable ID: it is fixed by the selected work. */
 public final class ContextDocumentsWindow {
     private final long workId;
+    private final String workName;
     private final DocumentsApiClient api = new DocumentsApiClient(ClientConfig.serverBaseUri());
     private final ListView<Package> packages = new ListView<>();
     private final ListView<PackageTemplate> templates = new ListView<>();
@@ -32,6 +35,7 @@ public final class ContextDocumentsWindow {
 
     private ContextDocumentsWindow(Window owner, long workId, String name) {
         this.workId = workId;
+        this.workName = name;
         stage.initOwner(owner); stage.initModality(Modality.WINDOW_MODAL); stage.setTitle("Paquetes documentales · " + name);
         var newPackage = new Button("Nuevo paquete"); newPackage.setOnAction(e -> packageName(null));
         var rename = new Button("Cambiar nombre"); rename.setOnAction(e -> { if (selected() != null) { packageName(selected()); } });
@@ -70,8 +74,17 @@ public final class ContextDocumentsWindow {
         confirm.getStyleClass().add("primary-button");
         confirm.disableProperty().bind(noPackage);
         confirm.setOnAction(e -> { var value = selected(); if (value != null) {
-            run(() -> api.confirmPackage(value), result -> { replace(result); message.setText("Paquete confirmado y listo."); });
+            run(() -> api.confirmPackage(value), result -> { replace(result); message.setText("Paquete confirmado y listo. Ya puedes generar documentos."); });
         } });
+        var user = ServerSession.shared(ClientConfig.serverBaseUri()).user();
+        boolean canGenerate = user != null && user.can("GENERATION_READ") && user.can("WORKS_READ");
+        var generateDocs = new Button("Generar documentos");
+        generateDocs.getStyleClass().add("primary-button");
+        generateDocs.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(() -> {
+            var value = packages.getSelectionModel().getSelectedItem();
+            return !canGenerate || value == null || !value.ready() || value.templates().isEmpty();
+        }, packages.getSelectionModel().selectedItemProperty()));
+        generateDocs.setOnAction(e -> GenerationWindow.show(stage, workId, workName));
         newTemplate.disableProperty().bind(noPackage); rename.disableProperty().bind(noPackage);
         discard.disableProperty().bind(noPackage);
         var noEditableTemplate = javafx.beans.binding.Bindings.createBooleanBinding(() -> {
@@ -117,11 +130,12 @@ public final class ContextDocumentsWindow {
         var templateActions = new HBox(8, newTemplate); templateActions.getStyleClass().add("package-action-row");
         var templateMaintenance = new HBox(8, editTemplate, deleteTemplate, templateState); templateMaintenance.getStyleClass().add("package-action-row");
         var versionActions = new FlowPane(8, 8, newVersion, renameVersion, deleteVersion, versionState); versionActions.getStyleClass().add("package-action-row");
+        var finalActions = new HBox(10, confirm, generateDocs); finalActions.getStyleClass().add("package-action-row");
         var left = new VBox(10, packageHeading, new Label("Selecciona el expediente documental de esta obra."), packages,
                 packageActions, discard, new HBox(8, previous, next));
         var right = new VBox(10, title, rename, templateHeading, new Label("Administra las plantillas incluidas en el paquete."),
                 templates, templateActions, templateMaintenance, versionHeading,
-                new Label("Versiones de la plantilla seleccionada."), versions, versionActions, confirm);
+                new Label("Versiones de la plantilla seleccionada."), versions, versionActions, finalActions);
         left.getStyleClass().add("package-step-pane"); right.getStyleClass().add("package-step-pane");
         title.getStyleClass().add("package-selection-title");
         VBox.setVgrow(packages, Priority.ALWAYS); VBox.setVgrow(templates, Priority.ALWAYS); VBox.setVgrow(versions, Priority.ALWAYS);
@@ -168,11 +182,16 @@ public final class ContextDocumentsWindow {
     }
     private void createTemplate() {
         var value = selected(); if (value == null) { return; }
-        nameDialog("Crear plantilla en " + value.name(), "", inputs -> api.createDocumentalTemplate(value, inputs[0]), result -> {
+        nameDialog("Crear plantilla en " + value.name(), "", inputs -> api.createTemplate(value, inputs[0], templateType(inputs[0])), result -> {
             replace(result.documentPackage());
             templates.getSelectionModel().select(result.documentPackage().templates().stream()
                     .filter(t -> t.id().equals(result.template().id())).findFirst().orElse(null));
         });
+    }
+    private static String templateType(String name) {
+        String clean = name == null ? "" : name.trim();
+        if (clean.isEmpty()) { return "Documental"; }
+        return clean.length() <= 100 ? clean : clean.substring(0, 100);
     }
     private void version() {
         var value = templates.getSelectionModel().getSelectedItem(); if (value == null || value.deleted()) { return; }
@@ -182,7 +201,10 @@ public final class ContextDocumentsWindow {
         try {
             var loader = TemplateVersionDialog.loader();
             var dialog = new Stage(); dialog.initOwner(stage); dialog.initModality(Modality.WINDOW_MODAL);
-            dialog.setTitle("Registrar versión · " + name); dialog.setScene(new Scene(loader.load(), 760, 620));
+            dialog.setTitle("Registrar versión · " + name);
+            dialog.setScene(new Scene(loader.load(), 860, 720));
+            dialog.setMinWidth(740);
+            dialog.setMinHeight(620);
             TemplateVersionDialogController controller = loader.getController();
             controller.configure(api, id, dialog, completed);
             dialog.show();

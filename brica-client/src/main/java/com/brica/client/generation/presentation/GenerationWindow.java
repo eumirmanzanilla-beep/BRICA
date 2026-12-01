@@ -37,8 +37,12 @@ public final class GenerationWindow {
     private final boolean mayConfirm;
     private final boolean mayDownload;
     private final ComboBox<DocumentDtos.PackageOption> packageOptions = new ComboBox<>();
+    private final FlowPane templateChoices = new FlowPane(12, 6);
+    private final Label templateSelectionHint = new Label();
+    private final Map<DocumentDtos.TemplateOption, CheckBox> templateBoxes = new LinkedHashMap<>();
     private final ListView<GenerationApiClient.Generation> history = new ListView<>();
     private final ComboBox<GenerationApiClient.Document> document = new ComboBox<>();
+    private final Label reviewAlert = new Label();
     private final TableView<GenerationApiClient.Field> fields = new TableView<>();
     private final Label message = new Label();
     private final Button prepare = new Button("Preparar borrador");
@@ -68,15 +72,24 @@ public final class GenerationWindow {
         configureActions();
         packageOptions.setPromptText("Selecciona un paquete listo");
         packageOptions.setMaxWidth(Double.MAX_VALUE);
-        packageOptions.valueProperty().addListener((ignored, previous, selected) -> controls());
+        packageOptions.valueProperty().addListener((ignored, previous, selected) -> populateTemplateChoices(selected));
+        templateSelectionHint.setWrapText(true);
+        templateSelectionHint.getStyleClass().add("package-context");
+        templateSelectionHint.visibleProperty().bind(templateSelectionHint.textProperty().isNotEmpty());
+        templateSelectionHint.managedProperty().bind(templateSelectionHint.visibleProperty());
+        reviewAlert.setWrapText(true);
+        reviewAlert.setMaxWidth(Double.MAX_VALUE);
+        reviewAlert.getStyleClass().add("diagnostic-error-card");
+        reviewAlert.visibleProperty().bind(reviewAlert.textProperty().isNotEmpty());
+        reviewAlert.managedProperty().bind(reviewAlert.visibleProperty());
         message.setWrapText(true);
         message.getStyleClass().add("package-feedback");
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
         message.managedProperty().bind(message.visibleProperty());
 
-        var preparation = new VBox(8, new Label("Paquete documental"), packageOptions, prepare);
+        var preparation = new VBox(8, new Label("Paquete documental"), packageOptions, templateChoices, templateSelectionHint, prepare);
         preparation.getStyleClass().add("package-step-pane");
-        var review = new VBox(8, new Label("Documentos y valores revisados"), document, fields,
+        var review = new VBox(8, new Label("Documentos y valores revisados"), document, reviewAlert, fields,
                 new FlowPane(8, 8, refresh, substitute, removeSubstitution, preview, download, downloadZip, confirm));
         review.getStyleClass().add("package-step-pane");
         VBox.setVgrow(fields, Priority.ALWAYS);
@@ -90,7 +103,9 @@ public final class GenerationWindow {
         root.getStyleClass().addAll("app-root", "package-context-root");
         root.setPadding(new Insets(16));
         VBox.setVgrow(split, Priority.ALWAYS);
-        stage.setScene(new Scene(root, 1100, 720));
+        stage.setScene(new Scene(root, 1120, 740));
+        stage.setMinWidth(900);
+        stage.setMinHeight(620);
         DocumentUi.style(stage.getScene());
         stage.show();
         loadOptions();
@@ -101,28 +116,117 @@ public final class GenerationWindow {
         new GenerationWindow(owner, workId, workName);
     }
 
+    private void populateTemplateChoices(DocumentDtos.PackageOption option) {
+        templateChoices.getChildren().clear();
+        templateBoxes.clear();
+        templateSelectionHint.setText("");
+        if (option == null) {
+            controls();
+            return;
+        }
+        var seenTypes = new HashSet<String>();
+        boolean hasDuplicateTypes = false;
+        for (var template : option.templates()) {
+            var box = new CheckBox(template.name() + " (v" + template.version() + ")");
+            boolean firstOfType = seenTypes.add(template.documentType());
+            box.setSelected(firstOfType);
+            if (!firstOfType) {
+                hasDuplicateTypes = true;
+            }
+            box.selectedProperty().addListener((ignored, wasSelected, isSelected) -> {
+                if (isSelected) {
+                    for (var entry : templateBoxes.entrySet()) {
+                        if (!entry.getKey().id().equals(template.id())
+                                && Objects.equals(entry.getKey().documentType(), template.documentType())
+                                && entry.getValue().isSelected()) {
+                            entry.getValue().setSelected(false);
+                        }
+                    }
+                }
+                controls();
+            });
+            templateBoxes.put(template, box);
+            templateChoices.getChildren().add(box);
+        }
+        if (hasDuplicateTypes) {
+            templateSelectionHint.setText("Algunas plantillas de este paquete comparten el mismo tipo de documento; selecciona una por tipo en cada borrador.");
+        }
+        controls();
+    }
+
+    private List<DocumentDtos.TemplateOption> selectedTemplates() {
+        return templateBoxes.entrySet().stream()
+                .filter(entry -> entry.getValue().isSelected())
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
     private void configureFields() {
         var marker = new TableColumn<GenerationApiClient.Field, String>("Marcador");
         marker.setCellValueFactory(value -> new ReadOnlyStringWrapper(value.getValue().key()));
         var value = new TableColumn<GenerationApiClient.Field, String>("Valor");
         value.setCellValueFactory(cell -> new ReadOnlyStringWrapper(displayValue(cell.getValue())));
         var origin = new TableColumn<GenerationApiClient.Field, String>("Origen");
-        origin.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().origin()));
+        origin.setCellValueFactory(cell -> new ReadOnlyStringWrapper(originLabel(cell.getValue().origin())));
         var status = new TableColumn<GenerationApiClient.Field, String>("Estado");
         status.setCellValueFactory(cell -> new ReadOnlyStringWrapper((cell.getValue().required() ? "Obligatorio · " : "Opcional · ")
-                + cell.getValue().status()));
+                + statusLabel(cell.getValue().status())));
         fields.getColumns().setAll(marker, value, origin, status);
         fields.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         fields.getSelectionModel().selectedItemProperty().addListener((ignored, previous, selected) -> controls());
+        document.setMaxWidth(Double.MAX_VALUE);
+        document.setCellFactory(view -> new ListCell<>() {
+            @Override protected void updateItem(GenerationApiClient.Document item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.toString());
+            }
+        });
+        document.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(GenerationApiClient.Document item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "Selecciona un documento" : item.toString());
+            }
+        });
         document.valueProperty().addListener((ignored, previous, selected) -> {
             fields.getItems().setAll(selected == null ? List.of() : selected.fields());
+            updateReviewAlert();
             controls();
         });
     }
 
+    private void updateReviewAlert() {
+        if (current == null) {
+            reviewAlert.setText("");
+            return;
+        }
+        var alerts = new ArrayList<String>();
+        if ("ERROR".equals(current.state()) && current.failure() != null && !current.failure().isBlank()) {
+            alerts.add("Error previo: " + current.failure());
+        }
+        var selected = document.getValue();
+        if (selected != null && !selected.finalized()) {
+            var pending = new ArrayList<String>();
+            for (var field : selected.fields()) {
+                boolean hasSub = field.substitution() != null;
+                String effective = hasSub ? field.substitution().proposedValue() : field.presentationValue();
+                boolean present = effective != null && !effective.isBlank();
+                if (!hasSub && "INVALID".equals(field.status())) {
+                    pending.add(field.key() + " (inválido)");
+                } else if (field.required() && !present) {
+                    pending.add(field.key() + " (obligatorio faltante)");
+                }
+            }
+            if (!pending.isEmpty()) {
+                alerts.add("Campos pendientes para confirmar «" + selected.templateName() + "»: "
+                        + String.join(", ", pending) + ". Completa los datos en la obra y pulsa «Actualizar desde el origen», o selecciona el campo y pulsa «Proponer sustitución».");
+            }
+        }
+        reviewAlert.setText(String.join("\n", alerts));
+    }
+
     private String displayValue(GenerationApiClient.Field field) {
         if (field.substitution() != null) {
-            return field.substitution().proposedValue() + " (sustituye «" + field.presentationValue() + "»)";
+            return field.substitution().proposedValue() + " (sustituye «" + displaySource(field) + "»)";
         }
         return field.presentationValue() == null || field.presentationValue().isBlank() ? "—" : field.presentationValue();
     }
@@ -131,7 +235,7 @@ public final class GenerationWindow {
         history.setCellFactory(view -> new ListCell<>() {
             @Override protected void updateItem(GenerationApiClient.Generation item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? null : "#" + item.id() + " · " + item.state() + " · "
+                setText(empty || item == null ? null : "#" + item.id() + " · " + stateLabel(item.state()) + " · "
                         + item.documents().size() + " documento(s)");
             }
         });
@@ -168,7 +272,9 @@ public final class GenerationWindow {
             }
             packageOptions.setItems(FXCollections.observableArrayList(options));
             if (options.isEmpty()) {
-                message.setText("No hay paquetes listos para esta obra.");
+                message.setText("No hay paquetes listos con plantillas vigentes para esta obra. Abre «Paquetes, plantillas y versiones» en la obra, agrega al menos una plantilla con versión vigente y confirma el paquete.");
+            } else if (options.size() == 1) {
+                packageOptions.getSelectionModel().selectFirst();
             }
             controls();
         }));
@@ -180,9 +286,10 @@ public final class GenerationWindow {
                 message.setText(DocumentUi.cause(error).getMessage());
                 return;
             }
+            Long selectedId = current == null ? null : current.id();
             history.getItems().setAll(values);
-            if (current != null) {
-                history.getItems().stream().filter(value -> value.id().equals(current.id())).findFirst()
+            if (selectedId != null) {
+                history.getItems().stream().filter(value -> value.id().equals(selectedId)).findFirst()
                         .ifPresent(value -> history.getSelectionModel().select(value));
             }
         }));
@@ -194,8 +301,13 @@ public final class GenerationWindow {
             message.setText("Selecciona un paquete antes de preparar el borrador.");
             return;
         }
+        var chosen = selectedTemplates();
+        if (chosen.isEmpty()) {
+            message.setText("Selecciona al menos una plantilla del paquete.");
+            return;
+        }
         busy(true, "Resolviendo valores y fijando versiones…");
-        api.start(workId, UUID.randomUUID(), option).whenComplete((value, error) -> Platform.runLater(() -> {
+        api.start(workId, UUID.randomUUID(), option, chosen).whenComplete((value, error) -> Platform.runLater(() -> {
             busy(false, error == null ? "Borrador preparado. Revisa los valores antes de confirmar." : DocumentUi.cause(error).getMessage());
             if (error == null) {
                 merge(value);
@@ -219,7 +331,10 @@ public final class GenerationWindow {
         document.getItems().setAll(generation == null ? List.of() : generation.documents());
         if (generation != null && !generation.documents().isEmpty()) {
             document.getSelectionModel().selectFirst();
+        } else {
+            fields.getItems().clear();
         }
+        updateReviewAlert();
         controls();
     }
 
@@ -233,7 +348,7 @@ public final class GenerationWindow {
         var dialog = new Dialog<ButtonType>();
         dialog.initOwner(stage);
         dialog.setTitle("Proponer sustitución · " + field.key());
-        var value = new TextField(field.substitution() == null ? field.presentationValue() : field.substitution().proposedValue());
+        var value = new TextField(field.substitution() == null ? (field.presentationValue() == null ? "" : field.presentationValue()) : field.substitution().proposedValue());
         var reason = new TextArea(field.substitution() == null ? "" : field.substitution().reason());
         reason.setPrefRowCount(3);
         var error = new Label();
@@ -282,6 +397,8 @@ public final class GenerationWindow {
             if (error == null) {
                 merge(value);
                 history.getSelectionModel().select(current);
+            } else {
+                loadHistory();
             }
         }));
     }
@@ -339,7 +456,9 @@ public final class GenerationWindow {
         var dialog = new Dialog<ButtonType>();
         dialog.initOwner(stage);
         dialog.setTitle("Vista previa interna · " + pages.pages().size() + " página(s)");
+        dialog.setResizable(true);
         var content = new VBox(16);
+        content.setPadding(new Insets(12));
         for (var page : pages.pages()) {
             var image = new Image(new ByteArrayInputStream(Base64.getDecoder().decode(page.pngBase64())));
             var view = new ImageView(image);
@@ -347,7 +466,10 @@ public final class GenerationWindow {
             view.setFitWidth(720);
             content.getChildren().add(view);
         }
-        dialog.getDialogPane().setContent(new ScrollPane(content));
+        var scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setPrefSize(780, 620);
+        dialog.getDialogPane().setContent(scroll);
         dialog.getDialogPane().getButtonTypes().setAll(ButtonType.CLOSE);
         DocumentUi.style(dialog);
         dialog.show();
@@ -409,10 +531,12 @@ public final class GenerationWindow {
         }
         busy(true, "Generando documentos definitivos…");
         api.confirm(workId, current, hasSubstitutions).whenComplete((value, error) -> Platform.runLater(() -> {
-            busy(false, error == null ? "Generación finalizada. El historial conserva las salidas." : DocumentUi.cause(error).getMessage());
+            busy(false, error == null ? "Generación finalizada. Ya puedes descargar el DOCX o el ZIP desde el historial." : DocumentUi.cause(error).getMessage());
             if (error == null) {
                 merge(value);
                 history.getSelectionModel().select(current);
+            } else {
+                loadHistory();
             }
         }));
     }
@@ -437,7 +561,7 @@ public final class GenerationWindow {
     private void controls() {
         boolean editable = current != null && ("DRAFT".equals(current.state()) || "ERROR".equals(current.state()));
         boolean selected = document.getValue() != null;
-        prepare.setDisable(!mayDraft || packageOptions.getValue() == null);
+        prepare.setDisable(!mayDraft || packageOptions.getValue() == null || selectedTemplates().isEmpty());
         refresh.setDisable(!mayDraft || !editable);
         substitute.setDisable(!mayDraft || !editable || fields.getSelectionModel().getSelectedItem() == null);
         removeSubstitution.setDisable(!mayDraft || !editable || fields.getSelectionModel().getSelectedItem() == null
@@ -451,6 +575,7 @@ public final class GenerationWindow {
 
     private void busy(boolean busy, String text) {
         packageOptions.setDisable(busy || !mayDraft);
+        templateChoices.setDisable(busy || !mayDraft);
         history.setDisable(busy);
         document.setDisable(busy);
         fields.setDisable(busy);
@@ -463,6 +588,38 @@ public final class GenerationWindow {
             prepare.setDisable(true); refresh.setDisable(true); substitute.setDisable(true); removeSubstitution.setDisable(true);
             preview.setDisable(true); download.setDisable(true); downloadZip.setDisable(true); confirm.setDisable(true);
         }
+    }
+
+    static String stateLabel(String state) {
+        if (state == null) { return "Desconocido"; }
+        return switch (state) {
+            case "DRAFT" -> "Borrador";
+            case "PROCESSING" -> "Procesando";
+            case "FINALIZED" -> "Finalizada";
+            case "ERROR" -> "Error";
+            default -> state;
+        };
+    }
+
+    static String originLabel(String origin) {
+        if (origin == null) { return "—"; }
+        return switch (origin) {
+            case "WORK" -> "Obra";
+            case "CLIENT" -> "Cliente";
+            case "CONTRACT" -> "Contrato";
+            case "BUDGET" -> "Presupuesto";
+            default -> origin;
+        };
+    }
+
+    static String statusLabel(String status) {
+        if (status == null) { return "—"; }
+        return switch (status) {
+            case "PRESENT" -> "Resuelto";
+            case "MISSING" -> "Faltante";
+            case "INVALID" -> "Inválido";
+            default -> status;
+        };
     }
 
     private static boolean can(ServerSession.SessionUser user, String permission) {

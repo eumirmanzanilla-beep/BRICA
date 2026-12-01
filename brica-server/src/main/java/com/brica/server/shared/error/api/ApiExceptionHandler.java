@@ -32,6 +32,11 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.CONFLICT, exception.code(), "Generación documental",
                 exception.getMessage(), "Revisa el borrador y su estado antes de continuar.");
     }
+    @ExceptionHandler(com.brica.generation.infrastructure.GenerationNotFoundException.class)
+    public ProblemDetail generationNotFound(com.brica.generation.infrastructure.GenerationNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, "GENERATION_NOT_FOUND", "Generación no encontrada",
+                exception.getMessage(), "Actualiza el historial de la obra y selecciona una elaboración vigente.");
+    }
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
         return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
