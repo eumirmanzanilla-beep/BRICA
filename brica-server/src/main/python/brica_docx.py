@@ -15,6 +15,13 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 KEY = re.compile(r"\{\{([A-Z0-9_]{1,50})\}\}")
 PART = re.compile(r"word/(document|header[0-9]+|footer[0-9]+)\.xml\Z")
 MARKER = re.compile(r"\{\{[^{}\r\n]{0,100}\}\}|\{%[^{}\r\n]{0,100}%\}|\{#[^{}\r\n]{0,100}#\}")
+SINGLE_BRACE = re.compile(r"\{[^{}\r\n\x00]{1,100}\}")
+FORBIDDEN_REGIONS = {
+    W + "txbxContent": "un cuadro de texto",
+    W + "del": "texto eliminado del control de cambios",
+    W + "ins": "texto insertado del control de cambios",
+    W + "sdt": "un control de contenido",
+}
 
 
 def xml(content):
@@ -32,20 +39,54 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
     occurrences, diagnostics, aliases, modified = [], [], {}, {}
 
     def marker_in(text):
-        match = MARKER.search(text or "")
-        return match.group() if match else None
+        source = text or ""
+        for pattern in (MARKER, SINGLE_BRACE):
+            match = pattern.search(source)
+            if match:
+                return match.group()
+        brace = re.search(r"\{\{|\}\}|[{}]", source)
+        return brace.group() if brace else None
+
+    def excerpt(text, start=None, end=None, radius=28):
+        source = text or ""
+        if not source.strip():
+            return None
+        if start is None or end is None:
+            snippet = re.sub(r"\s+", " ", source).strip()
+            return (snippet[:80] + "…") if len(snippet) > 80 else snippet
+        left = max(0, start - radius)
+        right = min(len(source), end + radius)
+        snippet = re.sub(r"\s+", " ", source[left:right]).strip()
+        if not snippet:
+            return None
+        prefix = "…" if left > 0 else ""
+        suffix = "…" if right < len(source) else ""
+        return f"{prefix}{snippet}{suffix}"
+
+    def with_snippet(message, text, start=None, end=None, marker=None):
+        snippet = excerpt(text, start, end)
+        if snippet and snippet != marker:
+            return f'{message} Fragmento: "{snippet}".'
+        return message
 
     def invalid_markers_in(text):
-        """Return every noncanonical marker and every unmatched brace sequence."""
+        """Return every noncanonical marker and every unmatched brace sequence with spans."""
         masked = list(text)
         invalid = []
         for match in MARKER.finditer(text):
             marker = match.group()
-            masked[match.start():match.end()] = " " * len(marker)
+            masked[match.start():match.end()] = "\x00" * len(marker)
             if not KEY.fullmatch(marker):
-                invalid.append(marker)
+                invalid.append((marker, match.start(), match.end()))
         remainder = "".join(masked)
-        invalid.extend(match.group() for match in re.finditer(r"\{\{|\}\}|[{}]", remainder))
+        for match in SINGLE_BRACE.finditer(remainder):
+            marker = match.group()
+            masked[match.start():match.end()] = "\x00" * len(marker)
+            invalid.append((marker, match.start(), match.end()))
+        remainder = "".join(masked)
+        for match in re.finditer(r"\{\{|\}\}|[{}]", remainder):
+            invalid.append((match.group(), match.start(), match.end()))
+        invalid.sort(key=lambda item: item[1])
         return invalid
 
     def invalid_marker_message(marker):
@@ -57,6 +98,8 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             return "Faltan las llaves de cierre '}}' del marcador."
         if marker == "}}":
             return "Las llaves de cierre '}}' no tienen un marcador de apertura '{{' correspondiente."
+        if marker.startswith("{") and marker.endswith("}") and not marker.startswith("{{") and not marker.startswith("{%") and not marker.startswith("{#"):
+            return "Se usaron llaves simples '{...}' en lugar de llaves dobles '{{...}}'."
         if marker.startswith("{{") and marker.endswith("}}"):
             key = marker[2:-2]
             if not key:
@@ -73,6 +116,31 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 return "Los caracteres " + ", ".join(repr(character) for character in invalid) + " no se reconocen en la clave."
             return "La clave no cumple el formato permitido."
         return f"La instrucción {marker} no se reconoce como marcador."
+
+    def paragraph_location(part_name, number, paragraph, tables):
+        cell = next(paragraph.iterancestors(W + "tc"), None)
+        if cell is not None:
+            row = next(cell.iterancestors(W + "tr"), None)
+            table = next(row.iterancestors(W + "tbl"), None) if row is not None else None
+            if table is not None and table in tables:
+                table_idx = tables[table]
+                rows = [child for child in table if child.tag == W + "tr"]
+                cells = [child for child in row if child.tag == W + "tc"]
+                if row in rows and cell in cells:
+                    return f"{part_name}:t{table_idx}:r{rows.index(row) + 1}:c{cells.index(cell) + 1}:p{number}"
+        return f"{part_name}:p{number}"
+
+    def forbidden_region_label(paragraph, nodes):
+        for ancestor in paragraph.iterancestors():
+            if ancestor.tag in FORBIDDEN_REGIONS:
+                return FORBIDDEN_REGIONS[ancestor.tag]
+        for node in nodes:
+            for ancestor in node.iterancestors():
+                if ancestor is paragraph:
+                    break
+                if ancestor.tag in FORBIDDEN_REGIONS:
+                    return FORBIDDEN_REGIONS[ancestor.tag]
+        return None
 
     def error(code, location, message, marker=None):
         diagnostic = dict(code=code, location=location, message=message)
@@ -117,29 +185,37 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             if not PART.fullmatch(e.filename):
                 text = "".join(root.itertext())
                 if any(token in text for token in ("{{", "}}", "{%", "{#")):
-                    error("UNSUPPORTED_REGION", e.filename, "Hay marcadores en una parte no admitida.", marker_in(text))
+                    error("UNSUPPORTED_REGION", e.filename,
+                          with_snippet("Hay marcadores en una parte no admitida del documento.", text, marker=marker_in(text)),
+                          marker_in(text))
                 continue
             for node in root.iter():
                 if (node.tag != W + "t" or next(node.iterancestors(W + "p"), None) is None) and any(
                         token in (node.text or "") for token in ("{{", "}}", "{%", "{#")):
-                    error("UNSUPPORTED_REGION", e.filename, "Marcador en texto o instrucción fuera del soporte.",
+                    error("UNSUPPORTED_REGION", e.filename,
+                          with_snippet("Marcador en texto o instrucción fuera del soporte.", node.text, marker=marker_in(node.text)),
                           marker_in(node.text))
+            tables = {tbl: idx for idx, tbl in enumerate(root.iter(W + "tbl"), 1)}
             for number, paragraph in enumerate(root.iter(W + "p"), 1):
-                location = f"{e.filename}:p{number}"
+                location = paragraph_location(e.filename, number, paragraph, tables)
                 nodes = [n for n in paragraph.iter(W + "t")
                          if next(n.iterancestors(W + "p"), None) is paragraph]
                 text = "".join(n.text or "" for n in nodes)
                 if not any(t in text for t in ("{", "}")):
                     continue
                 # Text boxes, drawing text, revisions and field instructions have no rendering contract.
-                forbidden = {W + "txbxContent", W + "del", W + "ins", W + "sdt"}
-                if any(a.tag in forbidden for a in paragraph.iterancestors()) or any(
-                        a.tag in forbidden for node in nodes for a in node.iterancestors() if a is not paragraph):
-                    error("UNSUPPORTED_REGION", location, "Marcador en una región no admitida.", marker_in(text))
+                region_label = forbidden_region_label(paragraph, nodes)
+                if region_label is not None:
+                    found_marker = marker_in(text)
+                    error("UNSUPPORTED_REGION", location,
+                          with_snippet(f"Marcador ubicado dentro de {region_label}, lo cual no está permitido.", text, marker=found_marker),
+                          found_marker)
                     continue
                 matches = list(KEY.finditer(text))
-                for invalid in invalid_markers_in(text):
-                    error("INVALID_MARKER", location, invalid_marker_message(invalid), invalid)
+                for invalid, start, end in invalid_markers_in(text):
+                    error("INVALID_MARKER", location,
+                          with_snippet(invalid_marker_message(invalid), text, start, end, marker=invalid),
+                          invalid)
                 spans, offset = [], 0
                 for node in nodes:
                     size = len(node.text or "")
@@ -162,8 +238,11 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 for node in paragraph.iter():
                     if node.tag in (W + "instrText", W + "delText") and any(
                             t in (node.text or "") for t in ("{{", "}}", "{%", "{#")):
-                        error("UNSUPPORTED_REGION", location, "Marcador en instrucción o texto eliminado.",
-                              marker_in(node.text))
+                        detail = "un campo o instrucción de Word" if node.tag == W + "instrText" else "texto eliminado del control de cambios"
+                        found_marker = marker_in(node.text)
+                        error("UNSUPPORTED_REGION", location,
+                              with_snippet(f"Marcador ubicado en {detail}, lo cual no está permitido.", node.text, marker=found_marker),
+                              found_marker)
             modified[e.filename] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
         normalized = io.BytesIO()
         with zipfile.ZipFile(normalized, "w", zipfile.ZIP_DEFLATED) as output:

@@ -917,15 +917,46 @@
 .diagnostics-scroll {
     -fx-background-color: #F7FAFA;
     -fx-border-color: #C8D5D8;
+    -fx-border-radius: 4;
+}
+
+.diagnostics-summary-error {
+    -fx-background-color: #FBE4E2;
+    -fx-background-radius: 4;
+    -fx-border-color: #C43E35;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 4;
+    -fx-padding: 10 12 10 12;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7A1C17;
 }
 
 .diagnostic-error-card {
-    -fx-background-color: #FCEFED;
+    -fx-background-color: #FFF7F6;
     -fx-background-radius: 4;
-    -fx-border-color: #D9A39D;
+    -fx-border-color: #D9A39D #D9A39D #D9A39D #C43E35;
+    -fx-border-width: 1 1 1 4;
     -fx-border-radius: 4;
-    -fx-padding: 11 13 11 13;
-    -fx-text-fill: #662A26;
+    -fx-padding: 12 14 12 14;
+    -fx-text-fill: #3E1C1A;
+}
+
+.diagnostic-error-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8F1D18;
+}
+
+.diagnostic-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C2622;
+}
+
+.diagnostic-field-value {
+    -fx-font-size: 12px;
+    -fx-text-fill: #2B1C1B;
 }
 
 .diagnostic-success-note {

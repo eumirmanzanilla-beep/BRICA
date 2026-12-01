@@ -99,17 +99,34 @@ class DocxTests(unittest.TestCase):
         _, _, report = prepare(content)
 
         self.assertEqual("{{NOMBRE,CLIENTE}}", report["diagnostics"][0]["marker"])
-        self.assertEqual("El carácter ',' no se reconoce en la clave.", report["diagnostics"][0]["message"])
+        self.assertIn("El carácter ',' no se reconoce en la clave.", report["diagnostics"][0]["message"])
 
-    def test_standalone_closing_brace_identifies_the_specific_problem(self):
+    def test_standalone_closing_brace_identifies_the_specific_problem_and_snippet(self):
         content = modify(self.content, "word/header1.xml",
                          lambda b: b.replace(b"{{NOMBRE_CLIENTE}}", b"{{NOMBRE_CLIENTE}}}"))
 
         _, _, report = prepare(content)
 
         self.assertEqual("}", report["diagnostics"][0]["marker"])
-        self.assertEqual("El carácter '}' no tiene una llave de apertura '{' correspondiente.",
-                         report["diagnostics"][0]["message"])
+        self.assertIn("El carácter '}' no tiene una llave de apertura '{' correspondiente.",
+                      report["diagnostics"][0]["message"])
+        self.assertIn("Fragmento:", report["diagnostics"][0]["message"])
+        self.assertIn("{{NOMBRE_CLIENTE}}}", report["diagnostics"][0]["message"])
+
+    def test_single_brace_marker_is_reported_as_one_diagnostic_with_key_context(self):
+        content = modify(self.content, "word/header1.xml",
+                         lambda b: b.replace(b"{{NOMBRE_CLIENTE}}", b"{NOMBRE_CLIENTE}"))
+
+        _, _, report = prepare(content)
+
+        self.assertEqual(1, len(report["diagnostics"]))
+        self.assertEqual("{NOMBRE_CLIENTE}", report["diagnostics"][0]["marker"])
+        self.assertIn("llaves simples", report["diagnostics"][0]["message"])
+
+    def test_table_paragraph_location_includes_table_row_and_cell(self):
+        _, _, report = prepare(self.content)
+
+        self.assertTrue(any(":t1:r" in o["location"] and ":c" in o["location"] for o in report["occurrences"]))
 
     def test_text_box_and_field_instructions_are_not_silently_ignored(self):
         for fragment in [b"<w:r><w:instrText>{{HIDDEN}}</w:instrText></w:r>",
@@ -118,6 +135,12 @@ class DocxTests(unittest.TestCase):
             content = modify(self.content, "word/header1.xml", lambda b: b.replace(b"<w:r><w:t>{{NOMBRE_CLIENTE}}</w:t></w:r>", fragment))
             _, _, report = prepare(content)
             self.assertTrue(any(d["code"] == "UNSUPPORTED_REGION" for d in report["diagnostics"]))
+
+        textbox = modify(self.content, "word/header1.xml",
+                         lambda b: b.replace(b"<w:r><w:t>{{NOMBRE_CLIENTE}}</w:t></w:r>",
+                                             b"<w:r><w:txbxContent><w:p><w:r><w:t>{{HIDDEN}}</w:t></w:r></w:p></w:txbxContent></w:r>"))
+        _, _, report = prepare(textbox)
+        self.assertTrue(any("cuadro de texto" in d["message"] for d in report["diagnostics"]))
 
     def test_notes_are_not_silently_ignored(self):
         out = io.BytesIO()

@@ -3,6 +3,8 @@ package com.brica.client.documents.presentation;
 import com.brica.client.shared.presentation.NameInputRules;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.brica.client.documents.api.DocumentDtos.*;
 import com.brica.client.documents.api.DocumentsApiClient;
 import javafx.application.Platform;
@@ -13,10 +15,16 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 public class TemplateVersionDialogController {
+    private static final Pattern LOCATION_PATTERN = Pattern.compile(
+            "^word/(document|header([0-9]+)|footer([0-9]+))\\.xml(?::t([0-9]+):r([0-9]+):c([0-9]+))?(?::p([0-9]+))?$");
+
     @FXML private VBox pane;
     @FXML private Label filename;
     @FXML private Label message;
+    @FXML private ScrollPane diagnosticsScroll;
     @FXML private VBox diagnostics;
+    @FXML private Label classificationsNote;
+    @FXML private ScrollPane classificationsScroll;
     @FXML private VBox classifications;
     @FXML private CheckBox staticAccepted;
     @FXML private TextField confirmation;
@@ -54,29 +62,44 @@ public class TemplateVersionDialogController {
     private void showReview(Review value) {
         review = value; confirmationId = null; confirmation.clear(); choices.clear(); classifications.getChildren().clear();
         diagnostics.getChildren().clear();
-        value.diagnostics().forEach(diagnostic -> {
-            var detail = new Label(diagnosticDetails(diagnostic));
-            detail.setWrapText(true);
-            detail.setMaxWidth(Double.MAX_VALUE);
-            detail.getStyleClass().add("diagnostic-error-card");
-            diagnostics.getChildren().add(detail);
-        });
+        boolean hasErrors = !value.diagnostics().isEmpty();
+        boolean hasFields = !value.fields().isEmpty();
+        adjustLayoutForReview(hasErrors, hasFields);
+        if (hasErrors) {
+            int count = value.diagnostics().size();
+            String summaryText = count == 1
+                    ? "Se encontró 1 error que impide registrar la versión. Corrige el documento y vuelve a analizarlo."
+                    : "Se encontraron " + count + " errores que impiden registrar la versión. Corrige el documento y vuelve a analizarlo.";
+            var summary = new Label(summaryText);
+            summary.setWrapText(true);
+            summary.setMaxWidth(Double.MAX_VALUE);
+            summary.getStyleClass().add("diagnostics-summary-error");
+            diagnostics.getChildren().add(summary);
+            for (int index = 0; index < count; index++) {
+                diagnostics.getChildren().add(createDiagnosticCard(index + 1, value.diagnostics().get(index)));
+            }
+        }
         if (!value.occurrences().isEmpty()) {
-            var heading = new Label(value.diagnostics().isEmpty() ? "Marcadores detectados" : "Marcadores detectados sin problemas");
+            var heading = new Label(hasErrors ? "Marcadores detectados sin problemas" : "Marcadores detectados");
             heading.getStyleClass().add("diagnostics-heading");
             diagnostics.getChildren().add(heading);
             value.occurrences().forEach(occurrence -> {
-                var detail = new Label(occurrence.marker() + " · " + occurrence.location());
+                var detail = new Label(occurrence.marker() + " · " + formatLocation(occurrence.location()));
                 detail.setWrapText(true);
+                detail.setMaxWidth(Double.MAX_VALUE);
                 detail.getStyleClass().add("diagnostic-occurrence");
                 diagnostics.getChildren().add(detail);
             });
         }
-        if (value.diagnostics().isEmpty() && value.occurrences().isEmpty()) {
+        if (!hasErrors && value.occurrences().isEmpty()) {
             var detail = new Label("No se detectaron marcadores. Puedes confirmar este archivo como documento estático.");
             detail.setWrapText(true);
+            detail.setMaxWidth(Double.MAX_VALUE);
             detail.getStyleClass().add("diagnostic-success-note");
             diagnostics.getChildren().add(detail);
+        }
+        if (diagnosticsScroll != null) {
+            diagnosticsScroll.setVvalue(0);
         }
         value.fields().forEach(field -> {
             var group = new ToggleGroup();
@@ -88,8 +111,69 @@ public class TemplateVersionDialogController {
             classifications.getChildren().add(new VBox(5, label, new HBox(12, required, optional)));
         });
         staticAccepted.setVisible(value.staticDocument()); staticAccepted.setManaged(value.staticDocument()); staticAccepted.setSelected(false);
-        confirmButton.setDisable(!value.diagnostics().isEmpty());
-        message.setText(value.staticDocument() ? "El archivo no tiene marcadores. Confirma expresamente si es estático." : "Revisa cada campo antes de confirmar.");
+        confirmButton.setDisable(hasErrors);
+        if (hasErrors) {
+            message.setText("El documento tiene errores. Revisa el detalle arriba, corrige el DOCX y vuelve a seleccionarlo.");
+        } else if (value.staticDocument()) {
+            message.setText("El archivo no tiene marcadores. Confirma expresamente si es estático.");
+        } else {
+            message.setText("Revisa cada campo antes de confirmar.");
+        }
+    }
+    private void adjustLayoutForReview(boolean hasErrors, boolean hasFields) {
+        if (diagnosticsScroll == null || classificationsScroll == null || classificationsNote == null) {
+            return;
+        }
+        if (hasErrors) {
+            VBox.setVgrow(diagnosticsScroll, Priority.ALWAYS);
+            diagnosticsScroll.setMinHeight(hasFields ? 220 : 280);
+            diagnosticsScroll.setPrefHeight(hasFields ? 260 : 340);
+            classificationsNote.setVisible(hasFields);
+            classificationsNote.setManaged(hasFields);
+            classificationsScroll.setVisible(hasFields);
+            classificationsScroll.setManaged(hasFields);
+            VBox.setVgrow(classificationsScroll, hasFields ? Priority.SOMETIMES : Priority.NEVER);
+            classificationsScroll.setMinHeight(hasFields ? 100 : 0);
+        } else {
+            VBox.setVgrow(diagnosticsScroll, Priority.NEVER);
+            diagnosticsScroll.setMinHeight(95);
+            diagnosticsScroll.setPrefHeight(135);
+            classificationsNote.setVisible(true);
+            classificationsNote.setManaged(true);
+            classificationsScroll.setVisible(true);
+            classificationsScroll.setManaged(true);
+            VBox.setVgrow(classificationsScroll, Priority.ALWAYS);
+            classificationsScroll.setMinHeight(120);
+        }
+    }
+    private VBox createDiagnosticCard(int index, Diagnostic diagnostic) {
+        var card = new VBox(5);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.getStyleClass().add("diagnostic-error-card");
+
+        var title = new Label("Error #" + index + " · " + errorTitle(diagnostic.code()));
+        title.setWrapText(true);
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.getStyleClass().add("diagnostic-error-title");
+        card.getChildren().add(title);
+
+        card.getChildren().add(diagnosticRow("Clave / Marcador:", keySummary(diagnostic.marker())));
+        card.getChildren().add(diagnosticRow("Ubicación:", formatLocation(diagnostic.location())));
+        card.getChildren().add(diagnosticRow("Norma incumplida:", ruleFor(diagnostic.code())));
+        card.getChildren().add(diagnosticRow("Problema:", diagnostic.message()));
+        card.getChildren().add(diagnosticRow("Cómo corregirlo:", solutionFor(diagnostic.code())));
+        return card;
+    }
+    private static VBox diagnosticRow(String labelText, String valueText) {
+        var label = new Label(labelText);
+        label.getStyleClass().add("diagnostic-field-label");
+        var value = new Label(valueText == null || valueText.isBlank() ? "No disponible" : valueText);
+        value.setWrapText(true);
+        value.setMaxWidth(Double.MAX_VALUE);
+        value.getStyleClass().add("diagnostic-field-value");
+        var row = new VBox(1, label, value);
+        row.setMaxWidth(Double.MAX_VALUE);
+        return row;
     }
     @FXML private void confirm() {
         if (review == null) { return; }
@@ -153,25 +237,102 @@ public class TemplateVersionDialogController {
         return normalized.matches(".*[A-Za-zÑñ].*") ? normalized : "Documento_" + normalized;
     }
     static String diagnosticDetails(Diagnostic diagnostic) {
-        String marker = diagnostic.marker() == null || diagnostic.marker().isBlank() ? null : diagnostic.marker();
-        return "Clave: " + keyFrom(marker)
-                + (marker == null ? "" : "\nMarcador: " + marker)
+        return "Tipo: " + errorTitle(diagnostic.code())
+                + "\nClave / Marcador: " + keySummary(diagnostic.marker())
+                + "\nUbicación: " + formatLocation(diagnostic.location())
+                + "\nNorma incumplida: " + ruleFor(diagnostic.code())
                 + "\nProblema: " + diagnostic.message()
-                + "\nCómo corregirlo: " + solutionFor(diagnostic.code())
-                + "\nUbicación: " + diagnostic.location();
+                + "\nCómo corregirlo: " + solutionFor(diagnostic.code());
     }
-    private static String keyFrom(String marker) {
-        if (marker != null && marker.startsWith("{{")) {
-            return marker.substring(2, marker.endsWith("}}") ? marker.length() - 2 : marker.length());
+    static String formatLocation(String location) {
+        if (location == null || location.isBlank()) {
+            return "No disponible";
         }
-        return marker == null || marker.isBlank() ? "No disponible" : "No aplica";
+        if ("file".equals(location)) {
+            return "Archivo DOCX completo";
+        }
+        if ("document".equals(location)) {
+            return "Estructura general del documento";
+        }
+        Matcher matcher = LOCATION_PATTERN.matcher(location);
+        if (matcher.matches()) {
+            String part = matcher.group(1);
+            String section;
+            if ("document".equals(part)) {
+                section = "Cuerpo del documento";
+            } else if (matcher.group(2) != null) {
+                section = "Encabezado " + matcher.group(2);
+            } else {
+                section = "Pie de página " + matcher.group(3);
+            }
+            var parts = new ArrayList<String>();
+            parts.add(section);
+            if (matcher.group(4) != null) {
+                parts.add("Tabla " + matcher.group(4) + ", fila " + matcher.group(5) + ", celda " + matcher.group(6));
+            }
+            if (matcher.group(7) != null) {
+                parts.add("Párrafo " + matcher.group(7));
+            }
+            return String.join(" · ", parts);
+        }
+        return switch (location) {
+            case "word/comments.xml" -> "Comentarios del documento (word/comments.xml)";
+            case "word/footnotes.xml" -> "Notas al pie (word/footnotes.xml)";
+            case "word/endnotes.xml" -> "Notas al final (word/endnotes.xml)";
+            default -> location;
+        };
     }
-    private static String solutionFor(String code) {
+    static String errorTitle(String code) {
+        if (code == null) {
+            return "Error de validación del documento";
+        }
         return switch (code) {
-            case "UNKNOWN_MARKER" -> "Crea el campo con esa clave o sustitúyelo por un marcador ya registrado.";
-            case "INVALID_MARKER" -> "Usa exactamente {{CLAVE}}, con 1 a 50 letras mayúsculas, números o _.";
-            case "UNSUPPORTED_REGION" -> "Mueve el marcador a un párrafo normal del documento, encabezado o pie de página.";
-            case "INVALID_DOCX" -> "Guarda el archivo como DOCX estándar, sin macros ni contenido no compatible, y vuelve a analizarlo.";
+            case "UNKNOWN_MARKER" -> "Clave no registrada";
+            case "INVALID_MARKER" -> "Marcador con formato inválido";
+            case "UNSUPPORTED_REGION" -> "Ubicación no admitida en el documento";
+            case "INVALID_DOCX" -> "Archivo DOCX no válido o no procesable";
+            default -> "Error de validación del documento";
+        };
+    }
+    static String keySummary(String marker) {
+        if (marker == null || marker.isBlank()) {
+            return "No identificada";
+        }
+        if (marker.startsWith("{{") && marker.endsWith("}}")) {
+            String key = marker.substring(2, marker.length() - 2);
+            return key.isEmpty() ? "Vacía (marcador: {{}})" : key + " (marcador: " + marker + ")";
+        }
+        if (marker.startsWith("{") && marker.endsWith("}")
+                && !marker.startsWith("{%") && !marker.startsWith("{#") && marker.length() > 2) {
+            String key = marker.substring(1, marker.length() - 1);
+            return key + " (escrito con llaves simples: " + marker + ")";
+        }
+        if ("{".equals(marker) || "}".equals(marker) || "{{".equals(marker) || "}}".equals(marker)) {
+            return "Sin clave (llave suelta '" + marker + "')";
+        }
+        return marker;
+    }
+    static String ruleFor(String code) {
+        if (code == null) {
+            return "El documento debe cumplir las reglas de estructura y marcadores de BRICA.";
+        }
+        return switch (code) {
+            case "UNKNOWN_MARKER" -> "Todo marcador de la plantilla debe corresponder a un campo de referencia registrado previamente en BRICA.";
+            case "INVALID_MARKER" -> "Los marcadores deben escribirse exactamente como {{CLAVE}} con 1 a 50 letras mayúsculas (A-Z), números (0-9) o guion bajo (_), sin espacios ni llaves sueltas.";
+            case "UNSUPPORTED_REGION" -> "Los marcadores solo se admiten en párrafos normales del cuerpo, tablas, encabezados o pies de página (no en cuadros de texto, comentarios, controles de contenido ni control de cambios).";
+            case "INVALID_DOCX" -> "El archivo debe ser un DOCX estándar válido, sin cifrado, sin macros ni relaciones externas.";
+            default -> "El documento debe cumplir las reglas de estructura y marcadores de BRICA.";
+        };
+    }
+    static String solutionFor(String code) {
+        if (code == null) {
+            return "Corrige el documento y vuelve a analizarlo.";
+        }
+        return switch (code) {
+            case "UNKNOWN_MARKER" -> "Registra primero el campo de referencia con esa clave o sustitúyelo por un marcador ya registrado.";
+            case "INVALID_MARKER" -> "Corrige el marcador a {{CLAVE}} (solo mayúsculas A-Z, números 0-9 o _) o elimina las llaves sueltas.";
+            case "UNSUPPORTED_REGION" -> "Mueve el marcador a un párrafo normal del cuerpo, tabla, encabezado o pie de página y vuelve a analizar.";
+            case "INVALID_DOCX" -> "Guarda el archivo nuevamente como DOCX estándar, sin macros ni protección, y vuelve a analizarlo.";
             default -> "Corrige el documento y vuelve a analizarlo.";
         };
     }
