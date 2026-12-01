@@ -156,6 +156,29 @@ class DocumentGenerationControllerTest {
         mockMvc.perform(get("/api/v1/works/7/generations/11/downloads?documentId=21&documentId=22"))
                 .andExpect(status().isOk())
                 .andExpect(content().bytes(new byte[]{5, 6}));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/v1/works/7/generations/11")
+                        .header("If-Match", "\"1\""))
+                .andExpect(status().isNoContent());
+
+        verify(generationService).discard(7L, 11L, "\"1\"");
+    }
+
+    @Test
+    void shouldReturnActionableSuggestionForRenderRejection() throws Exception {
+        when(generationService.confirm(7L, 11L, "\"1\"", false))
+                .thenThrow(new com.brica.documents.application.DocumentException(409, "GENERATION_RENDER_REJECTED",
+                        "Plantilla «Acta» (v1): La plantilla contiene marcadores no admitidos (cuerpo, párrafo 2, «{X}»)."));
+
+        mockMvc.perform(post("/api/v1/works/7/generations/11/confirmation")
+                        .header("If-Match", "\"1\"")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"substitutionsReviewed\":false}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("GENERATION_RENDER_REJECTED"))
+                .andExpect(jsonPath("$.detail").value(
+                        "Plantilla «Acta» (v1): La plantilla contiene marcadores no admitidos (cuerpo, párrafo 2, «{X}»)."))
+                .andExpect(jsonPath("$.suggestion").value(
+                        com.brica.documents.application.DocumentException.suggestionFor("GENERATION_RENDER_REJECTED")));
     }
 
     @Test

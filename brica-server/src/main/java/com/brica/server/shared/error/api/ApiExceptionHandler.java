@@ -40,7 +40,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
         return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
-                exception.getMessage(), "Revisa la selección o consulta su estado antes de reintentar.");
+                exception.getMessage(), com.brica.documents.application.DocumentException.suggestionFor(exception.code()));
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)

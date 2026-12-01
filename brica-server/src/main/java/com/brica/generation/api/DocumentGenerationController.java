@@ -37,6 +37,13 @@ public class DocumentGenerationController {
         return ResponseEntity.ok().eTag(GenerationService.etag(value.revision())).body(value);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> discard(@PathVariable("workId") Long workId, @PathVariable("id") Long id,
+            @RequestHeader(value = "If-Match", required = false) String expected) {
+        service.discard(workId, id, expected);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/confirmation")
     public ResponseEntity<GenerationService.View> confirm(@PathVariable("workId") Long workId, @PathVariable("id") Long id,
             @RequestHeader(value = "If-Match", required = false) String expected,

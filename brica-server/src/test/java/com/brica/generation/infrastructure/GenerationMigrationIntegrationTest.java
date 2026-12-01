@@ -57,5 +57,25 @@ class GenerationMigrationIntegrationTest {
                 """, String.class);
         assertNotNull(checkDef);
         assertTrue(checkDef.contains("output_file_id IS NULL"), checkDef);
+
+        assertEquals(1, jdbc.queryForObject("""
+                select count(*) from information_schema.columns
+                where table_schema = 'public'
+                  and table_name = 'document_generations'
+                  and column_name = 'deleted_at'
+                """, Integer.class));
+        assertEquals(1000, jdbc.queryForObject("""
+                select character_maximum_length from information_schema.columns
+                where table_schema = 'public'
+                  and table_name = 'document_generations'
+                  and column_name = 'failure'
+                """, Integer.class));
+        String deletedCheck = jdbc.queryForObject("""
+                select pg_get_constraintdef(oid)
+                from pg_constraint
+                where conname = 'document_generations_deleted_state_check'
+                """, String.class);
+        assertNotNull(deletedCheck);
+        assertTrue(deletedCheck.contains("deleted_at IS NULL"), deletedCheck);
     }
 }

@@ -51,8 +51,10 @@ public class DocumentGeneration {
     private Long confirmedBy;
     @Column(name = "confirmed_at")
     private OffsetDateTime confirmedAt;
-    @Column(length = 255)
+    @Column(length = 1000)
     private String failure;
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
     @Version
     @Column(nullable = false)
     private Long revision;
@@ -71,6 +73,9 @@ public class DocumentGeneration {
     }
 
     public void beginRendering() {
+        if (deletedAt != null) {
+            throw new GenerationRuleException("GENERATION_DELETED", "La elaboración ya fue eliminada.");
+        }
         if (state != GenerationStatus.DRAFT && state != GenerationStatus.ERROR) {
             throw new GenerationRuleException("GENERATION_NOT_RENDERABLE", "La elaboración no se puede procesar en su estado actual.");
         }
@@ -96,12 +101,25 @@ public class DocumentGeneration {
     }
 
     public void refreshReviewedSource(String fingerprint) {
+        if (deletedAt != null) {
+            throw new GenerationRuleException("GENERATION_DELETED", "La elaboración ya fue eliminada.");
+        }
         if (state != GenerationStatus.DRAFT && state != GenerationStatus.ERROR) {
             throw new GenerationRuleException("GENERATION_NOT_EDITABLE", "La elaboración confirmada es de solo lectura.");
         }
         sourceFingerprint = fingerprint(fingerprint);
         failure = null;
         state = GenerationStatus.DRAFT;
+    }
+
+    public void discard() {
+        if (state != GenerationStatus.DRAFT && state != GenerationStatus.ERROR) {
+            throw new GenerationRuleException("GENERATION_NOT_DELETABLE",
+                    "Solo se pueden eliminar borradores o elaboraciones fallidas; las finalizadas forman parte del historial.");
+        }
+        if (deletedAt == null) {
+            deletedAt = OffsetDateTime.now();
+        }
     }
 
     @PreUpdate
@@ -121,6 +139,7 @@ public class DocumentGeneration {
     public Long getConfirmedBy() { return confirmedBy; }
     public OffsetDateTime getConfirmedAt() { return confirmedAt; }
     public String getFailure() { return failure; }
+    public OffsetDateTime getDeletedAt() { return deletedAt; }
     public Long getRevision() { return revision; }
 
     private static Long positive(String field, Long value) {

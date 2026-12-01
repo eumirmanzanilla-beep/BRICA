@@ -64,6 +64,24 @@ public final class GenerationApiClient {
                 null, null, new TypeReference<>() { });
     }
 
+    public CompletableFuture<Void> discard(long workId, Generation generation) {
+        try {
+            var request = HttpRequest.newBuilder(base.resolve("/api/v1/works/" + workId + "/generations/" + generation.id()))
+                    .timeout(Duration.ofSeconds(60))
+                    .header("If-Match", "\"" + generation.revision() + "\"")
+                    .DELETE()
+                    .build();
+            return session.send(request).thenAccept(response -> {
+                if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                    throw new GenerationApiException(response.statusCode(),
+                            errorMessage(response.body(), "No se pudo eliminar el borrador."));
+                }
+            });
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
     public CompletableFuture<Preview> preview(long workId, long generationId, long documentId) {
         return request("GET", "/works/" + workId + "/generations/" + generationId + "/documents/" + documentId + "/preview",
                 null, null, new TypeReference<>() { });
@@ -86,14 +104,9 @@ public final class GenerationApiClient {
         var request = HttpRequest.newBuilder(base.resolve("/api/v1" + path)).timeout(Duration.ofSeconds(60)).GET().build();
         return session.sendBytes(request).thenAccept(response -> {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                String detail = "No se pudo descargar el documento solicitado.";
-                try {
-                    String parsed = json.readTree(response.body()).path("detail").asText("");
-                    if (!parsed.isBlank()) {
-                        detail = parsed;
-                    }
-                } catch (Exception ignored) { }
-                throw new GenerationApiException(response.statusCode(), detail);
+                String body = response.body() == null ? "" : new String(response.body(), java.nio.charset.StandardCharsets.UTF_8);
+                throw new GenerationApiException(response.statusCode(),
+                        errorMessage(body, "No se pudo descargar el documento solicitado."));
             }
             try {
                 Files.write(destination, response.body());
@@ -113,9 +126,8 @@ public final class GenerationApiClient {
             return session.send(builder.build()).thenApply(response -> {
                 try {
                     if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                        String message = json.readTree(response.body()).path("detail")
-                                .asText("No se pudo completar la elaboración documental.");
-                        throw new GenerationApiException(response.statusCode(), message);
+                        throw new GenerationApiException(response.statusCode(),
+                                errorMessage(response.body(), "No se pudo completar la elaboración documental."));
                     }
                     return json.readValue(response.body(), type);
                 } catch (GenerationApiException error) {
@@ -127,6 +139,30 @@ public final class GenerationApiClient {
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
+    }
+
+    private String errorMessage(String body, String fallback) {
+        if (body == null || body.isBlank()) {
+            return fallback;
+        }
+        try {
+            var node = json.readTree(body);
+            return formatProblem(node.path("detail").asText(""), node.path("suggestion").asText(""), fallback);
+        } catch (Exception ignored) {
+            return fallback;
+        }
+    }
+
+    public static String formatProblem(String detail, String suggestion, String fallback) {
+        String cleanDetail = detail == null ? "" : detail.trim();
+        String cleanSuggestion = suggestion == null ? "" : suggestion.trim();
+        if (cleanDetail.isBlank()) {
+            return cleanSuggestion.isBlank() ? fallback : cleanSuggestion;
+        }
+        if (cleanSuggestion.isBlank() || cleanDetail.contains(cleanSuggestion)) {
+            return cleanDetail;
+        }
+        return cleanDetail + " " + cleanSuggestion;
     }
 
     public record SubstitutionInput(Long documentId, String key, String proposedValue, String reason) { }

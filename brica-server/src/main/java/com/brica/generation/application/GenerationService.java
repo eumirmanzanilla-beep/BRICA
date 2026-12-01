@@ -64,7 +64,9 @@ public class GenerationService {
             var existing = generations.byCreationKey(creationKey, true);
             if (existing.isPresent()) {
                 var generation = existing.get();
-                if (!Objects.equals(generation.getWorkId(), workId) || !Objects.equals(generation.getPackageId(), packageId)
+                if (generation.getDeletedAt() != null
+                        || !Objects.equals(generation.getWorkId(), workId)
+                        || !Objects.equals(generation.getPackageId(), packageId)
                         || !Objects.equals(generation.getPackageRevision(), packageRevision)) {
                     throw new DocumentException(409, "GENERATION_KEY_CONFLICT", "La clave de elaboración ya identifica otra solicitud.");
                 }
@@ -97,6 +99,21 @@ public class GenerationService {
         return tx.execute(s -> view(owned(workId, id, false)));
     }
 
+    @PreAuthorize("@accessPolicy.hasPermission('GENERATION_DRAFT_WRITE') and @accessPolicy.hasPermission('GENERATION_READ') "
+            + "and @accessPolicy.hasPermission('WORKS_READ')")
+    public void discard(Long workId, Long id, String expected) {
+        tx.executeWithoutResult(status -> {
+            var generation = owned(workId, id, true);
+            precondition(generation, expected);
+            if (generations.documents(generation.getId()).stream().anyMatch(document -> document.getOutputFileId() != null)) {
+                throw new DocumentException(409, "GENERATION_NOT_DELETABLE",
+                        "La elaboración tiene salidas definitivas y forma parte del historial.");
+            }
+            generation.discard();
+            generations.flush();
+        });
+    }
+
     @PreAuthorize("@accessPolicy.hasPermission('GENERATION_CONFIRM') and @accessPolicy.hasPermission('GENERATION_READ') "
             + "and @accessPolicy.hasPermission('WORKS_READ') and @accessPolicy.hasPermission('DOCUMENT_VALUES_READ')")
     public View confirm(Long workId, Long id, String expected, boolean substitutionsReviewed) {
@@ -117,8 +134,9 @@ public class GenerationService {
             for (var document : docs) {
                 var resolvedValues = values(document);
                 var template = documents.file(document.getTemplateFileId());
-                items.add(new RenderDocument(document.getId(), name(document), template.getRelativePath(),
-                        template.getSizeBytes(), template.getSha256(), resolvedValues));
+                items.add(new RenderDocument(document.getId(), document.getTemplateName(), document.getTemplateVersion(),
+                        name(document), template.getRelativePath(), template.getSizeBytes(), template.getSha256(),
+                        resolvedValues));
             }
             if (substitutionsReviewed) {
                 docs.stream()
@@ -135,7 +153,7 @@ public class GenerationService {
                 if (source.length != item.templateSizeBytes() || !DocumentHashes.sha256(source).equals(item.templateSha256())) {
                     throw new DocumentException(503, "TEMPLATE_FILE_UNAVAILABLE", "La plantilla fijada no está disponible.");
                 }
-                var rendered = renderer.render(source, item.values());
+                var rendered = renderTemplate(item.templateName(), item.templateVersion(), source, item.values());
                 UUID fileId = UUID.randomUUID();
                 files.put(fileId, rendered.content());
                 outputs.add(new Output(item.documentId(), fileId, item.outputName(), rendered.content(), rendered.sha256()));
@@ -406,7 +424,20 @@ public class GenerationService {
         if (source.length != template.getSizeBytes() || !DocumentHashes.sha256(source).equals(template.getSha256())) {
             throw new DocumentException(503, "TEMPLATE_FILE_UNAVAILABLE", "La plantilla fijada no está disponible.");
         }
-        return renderer.render(source, values(document)).content();
+        return renderTemplate(document.getTemplateName(), document.getTemplateVersion(), source, values(document)).content();
+    }
+
+    private DocumentRenderer.RenderedDocument renderTemplate(String templateName, int templateVersion,
+            byte[] source, Map<String, String> values) {
+        try {
+            return renderer.render(source, values);
+        } catch (DocumentException error) {
+            if ("GENERATION_RENDER_REJECTED".equals(error.code())) {
+                throw new DocumentException(error.status(), error.code(),
+                        "Plantilla «" + templateName + "» (v" + templateVersion + "): " + error.getMessage());
+            }
+            throw error;
+        }
     }
 
     private GeneratedDocument generatedDocument(DocumentGeneration generation, Long documentId) {
@@ -492,13 +523,16 @@ public class GenerationService {
     private static String failureSummary(RuntimeException error) {
         if (error instanceof DocumentException document && document.getMessage() != null && !document.getMessage().isBlank()) {
             String detail = document.getMessage().trim();
-            return detail.length() <= 255 ? detail : detail.substring(0, 252) + "...";
+            String suggestion = DocumentException.suggestionFor(document.code());
+            String combined = (suggestion == null || suggestion.isBlank() || detail.contains(suggestion))
+                    ? detail : detail + " " + suggestion;
+            return combined.length() <= 1000 ? combined : combined.substring(0, 997) + "...";
         }
         return "No se pudo generar o guardar todas las salidas. Revisa el borrador y vuelve a intentar.";
     }
 
-    private record RenderDocument(Long documentId, String outputName, String templateRelativePath, long templateSizeBytes,
-            String templateSha256, Map<String, String> values) { }
+    private record RenderDocument(Long documentId, String templateName, int templateVersion, String outputName,
+            String templateRelativePath, long templateSizeBytes, String templateSha256, Map<String, String> values) { }
     private record RenderRequest(Long id, List<RenderDocument> documents) { }
     private record Output(Long documentId, UUID fileId, String name, byte[] content, String sha256) { }
 }

@@ -45,7 +45,7 @@ public class JpaGenerationStore implements GenerationStore {
     public DocumentGeneration generation(Long id, boolean lock) {
         var generation = entityManager.find(DocumentGeneration.class, id,
                 lock ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
-        if (generation == null) {
+        if (generation == null || generation.getDeletedAt() != null) {
             throw new GenerationNotFoundException(id);
         }
         return generation;
@@ -64,7 +64,7 @@ public class JpaGenerationStore implements GenerationStore {
     public List<DocumentGeneration> listForWork(Long workId, int page, int size) {
         return entityManager.createQuery("""
                 select generation from DocumentGeneration generation
-                where generation.workId = :workId
+                where generation.workId = :workId and generation.deletedAt is null
                 order by generation.createdAt desc, generation.id desc
                 """, DocumentGeneration.class).setParameter("workId", workId)
                 .setFirstResult(page * size).setMaxResults(size).getResultList();

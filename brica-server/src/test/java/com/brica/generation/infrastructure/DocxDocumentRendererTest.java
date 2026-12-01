@@ -60,6 +60,7 @@ class DocxDocumentRendererTest {
         assertEquals(409, error.status());
         assertEquals("GENERATION_RENDER_REJECTED", error.code());
         assertTrue(error.getMessage().contains("Los valores no coinciden"));
+        assertTrue(error.getMessage().contains("NOMBRE_CLIENTE"));
     }
 
     @Test

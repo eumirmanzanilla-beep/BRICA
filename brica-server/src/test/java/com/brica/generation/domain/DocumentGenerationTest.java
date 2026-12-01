@@ -41,4 +41,24 @@ class DocumentGenerationTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new DocumentGeneration(UUID.randomUUID(), 1L, 2L, 3L, "[]", "invalid", 4L));
     }
+
+    @Test
+    void shouldAllowDiscardingDraftOrErrorButProtectProcessingAndFinalized() {
+        var draft = new DocumentGeneration(UUID.randomUUID(), 1L, 2L, 3L, "[{}]", FINGERPRINT, 4L);
+        draft.discard();
+        assertNotNull(draft.getDeletedAt());
+        assertThrows(GenerationRuleException.class, draft::beginRendering);
+
+        var failed = new DocumentGeneration(UUID.randomUUID(), 1L, 2L, 3L, "[{}]", FINGERPRINT, 4L);
+        failed.beginRendering();
+        assertThrows(GenerationRuleException.class, failed::discard);
+        failed.fail("Error de prueba");
+        failed.discard();
+        assertNotNull(failed.getDeletedAt());
+
+        var finalized = new DocumentGeneration(UUID.randomUUID(), 1L, 2L, 3L, "[{}]", FINGERPRINT, 4L);
+        finalized.beginRendering();
+        finalized.complete(5L);
+        assertThrows(GenerationRuleException.class, finalized::discard);
+    }
 }

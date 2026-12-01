@@ -53,6 +53,7 @@ public final class GenerationWindow {
     private final Button download = new Button("Descargar DOCX");
     private final Button downloadZip = new Button("Descargar ZIP");
     private final Button confirm = new Button("Confirmar documentos");
+    private final Button discard = new Button("Eliminar borrador");
     private final Map<String, GenerationApiClient.SubstitutionInput> substitutions = new LinkedHashMap<>();
     private GenerationApiClient.Generation current;
     private final Stage stage = new Stage();
@@ -90,7 +91,7 @@ public final class GenerationWindow {
         var preparation = new VBox(8, new Label("Paquete documental"), packageOptions, templateChoices, templateSelectionHint, prepare);
         preparation.getStyleClass().add("package-step-pane");
         var review = new VBox(8, new Label("Documentos y valores revisados"), document, reviewAlert, fields,
-                new FlowPane(8, 8, refresh, substitute, removeSubstitution, preview, download, downloadZip, confirm));
+                new FlowPane(8, 8, refresh, substitute, removeSubstitution, preview, download, downloadZip, confirm, discard));
         review.getStyleClass().add("package-step-pane");
         VBox.setVgrow(fields, Priority.ALWAYS);
         var historyPane = new VBox(8, new Label("Historial de elaboraciones"), history);
@@ -201,7 +202,7 @@ public final class GenerationWindow {
         }
         var alerts = new ArrayList<String>();
         if ("ERROR".equals(current.state()) && current.failure() != null && !current.failure().isBlank()) {
-            alerts.add("Error previo: " + current.failure());
+            alerts.add("Error previo: " + failureGuidance(current.failure()));
         }
         var selected = document.getValue();
         if (selected != null && !selected.finalized()) {
@@ -245,6 +246,7 @@ public final class GenerationWindow {
     private void configureActions() {
         prepare.getStyleClass().add("primary-button");
         confirm.getStyleClass().add("primary-button");
+        discard.getStyleClass().add("danger-button");
         prepare.setOnAction(event -> prepare());
         refresh.setOnAction(event -> reviewSourceChanges());
         substitute.setOnAction(event -> substitutionDialog());
@@ -256,6 +258,7 @@ public final class GenerationWindow {
         });
         downloadZip.setOnAction(event -> downloadZip());
         confirm.setOnAction(event -> confirm());
+        discard.setOnAction(event -> discard());
     }
 
     private void loadOptions() {
@@ -541,6 +544,35 @@ public final class GenerationWindow {
         }));
     }
 
+    private void discard() {
+        var target = current;
+        if (target == null || (!"DRAFT".equals(target.state()) && !"ERROR".equals(target.state()))) {
+            return;
+        }
+        var answer = new Alert(Alert.AlertType.CONFIRMATION,
+                "Se eliminará el borrador #" + target.id() + " del historial de la obra. Las elaboraciones finalizadas no se ven afectadas. ¿Continuar?",
+                ButtonType.OK, ButtonType.CANCEL);
+        answer.initOwner(stage);
+        answer.setHeaderText("Eliminar borrador #" + target.id());
+        if (answer.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        busy(true, "Eliminando borrador…");
+        api.discard(workId, target).whenComplete((ignored, error) -> Platform.runLater(() -> {
+            busy(false, error == null ? "Borrador #" + target.id() + " eliminado." : DocumentUi.cause(error).getMessage());
+            if (error == null) {
+                history.getItems().removeIf(item -> item.id().equals(target.id()));
+                if (!history.getItems().isEmpty()) {
+                    history.getSelectionModel().selectFirst();
+                } else {
+                    select(null);
+                }
+            } else {
+                loadHistory();
+            }
+        }));
+    }
+
     private void merge(GenerationApiClient.Generation updated) {
         current = updated;
         int index = -1;
@@ -571,6 +603,7 @@ public final class GenerationWindow {
         download.setDisable(!mayDownload || !selected);
         downloadZip.setDisable(!mayDownload || current == null || !"FINALIZED".equals(current.state()));
         confirm.setDisable(!mayConfirm || !editable);
+        discard.setDisable(!mayDraft || !editable);
     }
 
     private void busy(boolean busy, String text) {
@@ -587,7 +620,19 @@ public final class GenerationWindow {
         } else {
             prepare.setDisable(true); refresh.setDisable(true); substitute.setDisable(true); removeSubstitution.setDisable(true);
             preview.setDisable(true); download.setDisable(true); downloadZip.setDisable(true); confirm.setDisable(true);
+            discard.setDisable(true);
         }
+    }
+
+    static String failureGuidance(String failure) {
+        if (failure == null || failure.isBlank()) {
+            return "";
+        }
+        String trimmed = failure.trim();
+        if (trimmed.contains("marcadores no admitidos") && !trimmed.contains("registra una nueva versión")) {
+            return trimmed + " Vuelve a pulsar «Confirmar documentos» para ver el marcador exacto, corrige el DOCX en Word, registra una nueva versión vigente en «Paquetes, plantillas y versiones» y prepara un borrador nuevo (o elimina este borrador).";
+        }
+        return trimmed;
     }
 
     static String stateLabel(String state) {
@@ -606,6 +651,7 @@ public final class GenerationWindow {
         return switch (origin) {
             case "WORK" -> "Obra";
             case "CLIENT" -> "Cliente";
+            case "ADDITIONAL" -> "Adicional";
             case "CONTRACT" -> "Contrato";
             case "BUDGET" -> "Presupuesto";
             default -> origin;

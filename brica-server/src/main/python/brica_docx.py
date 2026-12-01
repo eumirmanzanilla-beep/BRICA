@@ -259,8 +259,44 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                                                staticDocument=not occurrences and not diagnostics)
 
 
+LOCATION_RE = re.compile(
+    r"^word/(document|header([0-9]+)|footer([0-9]+))\.xml(?::t([0-9]+):r([0-9]+):c([0-9]+))?(?::p([0-9]+))?\Z"
+)
+
+
 class RenderValidationError(ValueError):
     """Controlled domain validation failure during DOCX rendering."""
+
+
+def _format_location(location):
+    if not location or location == "document":
+        return "documento"
+    match = LOCATION_RE.fullmatch(location)
+    if not match:
+        return location
+    _, header_num, footer_num, table, row, col, paragraph = match.groups()
+    if header_num:
+        area = f"encabezado {header_num}"
+    elif footer_num:
+        area = f"pie {footer_num}"
+    else:
+        area = "cuerpo"
+    if table and row and col:
+        return f"{area}, tabla {table}, fila {row}, col. {col}"
+    if paragraph:
+        return f"{area}, párrafo {paragraph}"
+    return area
+
+
+def _format_render_diagnostics(diagnostics):
+    first = diagnostics[0]
+    location = _format_location(first.get("location"))
+    marker = first.get("marker")
+    detail = first.get("message") or "Marcador o región no admitida."
+    where = f"{location}, «{marker}»" if marker else location
+    extra = len(diagnostics) - 1
+    suffix = f" (+{extra} problema(s) más en la plantilla)" if extra > 0 else ""
+    return f"La plantilla contiene marcadores no admitidos ({where}): {detail}{suffix}"
 
 
 def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1024,
@@ -268,8 +304,18 @@ def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1
     """Render an already-approved marker set without mutating the source bytes."""
     normalized, aliases, report = prepare(content, max_entries, max_expanded)
     if report["diagnostics"]:
-        raise RenderValidationError("La plantilla contiene marcadores no admitidos.")
+        raise RenderValidationError(_format_render_diagnostics(report["diagnostics"]))
     if not isinstance(values, dict) or set(values) != set(aliases.values()):
+        if isinstance(values, dict):
+            missing = sorted(set(aliases.values()) - set(values))
+            extra = sorted(set(values) - set(aliases.values()))
+            parts = []
+            if missing:
+                parts.append("faltan: " + ", ".join(missing))
+            if extra:
+                parts.append("sobran: " + ", ".join(extra))
+            detail = f" ({'; '.join(parts)})" if parts else ""
+            raise RenderValidationError(f"Los valores no coinciden con los marcadores registrados{detail}.")
         raise RenderValidationError("Los valores no coinciden con los marcadores registrados.")
     if any(not isinstance(value, str) for value in values.values()):
         raise RenderValidationError("Los valores de generación deben ser texto.")

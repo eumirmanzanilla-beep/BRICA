@@ -193,7 +193,28 @@ class DocxTests(unittest.TestCase):
         body = json.loads(result.stdout.decode("utf-8"))
         self.assertEqual("RENDER_REJECTED", body["error"])
         self.assertIn("Los valores no coinciden", body["message"])
+        self.assertIn("NOMBRE_CLIENTE", body["message"])
         self.assertNotIn("occurrences", body)
+
+    def test_cli_render_diagnostic_includes_location_and_marker(self):
+        broken = modify(self.content, "word/header1.xml",
+                        lambda b: b.replace(b"{{NOMBRE_CLIENTE}}", b"{NOMBRE_CLIENTE}"))
+        payload = json.dumps({
+            "operation": "render",
+            "content": base64.b64encode(broken).decode("ascii"),
+            "values": {"NOMBRE_OBRA": "Obra"},
+            "maxEntries": 512,
+            "maxExpandedBytes": 20 * 1024 * 1024,
+            "maxOutputBytes": 10 * 1024 * 1024,
+        }).encode("utf-8")
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT)], input=payload, capture_output=True, check=False)
+
+        self.assertEqual(2, result.returncode)
+        body = json.loads(result.stdout.decode("utf-8"))
+        self.assertEqual("RENDER_REJECTED", body["error"])
+        self.assertIn("encabezado 1", body["message"])
+        self.assertIn("{NOMBRE_CLIENTE}", body["message"])
+        self.assertIn("llaves simples", body["message"])
 
     def test_cli_render_invalid_docx_returns_render_failed_and_nonzero_exit(self):
         payload = json.dumps({
