@@ -915,48 +915,47 @@
 }
 
 .diagnostics-scroll {
-    -fx-background-color: #F7FAFA;
-    -fx-border-color: #C8D5D8;
+    -fx-background-color: #F9FBFB;
+    -fx-border-color: #D0DDDF;
     -fx-border-radius: 4;
 }
 
 .diagnostics-summary-error {
-    -fx-background-color: #FBE4E2;
-    -fx-background-radius: 4;
-    -fx-border-color: #C43E35;
-    -fx-border-width: 1 1 1 4;
-    -fx-border-radius: 4;
-    -fx-padding: 10 12 10 12;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #7A1C17;
+    -fx-text-fill: #8F1D18;
+    -fx-padding: 0 0 2 0;
 }
 
 .diagnostic-error-card {
-    -fx-background-color: #FFF7F6;
-    -fx-background-radius: 4;
-    -fx-border-color: #D9A39D #D9A39D #D9A39D #C43E35;
-    -fx-border-width: 1 1 1 4;
-    -fx-border-radius: 4;
-    -fx-padding: 12 14 12 14;
-    -fx-text-fill: #3E1C1A;
+    -fx-background-color: #FFF8F7;
+    -fx-background-radius: 3;
+    -fx-border-color: transparent transparent transparent #C43E35;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 8 12 8 12;
 }
 
 .diagnostic-error-title {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #8F1D18;
-}
-
-.diagnostic-field-label {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #5C2622;
+    -fx-text-fill: #7A1C17;
 }
 
 .diagnostic-field-value {
     -fx-font-size: 12px;
-    -fx-text-fill: #2B1C1B;
+    -fx-text-fill: #264652;
+}
+
+.diagnostic-field-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: #5D727B;
+}
+
+.recovery-pane > .title {
+    -fx-background-color: #F4F8F8;
+    -fx-border-color: #D0DDDF;
+    -fx-font-size: 12px;
+    -fx-text-fill: #264652;
 }
 
 .diagnostic-success-note {

@@ -3,27 +3,46 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.brica.client.documents.presentation.TemplateVersionDialogController" fx:id="pane" spacing="10" stylesheets="@../styles/app.css" styleClass="content-card">
-    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+      fx:controller="com.brica.client.documents.presentation.TemplateVersionDialogController" fx:id="pane" spacing="12" stylesheets="@../styles/app.css" styleClass="content-card">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     <Label text="Revisar y registrar una versión" styleClass="content-title"/>
-    <Label text="Nombre de la versión" styleClass="form-label"/>
-    <Label text="Se sugiere desde el DOCX, sin extensión; puedes ajustarlo antes de confirmar." styleClass="content-description"/>
-    <TextField fx:id="versionName"/>
-    <HBox spacing="10" styleClass="document-actions"><Button text="Seleccionar DOCX y analizar" onAction="#choose" styleClass="primary-button"/><Label fx:id="filename" wrapText="true"/></HBox>
-    <ScrollPane fx:id="diagnosticsScroll" fitToWidth="true" minHeight="180" prefHeight="220" VBox.vgrow="SOMETIMES" styleClass="diagnostics-scroll">
+    <VBox spacing="4">
+        <Label text="Nombre de la versión" styleClass="form-label"/>
+        <TextField fx:id="versionName" promptText="Se sugiere automáticamente desde el archivo DOCX"/>
+    </VBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="document-actions">
+        <Button text="Seleccionar DOCX y analizar" onAction="#choose" styleClass="primary-button"/>
+        <Label fx:id="filename" wrapText="true" styleClass="package-context"/>
+    </HBox>
+    <ScrollPane fx:id="diagnosticsScroll" fitToWidth="true" minHeight="140" prefHeight="240" VBox.vgrow="SOMETIMES" styleClass="diagnostics-scroll">
         <content>
-            <VBox fx:id="diagnostics" spacing="10">
+            <VBox fx:id="diagnostics" spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+            </VBox>
+        </content>
+    </ScrollPane>
+    <Label fx:id="classificationsNote" text="Marca cada campo como obligatorio u opcional antes de confirmar." wrapText="true" styleClass="dialog-note"/>
+    <ScrollPane fx:id="classificationsScroll" fitToWidth="true" minHeight="120" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox fx:id="classifications" spacing="12">
                 <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
             </VBox>
         </content>
     </ScrollPane>
-    <Label fx:id="classificationsNote" text="Clasifica cada campo detectado. Los marcadores desconocidos se informan en el diagnóstico y no crean campos." wrapText="true" styleClass="dialog-note"/>
-    <ScrollPane fx:id="classificationsScroll" fitToWidth="true" minHeight="110" VBox.vgrow="ALWAYS"><content><VBox fx:id="classifications" spacing="14"/></content></ScrollPane>
     <CheckBox fx:id="staticAccepted" text="Confirmo que es un documento estático, sin sustituciones" visible="false" managed="false"/>
-    <Label text="Identificación de la confirmación: consérvala para consultar o recuperar un registro interrumpido." wrapText="true"/>
-    <TextField fx:id="confirmation" editable="false"/>
-    <HBox spacing="8" styleClass="document-actions"><Button fx:id="confirmButton" text="Confirmar versión" onAction="#confirm" styleClass="primary-button"/>
-        <Button text="Consultar estado" onAction="#status"/><Button text="Recuperar" onAction="#recover"/>
-        <Button text="Nueva confirmación" onAction="#newConfirmation"/></HBox>
-    <Label fx:id="message" wrapText="true"/>
+    <TitledPane fx:id="recoveryPane" text="Seguimiento y recuperación de confirmación" expanded="false" styleClass="recovery-pane">
+        <VBox spacing="8">
+            <Label text="Conserva esta clave solo si necesitas consultar o recuperar un registro interrumpido." wrapText="true" styleClass="content-description"/>
+            <TextField fx:id="confirmation" editable="false"/>
+            <HBox spacing="8">
+                <Button text="Consultar estado" onAction="#status"/>
+                <Button text="Recuperar" onAction="#recover"/>
+                <Button text="Nueva confirmación" onAction="#newConfirmation"/>
+            </HBox>
+        </VBox>
+    </TitledPane>
+    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="document-actions">
+        <Button fx:id="confirmButton" text="Confirmar versión" onAction="#confirm" styleClass="primary-button"/>
+        <Label fx:id="message" wrapText="true" styleClass="package-context"/>
+    </HBox>
 </VBox>
