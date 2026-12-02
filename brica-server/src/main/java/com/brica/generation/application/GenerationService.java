@@ -3,6 +3,7 @@ package com.brica.generation.application;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -11,7 +12,8 @@ import com.brica.documents.application.DocumentHashes;
 import com.brica.documents.application.DocumentSelectionService;
 import com.brica.documents.application.port.DocumentConfigurationStore;
 import com.brica.documents.application.port.DocumentFileStore;
-import com.brica.documents.domain.ResolutionStatus;
+import com.brica.documents.application.port.DocxAnalyzer;
+import com.brica.documents.domain.DocxAnalysis;
 import com.brica.generation.application.port.DocumentRenderer;
 import com.brica.generation.application.port.DocumentPreviewer;
 import com.brica.generation.application.port.DraftDocumentLabeler;
@@ -31,10 +33,14 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class GenerationService {
+    private static final Pattern LOCATION_PATTERN = Pattern.compile(
+            "^word/(document|header([0-9]+)|footer([0-9]+))\\.xml(?::t([0-9]+):r([0-9]+):c([0-9]+))?(?::p([0-9]+))?$");
+
     private final GenerationStore generations;
     private final DocumentSelectionService selection;
     private final DocumentConfigurationStore documents;
     private final DocumentFileStore files;
+    private final DocxAnalyzer analyzer;
     private final DocumentRenderer renderer;
     private final DocumentPreviewer previewer;
     private final DraftDocumentLabeler draftLabeler;
@@ -45,12 +51,13 @@ public class GenerationService {
     private final int maxDownloadBytes;
 
     public GenerationService(GenerationStore generations, DocumentSelectionService selection,
-            DocumentConfigurationStore documents, DocumentFileStore files, DocumentRenderer renderer,
-            DocumentPreviewer previewer, DraftDocumentLabeler draftLabeler, AccessPolicy access, JsonMapper json, PlatformTransactionManager transactions,
+            DocumentConfigurationStore documents, DocumentFileStore files, DocxAnalyzer analyzer,
+            DocumentRenderer renderer, DocumentPreviewer previewer, DraftDocumentLabeler draftLabeler,
+            AccessPolicy access, JsonMapper json, PlatformTransactionManager transactions,
             @Value("${brica.generation.max-download-documents:20}") int maxDownloadDocuments,
             @Value("${brica.generation.max-download-bytes:52428800}") int maxDownloadBytes) {
         this.generations = generations; this.selection = selection; this.documents = documents; this.files = files;
-        this.renderer = renderer; this.previewer = previewer; this.draftLabeler = draftLabeler;
+        this.analyzer = analyzer; this.renderer = renderer; this.previewer = previewer; this.draftLabeler = draftLabeler;
         this.access = access; this.json = json; this.tx = new TransactionTemplate(transactions);
         this.maxDownloadDocuments = maxDownloadDocuments; this.maxDownloadBytes = maxDownloadBytes;
     }
@@ -60,19 +67,33 @@ public class GenerationService {
     public View start(Long workId, UUID creationKey, Long packageId, Long packageRevision,
             List<DocumentSelectionService.Selection> selections) {
         if (creationKey == null) { throw new DocumentException(400, "GENERATION_KEY_REQUIRED", "Indica una clave de elaboración."); }
+        var candidate = tx.execute(status -> {
+            var existing = generations.byCreationKey(creationKey, false);
+            if (existing.isPresent()) {
+                return new StartCandidate(matchingExisting(existing.get(), workId, packageId, packageRevision), List.of());
+            }
+            var resolved = selection.resolve(workId, packageId, packageRevision, selections);
+            return new StartCandidate(null, templateChecks(resolved));
+        });
+        if (candidate.existing() != null) {
+            return candidate.existing();
+        }
+        var validatedFiles = new HashSet<Long>();
+        for (var check : candidate.checks()) {
+            validateTemplate(check);
+            validatedFiles.add(check.fileId());
+        }
         return tx.execute(status -> {
             var existing = generations.byCreationKey(creationKey, true);
             if (existing.isPresent()) {
-                var generation = existing.get();
-                if (generation.getDeletedAt() != null
-                        || !Objects.equals(generation.getWorkId(), workId)
-                        || !Objects.equals(generation.getPackageId(), packageId)
-                        || !Objects.equals(generation.getPackageRevision(), packageRevision)) {
-                    throw new DocumentException(409, "GENERATION_KEY_CONFLICT", "La clave de elaboración ya identifica otra solicitud.");
-                }
-                return view(generation);
+                return matchingExisting(existing.get(), workId, packageId, packageRevision);
             }
             var resolved = selection.resolve(workId, packageId, packageRevision, selections);
+            for (var check : templateChecks(resolved)) {
+                if (!validatedFiles.contains(check.fileId())) {
+                    validateTemplate(check);
+                }
+            }
             var snapshots = snapshots(resolved);
             var generation = new DocumentGeneration(creationKey, workId, packageId, packageRevision,
                     json.writeValueAsString(snapshots), fingerprint(resolved), access.current().id());
@@ -531,6 +552,102 @@ public class GenerationService {
         return "No se pudo generar o guardar todas las salidas. Revisa el borrador y vuelve a intentar.";
     }
 
+    private View matchingExisting(DocumentGeneration generation, Long workId, Long packageId, Long packageRevision) {
+        if (generation.getDeletedAt() != null
+                || !Objects.equals(generation.getWorkId(), workId)
+                || !Objects.equals(generation.getPackageId(), packageId)
+                || !Objects.equals(generation.getPackageRevision(), packageRevision)) {
+            throw new DocumentException(409, "GENERATION_KEY_CONFLICT", "La clave de elaboración ya identifica otra solicitud.");
+        }
+        return view(generation);
+    }
+
+    private List<TemplateCheck> templateChecks(List<DocumentSelectionService.ResolvedDocument> resolved) {
+        var checks = new ArrayList<TemplateCheck>(resolved.size());
+        for (var document : resolved) {
+            var file = documents.file(document.fileId());
+            var keys = document.fields().stream().map(DocumentSelectionService.ResolvedField::key)
+                    .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+            checks.add(new TemplateCheck(document.fileId(), document.templateName(), document.version(),
+                    file.getRelativePath(), file.getSizeBytes(), file.getSha256(), Set.copyOf(keys)));
+        }
+        return List.copyOf(checks);
+    }
+
+    private void validateTemplate(TemplateCheck check) {
+        byte[] source = files.read(check.relativePath());
+        if (source.length != check.sizeBytes() || !DocumentHashes.sha256(source).equals(check.sha256())) {
+            throw new DocumentException(503, "TEMPLATE_FILE_UNAVAILABLE", "La plantilla fijada no está disponible.");
+        }
+        var analysis = analyzer.analyze(source);
+        if (!analysis.diagnostics().isEmpty()) {
+            throw new DocumentException(409, "GENERATION_RENDER_REJECTED",
+                    "Plantilla «" + check.templateName() + "» (v" + check.version() + "): "
+                            + formatDiagnostics(analysis.diagnostics()));
+        }
+        var detectedKeys = analysis.occurrences().stream().map(DocxAnalysis.Occurrence::key)
+                .collect(java.util.stream.Collectors.toSet());
+        if (!detectedKeys.equals(check.registeredKeys())) {
+            throw new DocumentException(409, "GENERATION_RENDER_REJECTED",
+                    "Plantilla «" + check.templateName() + "» (v" + check.version() + "): "
+                            + formatMarkerMismatch(detectedKeys, check.registeredKeys()));
+        }
+    }
+
+    static String formatDiagnostics(List<DocxAnalysis.Diagnostic> diagnostics) {
+        var first = diagnostics.getFirst();
+        String location = formatLocation(first.location());
+        String marker = first.marker();
+        String detail = (first.message() == null || first.message().isBlank())
+                ? "Marcador o región no admitida." : first.message();
+        String where = (marker != null && !marker.isBlank()) ? location + ", «" + marker + "»" : location;
+        int extra = diagnostics.size() - 1;
+        String suffix = extra > 0 ? " (+" + extra + " problema(s) más en la plantilla)" : "";
+        return "La plantilla contiene marcadores no admitidos (" + where + "): " + detail + suffix;
+    }
+
+    static String formatLocation(String location) {
+        if (location == null || location.isBlank() || "document".equals(location)) {
+            return "documento";
+        }
+        var match = LOCATION_PATTERN.matcher(location);
+        if (!match.matches()) {
+            return location;
+        }
+        String area;
+        if (match.group(2) != null) {
+            area = "encabezado " + match.group(2);
+        } else if (match.group(3) != null) {
+            area = "pie " + match.group(3);
+        } else {
+            area = "cuerpo";
+        }
+        if (match.group(4) != null && match.group(5) != null && match.group(6) != null) {
+            return area + ", tabla " + match.group(4) + ", fila " + match.group(5) + ", col. " + match.group(6);
+        }
+        if (match.group(7) != null) {
+            return area + ", párrafo " + match.group(7);
+        }
+        return area;
+    }
+
+    static String formatMarkerMismatch(Set<String> detected, Set<String> registered) {
+        var missing = detected.stream().filter(key -> !registered.contains(key)).sorted().toList();
+        var extra = registered.stream().filter(key -> !detected.contains(key)).sorted().toList();
+        var parts = new ArrayList<String>();
+        if (!missing.isEmpty()) {
+            parts.add("faltan: " + String.join(", ", missing));
+        }
+        if (!extra.isEmpty()) {
+            parts.add("sobran: " + String.join(", ", extra));
+        }
+        String detail = parts.isEmpty() ? "" : " (" + String.join("; ", parts) + ")";
+        return "Los valores no coinciden con los marcadores registrados" + detail + ".";
+    }
+
+    private record TemplateCheck(Long fileId, String templateName, int version, String relativePath,
+            long sizeBytes, String sha256, Set<String> registeredKeys) { }
+    private record StartCandidate(View existing, List<TemplateCheck> checks) { }
     private record RenderDocument(Long documentId, String templateName, int templateVersion, String outputName,
             String templateRelativePath, long templateSizeBytes, String templateSha256, Map<String, String> values) { }
     private record RenderRequest(Long id, List<RenderDocument> documents) { }

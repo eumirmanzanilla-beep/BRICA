@@ -84,7 +84,10 @@ public final class ContextDocumentsWindow {
             var value = packages.getSelectionModel().getSelectedItem();
             return !canGenerate || value == null || !value.ready() || value.templates().isEmpty();
         }, packages.getSelectionModel().selectedItemProperty()));
-        generateDocs.setOnAction(e -> GenerationWindow.show(stage, workId, workName));
+        generateDocs.setOnAction(e -> {
+            var currentPackage = selected();
+            GenerationWindow.show(stage, workId, workName, currentPackage == null ? null : currentPackage.id());
+        });
         newTemplate.disableProperty().bind(noPackage); rename.disableProperty().bind(noPackage);
         discard.disableProperty().bind(noPackage);
         var noEditableTemplate = javafx.beans.binding.Bindings.createBooleanBinding(() -> {
@@ -142,8 +145,10 @@ public final class ContextDocumentsWindow {
         var split = new SplitPane(left, right); split.setDividerPositions(.35);
         var context = new Label("Paquetes vinculados a la obra " + name
                 + ". El servidor determina su cliente vigente.");
-        context.setWrapText(true); context.getStyleClass().add("package-context");
+        context.setWrapText(true); context.setMaxWidth(Double.MAX_VALUE); context.setMinHeight(Region.USE_PREF_SIZE);
+        context.getStyleClass().add("package-context");
         message.getStyleClass().add("package-feedback");
+        message.setMaxWidth(Double.MAX_VALUE); message.setMinHeight(Region.USE_PREF_SIZE);
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
         message.managedProperty().bind(message.visibleProperty());
         var root = new VBox(14, context, split, message);

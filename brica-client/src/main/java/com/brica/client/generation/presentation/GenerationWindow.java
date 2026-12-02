@@ -31,6 +31,7 @@ import javafx.stage.Window;
  */
 public final class GenerationWindow {
     private final long workId;
+    private final Long preferredPackageId;
     private final GenerationApiClient api = new GenerationApiClient(ClientConfig.serverBaseUri());
     private final DocumentsApiClient documents = new DocumentsApiClient(ClientConfig.serverBaseUri());
     private final boolean mayDraft;
@@ -41,6 +42,8 @@ public final class GenerationWindow {
     private final Label templateSelectionHint = new Label();
     private final Map<DocumentDtos.TemplateOption, CheckBox> templateBoxes = new LinkedHashMap<>();
     private final ListView<GenerationApiClient.Generation> history = new ListView<>();
+    private final Label reviewHeading = new Label(reviewHeading(null));
+    private final Label reviewContext = new Label();
     private final ComboBox<GenerationApiClient.Document> document = new ComboBox<>();
     private final Label reviewAlert = new Label();
     private final TableView<GenerationApiClient.Field> fields = new TableView<>();
@@ -58,8 +61,9 @@ public final class GenerationWindow {
     private GenerationApiClient.Generation current;
     private final Stage stage = new Stage();
 
-    private GenerationWindow(Window owner, long workId, String workName) {
+    private GenerationWindow(Window owner, long workId, String workName, Long preferredPackageId) {
         this.workId = workId;
+        this.preferredPackageId = preferredPackageId;
         var user = ServerSession.shared(ClientConfig.serverBaseUri()).user();
         mayDraft = can(user, "GENERATION_DRAFT_WRITE") && can(user, "DOCUMENT_VALUES_READ");
         mayConfirm = can(user, "GENERATION_CONFIRM") && can(user, "DOCUMENT_VALUES_READ");
@@ -74,23 +78,18 @@ public final class GenerationWindow {
         packageOptions.setPromptText("Selecciona un paquete listo");
         packageOptions.setMaxWidth(Double.MAX_VALUE);
         packageOptions.valueProperty().addListener((ignored, previous, selected) -> populateTemplateChoices(selected));
-        templateSelectionHint.setWrapText(true);
-        templateSelectionHint.getStyleClass().add("package-context");
-        templateSelectionHint.visibleProperty().bind(templateSelectionHint.textProperty().isNotEmpty());
-        templateSelectionHint.managedProperty().bind(templateSelectionHint.visibleProperty());
-        reviewAlert.setWrapText(true);
-        reviewAlert.setMaxWidth(Double.MAX_VALUE);
-        reviewAlert.getStyleClass().add("diagnostic-error-card");
-        reviewAlert.visibleProperty().bind(reviewAlert.textProperty().isNotEmpty());
-        reviewAlert.managedProperty().bind(reviewAlert.visibleProperty());
-        message.setWrapText(true);
-        message.getStyleClass().add("package-feedback");
-        message.visibleProperty().bind(message.textProperty().isNotEmpty());
-        message.managedProperty().bind(message.visibleProperty());
+        configureWrappedLabel(templateSelectionHint, "package-context", true);
+        configureWrappedLabel(reviewHeading, null, false);
+        configureWrappedLabel(reviewContext, "package-context", true);
+        configureWrappedLabel(reviewAlert, "diagnostic-error-card", true);
+        configureWrappedLabel(message, "package-feedback", true);
+
+        var headerNote = new Label("Las versiones se fijan al preparar el borrador. Las correcciones de origen requieren actualizar y revisar de nuevo.");
+        configureWrappedLabel(headerNote, null, false);
 
         var preparation = new VBox(8, new Label("Paquete documental"), packageOptions, templateChoices, templateSelectionHint, prepare);
         preparation.getStyleClass().add("package-step-pane");
-        var review = new VBox(8, new Label("Documentos y valores revisados"), document, reviewAlert, fields,
+        var review = new VBox(8, reviewHeading, reviewContext, document, reviewAlert, fields,
                 new FlowPane(8, 8, refresh, substitute, removeSubstitution, preview, download, downloadZip, confirm, discard));
         review.getStyleClass().add("package-step-pane");
         VBox.setVgrow(fields, Priority.ALWAYS);
@@ -99,8 +98,7 @@ public final class GenerationWindow {
         VBox.setVgrow(history, Priority.ALWAYS);
         var split = new SplitPane(historyPane, review);
         split.setDividerPositions(.30);
-        var root = new VBox(14, new Label("Las versiones se fijan al preparar el borrador. Las correcciones de origen requieren actualizar y revisar de nuevo."),
-                preparation, split, message);
+        var root = new VBox(14, headerNote, preparation, split, message);
         root.getStyleClass().addAll("app-root", "package-context-root");
         root.setPadding(new Insets(16));
         VBox.setVgrow(split, Priority.ALWAYS);
@@ -114,7 +112,24 @@ public final class GenerationWindow {
     }
 
     public static void show(Window owner, long workId, String workName) {
-        new GenerationWindow(owner, workId, workName);
+        show(owner, workId, workName, null);
+    }
+
+    public static void show(Window owner, long workId, String workName, Long preferredPackageId) {
+        new GenerationWindow(owner, workId, workName, preferredPackageId);
+    }
+
+    private static void configureWrappedLabel(Label label, String styleClass, boolean hideWhenEmpty) {
+        label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
+        label.setMinHeight(Region.USE_PREF_SIZE);
+        if (styleClass != null) {
+            label.getStyleClass().add(styleClass);
+        }
+        if (hideWhenEmpty) {
+            label.visibleProperty().bind(label.textProperty().isNotEmpty());
+            label.managedProperty().bind(label.visibleProperty());
+        }
     }
 
     private void populateTemplateChoices(DocumentDtos.PackageOption option) {
@@ -122,6 +137,7 @@ public final class GenerationWindow {
         templateBoxes.clear();
         templateSelectionHint.setText("");
         if (option == null) {
+            updateReviewContext();
             controls();
             return;
         }
@@ -129,6 +145,7 @@ public final class GenerationWindow {
         boolean hasDuplicateTypes = false;
         for (var template : option.templates()) {
             var box = new CheckBox(template.name() + " (v" + template.version() + ")");
+            box.setMnemonicParsing(false);
             boolean firstOfType = seenTypes.add(template.documentType());
             box.setSelected(firstOfType);
             if (!firstOfType) {
@@ -152,6 +169,7 @@ public final class GenerationWindow {
         if (hasDuplicateTypes) {
             templateSelectionHint.setText("Algunas plantillas de este paquete comparten el mismo tipo de documento; selecciona una por tipo en cada borrador.");
         }
+        updateReviewContext();
         controls();
     }
 
@@ -276,8 +294,11 @@ public final class GenerationWindow {
             packageOptions.setItems(FXCollections.observableArrayList(options));
             if (options.isEmpty()) {
                 message.setText("No hay paquetes listos con plantillas vigentes para esta obra. Abre «Paquetes, plantillas y versiones» en la obra, agrega al menos una plantilla con versión vigente y confirma el paquete.");
-            } else if (options.size() == 1) {
-                packageOptions.getSelectionModel().selectFirst();
+            } else {
+                var initial = initialPackageSelection(options, preferredPackageId);
+                if (initial != null) {
+                    packageOptions.getSelectionModel().select(initial);
+                }
             }
             controls();
         }));
@@ -337,8 +358,14 @@ public final class GenerationWindow {
         } else {
             fields.getItems().clear();
         }
+        reviewHeading.setText(reviewHeading(current));
+        updateReviewContext();
         updateReviewAlert();
         controls();
+    }
+
+    private void updateReviewContext() {
+        reviewContext.setText(reviewContextHint(current, packageOptions.getValue()));
     }
 
     private void substitutionDialog() {
@@ -622,6 +649,53 @@ public final class GenerationWindow {
             preview.setDisable(true); download.setDisable(true); downloadZip.setDisable(true); confirm.setDisable(true);
             discard.setDisable(true);
         }
+    }
+
+    static DocumentDtos.PackageOption initialPackageSelection(List<DocumentDtos.PackageOption> options, Long preferredPackageId) {
+        if (options == null || options.isEmpty()) {
+            return null;
+        }
+        if (preferredPackageId != null) {
+            for (var option : options) {
+                if (Objects.equals(option.id(), preferredPackageId)) {
+                    return option;
+                }
+            }
+        }
+        return options.size() == 1 ? options.getFirst() : null;
+    }
+
+    static String reviewHeading(GenerationApiClient.Generation generation) {
+        if (generation == null) {
+            return "Documentos y valores revisados";
+        }
+        return "Elaboración #" + generation.id() + " · " + stateLabel(generation.state()) + " · Documentos y valores revisados";
+    }
+
+    static String reviewContextHint(GenerationApiClient.Generation current, DocumentDtos.PackageOption selectedPackage) {
+        if (current == null || selectedPackage == null) {
+            return "";
+        }
+        if (!"DRAFT".equals(current.state()) && !"ERROR".equals(current.state())) {
+            return "";
+        }
+        if (!Objects.equals(current.packageId(), selectedPackage.id())) {
+            return "Las acciones de este panel corresponden a la elaboración #" + current.id()
+                    + ", no al paquete «" + selectedPackage.name()
+                    + "» seleccionado arriba. Pulsa «Preparar borrador» para crear uno nuevo con ese paquete.";
+        }
+        var currentVersions = new HashMap<Long, Integer>();
+        for (var template : selectedPackage.templates()) {
+            currentVersions.put(template.id(), template.version());
+        }
+        boolean pinnedDiffers = current.documents().stream().anyMatch(doc ->
+                !Objects.equals(currentVersions.get(doc.templateId()), doc.version()));
+        if (pinnedDiffers) {
+            return "La elaboración #" + current.id()
+                    + " conserva versiones fijadas anteriores. Para usar las versiones actuales de «"
+                    + selectedPackage.name() + "», pulsa «Preparar borrador» arriba.";
+        }
+        return "";
     }
 
     static String failureGuidance(String failure) {
