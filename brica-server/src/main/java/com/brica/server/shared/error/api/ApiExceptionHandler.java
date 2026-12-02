@@ -27,10 +27,20 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.CONFLICT, exception.code(), "Configuración documental",
                 exception.getMessage(), "Revisa el estado y la selección antes de continuar.");
     }
+    @ExceptionHandler(com.brica.generation.domain.GenerationRuleException.class)
+    public ProblemDetail generationRule(com.brica.generation.domain.GenerationRuleException exception) {
+        return problem(HttpStatus.CONFLICT, exception.code(), "Generación documental",
+                exception.getMessage(), "Revisa el borrador y su estado antes de continuar.");
+    }
+    @ExceptionHandler(com.brica.generation.infrastructure.GenerationNotFoundException.class)
+    public ProblemDetail generationNotFound(com.brica.generation.infrastructure.GenerationNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, "GENERATION_NOT_FOUND", "Generación no encontrada",
+                exception.getMessage(), "Actualiza el historial de la obra y selecciona una elaboración vigente.");
+    }
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
         return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
-                exception.getMessage(), "Revisa la selección o consulta su estado antes de reintentar.");
+                exception.getMessage(), com.brica.documents.application.DocumentException.suggestionFor(exception.code()));
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
@@ -129,5 +139,33 @@ public class ApiExceptionHandler {
     public ProblemDetail referenceSource() {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "REFERENCE_SOURCE_UNAVAILABLE", "Consulta no disponible",
                 "No se pudieron leer los datos de origen.", "Vuelve a consultar antes de continuar.");
+    }
+
+    @ExceptionHandler({
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class
+    })
+    public ProblemDetail invalidParameters(Exception exception) {
+        return problem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Solicitud inválida",
+                "Hay parámetros faltantes o inválidos en la solicitud.", "Revisa los parámetros enviados y vuelve a intentar.");
+    }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ProblemDetail resourceNotFound() {
+        return problem(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "Recurso no encontrado",
+                "No existe el recurso solicitado.", "Verifica la ruta de la solicitud.");
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ProblemDetail methodNotAllowed() {
+        return problem(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Método no permitido",
+                "El método HTTP utilizado no está permitido para esta ruta.", "Utiliza un método HTTP admitido.");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail unexpected(Exception exception) {
+        org.slf4j.LoggerFactory.getLogger(ApiExceptionHandler.class).error("Unhandled API exception", exception);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Error interno del servidor",
+                "Ocurrió un error interno al procesar la solicitud.", "Vuelve a intentar o revisa los registros del servidor.");
     }
 }

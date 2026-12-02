@@ -52,5 +52,6 @@ public final class DocumentDtos {
         @Override public String toString() { return name; }
     }
     public record ResolvedField(String marker, String key, String type, String textValue, String presentationValue, String origin, boolean required, String status) { }
-    public record ResolvedDocument(Long templateId, int version, boolean staticDocument, List<ResolvedField> fields) { }
+    public record ResolvedDocument(Long templateId, String templateName, int version, String versionName, Long fileId,
+            boolean staticDocument, List<ResolvedField> fields) { }
 }

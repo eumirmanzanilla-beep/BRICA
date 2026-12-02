@@ -9,7 +9,7 @@
         <Button fx:id="newWorkButton" text="Registrar obra" onAction="#onNewWork" styleClass="primary-button"/>
         <Button fx:id="refreshButton" text="Actualizar" onAction="#onRefresh" styleClass="secondary-button"/>
         <Button fx:id="deleteWorkButton" text="Eliminar" onAction="#onDeleteWork" styleClass="danger-button"/>
-        <Button text="Generar documentos" disable="true" styleClass="secondary-button"><tooltip><Tooltip text="Disponible en una próxima iteración."/></tooltip></Button>
+        <ToggleButton fx:id="archivedWorksButton" text="Historial de bajas" onAction="#onToggleArchived" styleClass="secondary-button"/>
     </FlowPane>
     <TableView fx:id="worksTable" VBox.vgrow="ALWAYS" minHeight="240" styleClass="data-table">
         <columns>

@@ -119,7 +119,10 @@ public class TemplatesController {
         try {
             var loader = TemplateVersionDialog.loader();
             var dialog = new Stage(); dialog.initOwner(pane.getScene().getWindow()); dialog.initModality(Modality.WINDOW_MODAL);
-            dialog.setTitle("Registrar versión · " + selected.name()); dialog.setScene(new Scene(loader.load(), 760, 620));
+            dialog.setTitle("Registrar versión · " + selected.name());
+            dialog.setScene(new Scene(loader.load(), 860, 720));
+            dialog.setMinWidth(740);
+            dialog.setMinHeight(620);
             TemplateVersionDialogController controller = loader.getController();
             controller.configure(api, selected.id(), dialog, () -> { refresh(); changed.run(); });
             dialog.show();

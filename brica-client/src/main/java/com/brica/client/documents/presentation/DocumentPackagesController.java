@@ -159,6 +159,7 @@ public class DocumentPackagesController {
             if (t.deleted() && !selected.contains(t.id())) { return; }
             boolean archivedSelection = t.deleted() && selected.contains(t.id());
             var box = new CheckBox(archivedSelection ? t.name() + " · archivada: retírala del paquete" : t.name());
+            box.setMnemonicParsing(false);
             box.setWrapText(true); box.setSelected(selected.contains(t.id()));
             box.setDisable(t.deleted() && !archivedSelection);
             if (archivedSelection) {

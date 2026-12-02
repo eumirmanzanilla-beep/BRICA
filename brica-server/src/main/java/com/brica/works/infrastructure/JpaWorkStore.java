@@ -32,14 +32,22 @@ public class JpaWorkStore implements WorkStore {
 
     @Override
     public List<Work> list(int page, int size) {
+        return page(page, size, false);
+    }
+
+    @Override
+    public List<Work> listDeleted(int page, int size) {
+        return page(page, size, true);
+    }
+
+    private List<Work> page(int page, int size, boolean deleted) {
         var pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by("id")
         );
 
-        return repository
-                .findAllByDeletedAtIsNull(pageable)
+        return (deleted ? repository.findAllByDeletedAtIsNotNull(pageable) : repository.findAllByDeletedAtIsNull(pageable))
                 .getContent();
     }
 

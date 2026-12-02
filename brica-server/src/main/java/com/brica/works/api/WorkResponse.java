@@ -12,7 +12,8 @@ public record WorkResponse(
         String description,
         LocalDate startDate,
         LocalDate endDate,
-        String documentName
+        String documentName,
+        boolean deleted
 ) {
 
     public static WorkResponse from(Work work) {
@@ -24,7 +25,8 @@ public record WorkResponse(
             work.getDescription(),
             work.getStartDate(),
             work.getEndDate(),
-            work.getDocumentName()
+            work.getDocumentName(),
+            work.getDeletedAt() != null
         );
     }
 }

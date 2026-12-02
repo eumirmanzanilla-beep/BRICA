@@ -3,7 +3,6 @@ package com.brica.client.documents.presentation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TemplateVersionDialogControllerTest {
     @Test
@@ -15,38 +14,56 @@ class TemplateVersionDialogControllerTest {
         assertEquals("", TemplateVersionDialogController.suggestedVersionName(""));
     }
     @Test
-    void explainsTheFieldErrorAndPossibleSolution() {
+    void explainsUnknownKeyConciselyWithQuickFix() {
         var diagnostic = new com.brica.client.documents.api.DocumentDtos.Diagnostic("UNKNOWN_MARKER",
                 "word/document.xml:p4", "{{CAMPO_NO_REGISTRADO}}", "Clave no registrada: CAMPO_NO_REGISTRADO");
 
         assertEquals("""
-                Clave: CAMPO_NO_REGISTRADO
-                Marcador: {{CAMPO_NO_REGISTRADO}}
-                Problema: Clave no registrada: CAMPO_NO_REGISTRADO
-                Cómo corregirlo: Crea el campo con esa clave o sustitúyelo por un marcador ya registrado.
-                Ubicación: word/document.xml:p4""", TemplateVersionDialogController.diagnosticDetails(diagnostic));
+                No se reconoció la clave {{CAMPO_NO_REGISTRADO}}
+                Cuerpo, párrafo 4 · Registra este campo o sustitúyelo por una clave existente.""",
+                TemplateVersionDialogController.diagnosticDetails(diagnostic));
     }
     @Test
-    void explainsHowToCorrectAnInvalidMarkerWhenItWasCollected() {
+    void explainsInvalidMarkerConcisely() {
         var diagnostic = new com.brica.client.documents.api.DocumentDtos.Diagnostic("INVALID_MARKER",
-                "word/header1.xml:p1", "{{nombre obra}}", "Marcador mal formado o dividido entre párrafos.");
+                "word/header1.xml:p1", "{{nombre obra}}", "Marcador mal formado.");
 
         var details = TemplateVersionDialogController.diagnosticDetails(diagnostic);
 
-        assertTrue(details.contains("Clave: nombre obra"));
-        assertTrue(details.contains("Marcador: {{nombre obra}}"));
-        assertTrue(details.contains("Problema: Marcador mal formado o dividido entre párrafos."));
-        assertTrue(details.contains("Cómo corregirlo: Usa exactamente {{CLAVE}}, con 1 a 50 letras mayúsculas, números o _."));
+        assertEquals("""
+                Clave inválida {{nombre obra}}
+                Encabezado 1, párrafo 1 · Usa {{CLAVE}} con mayúsculas (A-Z), números o '_', sin espacios.""", details);
     }
     @Test
-    void explainsAStandaloneClosingBraceWithoutPretendingItHasAKey() {
+    void explainsSingleBraceMarkerWithDirectSuggestion() {
         var diagnostic = new com.brica.client.documents.api.DocumentDtos.Diagnostic("INVALID_MARKER",
-                "word/document.xml:p8", "}", "El carácter '}' no tiene una llave de apertura '{' correspondiente.");
+                "word/document.xml:t1:r2:c3:p14", "{NOMBRE_OBRA}", "Se usaron llaves simples.");
 
         var details = TemplateVersionDialogController.diagnosticDetails(diagnostic);
 
-        assertTrue(details.contains("Clave: No aplica"));
-        assertTrue(details.contains("Marcador: }"));
-        assertTrue(details.contains("Problema: El carácter '}' no tiene una llave de apertura '{' correspondiente."));
+        assertEquals("""
+                Llaves simples en {NOMBRE_OBRA}
+                Tabla 1, fila 2, celda 3, párrafo 14 · Escríbelo con llaves dobles: {{NOMBRE_OBRA}}.""", details);
+    }
+    @Test
+    void explainsStandaloneClosingBraceWithQuickFix() {
+        var diagnostic = new com.brica.client.documents.api.DocumentDtos.Diagnostic("INVALID_MARKER",
+                "word/document.xml:t1:r1:c1:p14", "}", "El carácter '}' no tiene una llave de apertura '{' correspondiente.");
+
+        var details = TemplateVersionDialogController.diagnosticDetails(diagnostic);
+
+        assertEquals("""
+                Llave '}' suelta sin apertura
+                Tabla 1, fila 1, celda 1, párrafo 14 · Bórrala en Word y vuelve a seleccionar el archivo.""", details);
+    }
+    @Test
+    void formatsDocumentLocationsConcisely() {
+        assertEquals("Cuerpo, párrafo 4", TemplateVersionDialogController.formatLocation("word/document.xml:p4"));
+        assertEquals("Tabla 2, fila 3, celda 1, párrafo 12",
+                TemplateVersionDialogController.formatLocation("word/document.xml:t2:r3:c1:p12"));
+        assertEquals("Encabezado 1, párrafo 1", TemplateVersionDialogController.formatLocation("word/header1.xml:p1"));
+        assertEquals("Pie de página 2, párrafo 3", TemplateVersionDialogController.formatLocation("word/footer2.xml:p3"));
+        assertEquals("Comentarios", TemplateVersionDialogController.formatLocation("word/comments.xml"));
+        assertEquals("Archivo DOCX", TemplateVersionDialogController.formatLocation("file"));
     }
 }

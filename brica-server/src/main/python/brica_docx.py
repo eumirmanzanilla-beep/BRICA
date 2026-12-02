@@ -1,5 +1,6 @@
 """Restricted BRICA DOCX analysis. No database, network, user code or persistent files."""
 import base64
+import hashlib
 import io
 import json
 import re
@@ -14,6 +15,13 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 KEY = re.compile(r"\{\{([A-Z0-9_]{1,50})\}\}")
 PART = re.compile(r"word/(document|header[0-9]+|footer[0-9]+)\.xml\Z")
 MARKER = re.compile(r"\{\{[^{}\r\n]{0,100}\}\}|\{%[^{}\r\n]{0,100}%\}|\{#[^{}\r\n]{0,100}#\}")
+SINGLE_BRACE = re.compile(r"\{[^{}\r\n\x00]{1,100}\}")
+FORBIDDEN_REGIONS = {
+    W + "txbxContent": "un cuadro de texto",
+    W + "del": "texto eliminado del control de cambios",
+    W + "ins": "texto insertado del control de cambios",
+    W + "sdt": "un control de contenido",
+}
 
 
 def xml(content):
@@ -31,20 +39,54 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
     occurrences, diagnostics, aliases, modified = [], [], {}, {}
 
     def marker_in(text):
-        match = MARKER.search(text or "")
-        return match.group() if match else None
+        source = text or ""
+        for pattern in (MARKER, SINGLE_BRACE):
+            match = pattern.search(source)
+            if match:
+                return match.group()
+        brace = re.search(r"\{\{|\}\}|[{}]", source)
+        return brace.group() if brace else None
+
+    def excerpt(text, start=None, end=None, radius=28):
+        source = text or ""
+        if not source.strip():
+            return None
+        if start is None or end is None:
+            snippet = re.sub(r"\s+", " ", source).strip()
+            return (snippet[:80] + "…") if len(snippet) > 80 else snippet
+        left = max(0, start - radius)
+        right = min(len(source), end + radius)
+        snippet = re.sub(r"\s+", " ", source[left:right]).strip()
+        if not snippet:
+            return None
+        prefix = "…" if left > 0 else ""
+        suffix = "…" if right < len(source) else ""
+        return f"{prefix}{snippet}{suffix}"
+
+    def with_snippet(message, text, start=None, end=None, marker=None):
+        snippet = excerpt(text, start, end)
+        if snippet and snippet != marker:
+            return f'{message} Fragmento: "{snippet}".'
+        return message
 
     def invalid_markers_in(text):
-        """Return every noncanonical marker and every unmatched brace sequence."""
+        """Return every noncanonical marker and every unmatched brace sequence with spans."""
         masked = list(text)
         invalid = []
         for match in MARKER.finditer(text):
             marker = match.group()
-            masked[match.start():match.end()] = " " * len(marker)
+            masked[match.start():match.end()] = "\x00" * len(marker)
             if not KEY.fullmatch(marker):
-                invalid.append(marker)
+                invalid.append((marker, match.start(), match.end()))
         remainder = "".join(masked)
-        invalid.extend(match.group() for match in re.finditer(r"\{\{|\}\}|[{}]", remainder))
+        for match in SINGLE_BRACE.finditer(remainder):
+            marker = match.group()
+            masked[match.start():match.end()] = "\x00" * len(marker)
+            invalid.append((marker, match.start(), match.end()))
+        remainder = "".join(masked)
+        for match in re.finditer(r"\{\{|\}\}|[{}]", remainder):
+            invalid.append((match.group(), match.start(), match.end()))
+        invalid.sort(key=lambda item: item[1])
         return invalid
 
     def invalid_marker_message(marker):
@@ -56,6 +98,8 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             return "Faltan las llaves de cierre '}}' del marcador."
         if marker == "}}":
             return "Las llaves de cierre '}}' no tienen un marcador de apertura '{{' correspondiente."
+        if marker.startswith("{") and marker.endswith("}") and not marker.startswith("{{") and not marker.startswith("{%") and not marker.startswith("{#"):
+            return "Se usaron llaves simples '{...}' en lugar de llaves dobles '{{...}}'."
         if marker.startswith("{{") and marker.endswith("}}"):
             key = marker[2:-2]
             if not key:
@@ -72,6 +116,31 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 return "Los caracteres " + ", ".join(repr(character) for character in invalid) + " no se reconocen en la clave."
             return "La clave no cumple el formato permitido."
         return f"La instrucción {marker} no se reconoce como marcador."
+
+    def paragraph_location(part_name, number, paragraph, tables):
+        cell = next(paragraph.iterancestors(W + "tc"), None)
+        if cell is not None:
+            row = next(cell.iterancestors(W + "tr"), None)
+            table = next(row.iterancestors(W + "tbl"), None) if row is not None else None
+            if table is not None and table in tables:
+                table_idx = tables[table]
+                rows = [child for child in table if child.tag == W + "tr"]
+                cells = [child for child in row if child.tag == W + "tc"]
+                if row in rows and cell in cells:
+                    return f"{part_name}:t{table_idx}:r{rows.index(row) + 1}:c{cells.index(cell) + 1}:p{number}"
+        return f"{part_name}:p{number}"
+
+    def forbidden_region_label(paragraph, nodes):
+        for ancestor in paragraph.iterancestors():
+            if ancestor.tag in FORBIDDEN_REGIONS:
+                return FORBIDDEN_REGIONS[ancestor.tag]
+        for node in nodes:
+            for ancestor in node.iterancestors():
+                if ancestor is paragraph:
+                    break
+                if ancestor.tag in FORBIDDEN_REGIONS:
+                    return FORBIDDEN_REGIONS[ancestor.tag]
+        return None
 
     def error(code, location, message, marker=None):
         diagnostic = dict(code=code, location=location, message=message)
@@ -100,10 +169,11 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 continue
             data = archive.read(e)
             root = xml(data)
-            if any(any(token in value for token in ("{{", "}}", "{%", "{#"))
-                   for node in root.iter() for value in node.attrib.values()):
+            attr_value = next((value for node in root.iter() for value in node.attrib.values()
+                               if any(token in value for token in ("{{", "}}", "{%", "{#"))), None)
+            if attr_value is not None:
                 error("UNSUPPORTED_REGION", e.filename, "Marcador en un atributo XML no admitido.",
-                      next((marker_in(value) for value in node.attrib.values() if marker_in(value)), None))
+                      marker_in(attr_value))
             if e.filename == "[Content_Types].xml" and b"macroEnabled" in data:
                 raise ValueError("No se admiten documentos con macros.")
             if e.filename.endswith(".rels"):
@@ -116,29 +186,37 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             if not PART.fullmatch(e.filename):
                 text = "".join(root.itertext())
                 if any(token in text for token in ("{{", "}}", "{%", "{#")):
-                    error("UNSUPPORTED_REGION", e.filename, "Hay marcadores en una parte no admitida.", marker_in(text))
+                    error("UNSUPPORTED_REGION", e.filename,
+                          with_snippet("Hay marcadores en una parte no admitida del documento.", text, marker=marker_in(text)),
+                          marker_in(text))
                 continue
             for node in root.iter():
                 if (node.tag != W + "t" or next(node.iterancestors(W + "p"), None) is None) and any(
                         token in (node.text or "") for token in ("{{", "}}", "{%", "{#")):
-                    error("UNSUPPORTED_REGION", e.filename, "Marcador en texto o instrucción fuera del soporte.",
+                    error("UNSUPPORTED_REGION", e.filename,
+                          with_snippet("Marcador en texto o instrucción fuera del soporte.", node.text, marker=marker_in(node.text)),
                           marker_in(node.text))
+            tables = {tbl: idx for idx, tbl in enumerate(root.iter(W + "tbl"), 1)}
             for number, paragraph in enumerate(root.iter(W + "p"), 1):
-                location = f"{e.filename}:p{number}"
+                location = paragraph_location(e.filename, number, paragraph, tables)
                 nodes = [n for n in paragraph.iter(W + "t")
                          if next(n.iterancestors(W + "p"), None) is paragraph]
                 text = "".join(n.text or "" for n in nodes)
                 if not any(t in text for t in ("{", "}")):
                     continue
                 # Text boxes, drawing text, revisions and field instructions have no rendering contract.
-                forbidden = {W + "txbxContent", W + "del", W + "ins", W + "sdt"}
-                if any(a.tag in forbidden for a in paragraph.iterancestors()) or any(
-                        a.tag in forbidden for node in nodes for a in node.iterancestors() if a is not paragraph):
-                    error("UNSUPPORTED_REGION", location, "Marcador en una región no admitida.", marker_in(text))
+                region_label = forbidden_region_label(paragraph, nodes)
+                if region_label is not None:
+                    found_marker = marker_in(text)
+                    error("UNSUPPORTED_REGION", location,
+                          with_snippet(f"Marcador ubicado dentro de {region_label}, lo cual no está permitido.", text, marker=found_marker),
+                          found_marker)
                     continue
                 matches = list(KEY.finditer(text))
-                for invalid in invalid_markers_in(text):
-                    error("INVALID_MARKER", location, invalid_marker_message(invalid), invalid)
+                for invalid, start, end in invalid_markers_in(text):
+                    error("INVALID_MARKER", location,
+                          with_snippet(invalid_marker_message(invalid), text, start, end, marker=invalid),
+                          invalid)
                 spans, offset = [], 0
                 for node in nodes:
                     size = len(node.text or "")
@@ -161,8 +239,11 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
                 for node in paragraph.iter():
                     if node.tag in (W + "instrText", W + "delText") and any(
                             t in (node.text or "") for t in ("{{", "}}", "{%", "{#")):
-                        error("UNSUPPORTED_REGION", location, "Marcador en instrucción o texto eliminado.",
-                              marker_in(node.text))
+                        detail = "un campo o instrucción de Word" if node.tag == W + "instrText" else "texto eliminado del control de cambios"
+                        found_marker = marker_in(node.text)
+                        error("UNSUPPORTED_REGION", location,
+                              with_snippet(f"Marcador ubicado en {detail}, lo cual no está permitido.", node.text, marker=found_marker),
+                              found_marker)
             modified[e.filename] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
         normalized = io.BytesIO()
         with zipfile.ZipFile(normalized, "w", zipfile.ZIP_DEFLATED) as output:
@@ -175,20 +256,114 @@ def prepare(content, max_entries=512, max_expanded=20 * 1024 * 1024):
             error("UNSUPPORTED_REGION", "document", "El procesador no reconoce todos los marcadores.")
     occurrences.sort(key=lambda o: (o["location"], o["key"]))
     return normalized.getvalue(), aliases, dict(occurrences=occurrences, diagnostics=diagnostics,
-                                              staticDocument=not occurrences and not diagnostics)
+                                               staticDocument=not occurrences and not diagnostics)
+
+
+LOCATION_RE = re.compile(
+    r"^word/(document|header([0-9]+)|footer([0-9]+))\.xml(?::t([0-9]+):r([0-9]+):c([0-9]+))?(?::p([0-9]+))?\Z"
+)
+
+
+class RenderValidationError(ValueError):
+    """Controlled domain validation failure during DOCX rendering."""
+
+
+def _format_location(location):
+    if not location or location == "document":
+        return "documento"
+    match = LOCATION_RE.fullmatch(location)
+    if not match:
+        return location
+    _, header_num, footer_num, table, row, col, paragraph = match.groups()
+    if header_num:
+        area = f"encabezado {header_num}"
+    elif footer_num:
+        area = f"pie {footer_num}"
+    else:
+        area = "cuerpo"
+    if table and row and col:
+        return f"{area}, tabla {table}, fila {row}, col. {col}"
+    if paragraph:
+        return f"{area}, párrafo {paragraph}"
+    return area
+
+
+def _format_render_diagnostics(diagnostics):
+    first = diagnostics[0]
+    location = _format_location(first.get("location"))
+    marker = first.get("marker")
+    detail = first.get("message") or "Marcador o región no admitida."
+    where = f"{location}, «{marker}»" if marker else location
+    extra = len(diagnostics) - 1
+    suffix = f" (+{extra} problema(s) más en la plantilla)" if extra > 0 else ""
+    return f"La plantilla contiene marcadores no admitidos ({where}): {detail}{suffix}"
+
+
+def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1024,
+                    max_output=10 * 1024 * 1024):
+    """Render an already-approved marker set without mutating the source bytes."""
+    normalized, aliases, report = prepare(content, max_entries, max_expanded)
+    if report["diagnostics"]:
+        raise RenderValidationError(_format_render_diagnostics(report["diagnostics"]))
+    if not isinstance(values, dict) or set(values) != set(aliases.values()):
+        if isinstance(values, dict):
+            missing = sorted(set(aliases.values()) - set(values))
+            extra = sorted(set(values) - set(aliases.values()))
+            parts = []
+            if missing:
+                parts.append("faltan: " + ", ".join(missing))
+            if extra:
+                parts.append("sobran: " + ", ".join(extra))
+            detail = f" ({'; '.join(parts)})" if parts else ""
+            raise RenderValidationError(f"Los valores no coinciden con los marcadores registrados{detail}.")
+        raise RenderValidationError("Los valores no coinciden con los marcadores registrados.")
+    if any(not isinstance(value, str) for value in values.values()):
+        raise RenderValidationError("Los valores de generación deben ser texto.")
+    template = DocxTemplate(io.BytesIO(normalized))
+    template.render({alias: values[key] for alias, key in aliases.items()}, autoescape=True)
+    output = io.BytesIO()
+    template.save(output)
+    rendered = output.getvalue()
+    if not rendered or len(rendered) > max_output:
+        raise RenderValidationError("La salida supera el límite permitido.")
+    return rendered
 
 
 def main():
+    operation = "analyze"
     try:
         # Bound JSON and base64 before decoding; Java enforces its own smaller upload limit.
         raw = sys.stdin.buffer.read(16 * 1024 * 1024 + 1)
         if len(raw) > 16 * 1024 * 1024:
             raise ValueError("Carga demasiado grande.")
         request = json.loads(raw)
+        operation = request.get("operation", "analyze")
         content = base64.b64decode(request["content"], validate=True)
-        _, _, report = prepare(content, request["maxEntries"], request["maxExpandedBytes"])
-        print(json.dumps(report, ensure_ascii=True))
-    except Exception:
+        if operation == "analyze":
+            _, _, report = prepare(content, request["maxEntries"], request["maxExpandedBytes"])
+            print(json.dumps(report, ensure_ascii=True))
+        elif operation == "render":
+            rendered = render_document(content, request["values"], request["maxEntries"],
+                                       request["maxExpandedBytes"], request["maxOutputBytes"])
+            print(json.dumps(dict(content=base64.b64encode(rendered).decode("ascii"),
+                                  sha256=hashlib.sha256(rendered).hexdigest()), ensure_ascii=True))
+        else:
+            raise ValueError("Operación no admitida.")
+    except RenderValidationError as error:
+        if operation == "render":
+            print(json.dumps(dict(error="RENDER_REJECTED", message=str(error)), ensure_ascii=True))
+            sys.exit(2)
+        # Neither parser traces nor internal paths belong in the protocol.
+        print(json.dumps(dict(occurrences=[], staticDocument=False, diagnostics=[dict(
+            code="INVALID_DOCX", location="file", message="DOCX inválido, inseguro o no procesable.")])))
+    except Exception as error:
+        if operation == "render":
+            # Neither parser traces nor internal paths belong in the protocol.
+            print(type(error).__name__, file=sys.stderr)
+            print(json.dumps(dict(error="RENDER_FAILED",
+                                  message="No se pudo procesar el DOCX en el renderizador documental."),
+                             ensure_ascii=True))
+            sys.exit(1)
         # Neither parser traces nor internal paths belong in the protocol.
         print(json.dumps(dict(occurrences=[], staticDocument=False, diagnostics=[dict(
             code="INVALID_DOCX", location="file", message="DOCX inválido, inseguro o no procesable.")])))

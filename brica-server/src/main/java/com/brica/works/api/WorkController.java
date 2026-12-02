@@ -60,16 +60,20 @@ public class WorkController {
             Integer page,
 
             @RequestParam(value = "size", required = false)
-            Integer size) {
+            Integer size,
+
+            @RequestParam(value = "includeDeleted", defaultValue = "false")
+            boolean includeDeleted) {
 
         List<Work> works;
 
         if (page == null && size == null) {
-            works = listWorksService.listWorks();
+            works = includeDeleted ? listWorksService.listWorks(0, 50, true) : listWorksService.listWorks();
         } else {
             works = listWorksService.listWorks(
                     page == null ? 0 : page,
-                    size == null ? 50 : size
+                    size == null ? 50 : size,
+                    includeDeleted
             );
         }
 

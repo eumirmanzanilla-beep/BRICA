@@ -40,6 +40,10 @@ public final class WorksApiClient {
     public CompletableFuture<List<WorkDto>> list(
             int page,
             int size) {
+        return list(page, size, false);
+    }
+
+    public CompletableFuture<List<WorkDto>> list(int page, int size, boolean includeDeleted) {
 
         if (page < 0 || size < 1 || size > 200) {
             return CompletableFuture.failedFuture(
@@ -50,7 +54,7 @@ public final class WorksApiClient {
         }
 
         URI uri = URI.create(
-                worksUri + "?page=" + page + "&size=" + size
+                worksUri + "?page=" + page + "&size=" + size + "&includeDeleted=" + includeDeleted
         );
 
         HttpRequest request = HttpRequest.newBuilder(uri)
