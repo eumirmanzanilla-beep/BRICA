@@ -67,8 +67,10 @@ public class DocumentPackageService {
         context.client(value.getClientId(), value.getWorkId());
         var template = new DocumentTemplate(name, type, TemplateState.CURRENT, value.getClientId(), value.getWorkId());
         store.add(template); store.flush();
-        var ids = new java.util.ArrayList<>(value.getTemplateIds()); ids.add(template.getId());
-        edit(value, value.getClientId(), value.getName(), ids, false); store.flush();
+        // The new template inherits this package's scope. Keep any historical links as they are.
+        value.addTemplate(template.getId());
+        readiness.invalidateIfNecessary(value);
+        store.flush();
         return new CreatedTemplate(view(value), new TemplateManagementService.TemplateView(template.getId(), template.getName(),
                 template.getDocumentType(), template.getState(), false, null, template.getClientId(), template.getWorkId()));
     }

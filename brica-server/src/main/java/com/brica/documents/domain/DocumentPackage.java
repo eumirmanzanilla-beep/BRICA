@@ -63,6 +63,7 @@ public class DocumentPackage {
         templateIds.addAll(templates);
     }
     public Long getId() { return id; }
+    public void addTemplate(Long templateId) { templateIds.add(templateId); }
     public void delete() { deletedAt = java.time.OffsetDateTime.now(); }
     public java.time.OffsetDateTime getDeletedAt() { return deletedAt; }
     public boolean isReady() { return ready; }
