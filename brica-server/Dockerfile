@@ -9,7 +9,8 @@ WORKDIR /workspace
 # La versión de Maven procede del mismo Wrapper usado en desarrollo.
 COPY mvnw .
 COPY .mvn .mvn
-RUN chmod +x mvnw
+# El contexto puede proceder de un checkout Windows con CRLF.
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 # Copiamos primero los POM para aprovechar la caché de Docker.
 COPY pom.xml .
