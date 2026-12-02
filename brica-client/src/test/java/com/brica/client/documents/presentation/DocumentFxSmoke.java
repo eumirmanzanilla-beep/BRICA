@@ -42,6 +42,14 @@ public final class DocumentFxSmoke {
         var loader = new FXMLLoader(DocumentFxSmoke.class.getResource(documentResource("document-packages-view.fxml")));
         Parent root = loader.load(); var owner = new Stage(); owner.setScene(new Scene(root, 900, 650)); owner.show();
         Object packages = loader.getController(); invoke(packages, "newPackage");
+        var message = (Label) field(packages, "message");
+        var dialogMessage = (Label) field(packages, "dialogMessage");
+        DocumentUi.feedback(message, "error", "Error de prueba");
+        check(dialogMessage.getStyleClass().contains("feedback-error"), "Error visible en el diálogo");
+        DocumentUi.feedback(message, "success", "Guardado.");
+        check(dialogMessage.getStyleClass().contains("feedback-success")
+                && !dialogMessage.getStyleClass().contains("feedback-error"), "Éxito sustituye al error");
+        DocumentUi.feedback(message, "info", "");
         ((DocumentPackagesController) packages).selectorPermissions(false, false);
         check(((javafx.scene.Node) field(packages, "clientSelector")).isDisable()
                 && ((javafx.scene.Node) field(packages, "workSelector")).isDisable(), "Permisos de selectores");

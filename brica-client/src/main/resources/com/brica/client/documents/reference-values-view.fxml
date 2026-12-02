@@ -9,7 +9,8 @@
     <Button fx:id="openButton" text="Consultar valores por obra" onAction="#openDialog" styleClass="primary-button"/>
     <Label fx:id="accessMessage" wrapText="true"/>
     <VBox fx:id="form" spacing="10">
-    <HBox spacing="8"><Label text="Obra"/><ComboBox fx:id="workChoice" prefWidth="240"/><Button text="Cargar obras" onAction="#loadWorks"/><Button text="Anterior" onAction="#previousWorks"/><Button text="Siguiente" onAction="#nextWorks"/><Button text="Consultar opciones" onAction="#load"/></HBox>
+    <Label text="Selecciona una obra para consultar su configuración aplicable." wrapText="true" styleClass="content-description"/>
+    <FlowPane hgap="8" vgap="8"><Label text="Obra"/><ComboBox fx:id="workChoice" prefWidth="240"/><Button text="Cargar obras" onAction="#loadWorks"/><Button text="Anterior" onAction="#previousWorks"/><Button text="Siguiente" onAction="#nextWorks"/><Button text="Consultar opciones" onAction="#load"/></FlowPane>
     <Label text="Paquete confirmado del cliente asociado"/><ComboBox fx:id="packageChoice" maxWidth="Infinity"/>
     <ScrollPane fitToWidth="true" prefHeight="150"><content><VBox fx:id="choices" spacing="10"/></content></ScrollPane>
     <Button text="Consultar valores de la selección" onAction="#resolve" styleClass="primary-button"/>

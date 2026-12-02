@@ -31,6 +31,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
 public final class ClientsController {
@@ -82,9 +83,27 @@ public final class ClientsController {
     @FXML
     private Label statusLabel;
 
+    @FXML private HBox nextStepBox;
+    @FXML private Button openWorksButton;
+    @FXML private Label selectionLabel;
+    private Runnable openWorks = () -> { };
+    private boolean canCreateWork;
+
     private int currentPage = 0;
     private boolean hasNext = false;
     private boolean busy = false;
+
+    public void configureNavigation(Runnable openWorks, boolean canCreateWork) {
+        this.openWorks = java.util.Objects.requireNonNull(openWorks);
+        this.canCreateWork = canCreateWork;
+    }
+
+    @FXML
+    private void onOpenWorks() {
+        if (canCreateWork && !busy) {
+            openWorks.run();
+        }
+    }
 
     // INICIALIZACIÓN DE LA PANTALLA
 
@@ -126,6 +145,7 @@ public final class ClientsController {
     private void loadPage(int page, String successMessage) {
 
         setBusy(true);
+        statusLabel.getStyleClass().removeAll("feedback-error", "feedback-success");
         statusLabel.setText("Cargando clientes...");
 
         api.list(page, PAGE_SIZE)
@@ -135,9 +155,10 @@ public final class ClientsController {
                             if (error != null) {
 
                                 setBusy(false);
+                                statusLabel.getStyleClass().add("feedback-error");
 
                                 statusLabel.setText(
-                                        "No se pudieron cargar "
+                                        "Error: no se pudieron cargar "
                                                 + "los clientes: "
                                                 + errorMessage(error)
                                 );
@@ -164,8 +185,9 @@ public final class ClientsController {
                             if (successMessage == null) {
                                 statusLabel.setText(summary);
                             } else {
+                                statusLabel.getStyleClass().add("feedback-success");
                                 statusLabel.setText(
-                                        successMessage + " " + summary
+                                        "Éxito: " + successMessage + " " + summary
                                 );
                             }
 
@@ -212,7 +234,8 @@ public final class ClientsController {
                                 input.legalRepresentative()
                         ),
                         "Cliente registrado correctamente.",
-                        0
+                        0,
+                        true
                 )
         );
     }
@@ -302,8 +325,17 @@ public final class ClientsController {
             CompletableFuture<?> operation,
             String successMessage,
             int targetPage) {
+        executeMutation(operation, successMessage, targetPage, false);
+    }
+
+    private void executeMutation(
+            CompletableFuture<?> operation,
+            String successMessage,
+            int targetPage,
+            boolean created) {
 
         setBusy(true);
+        statusLabel.getStyleClass().removeAll("feedback-error", "feedback-success");
         statusLabel.setText("Guardando cambios...");
 
         operation.whenComplete((result, error) ->
@@ -314,9 +346,10 @@ public final class ClientsController {
                         setBusy(false);
 
                         String message = errorMessage(error);
+                        statusLabel.getStyleClass().add("feedback-error");
 
                         statusLabel.setText(
-                                "No se pudo completar la operación."
+                                "Error: no se pudo completar la operación."
                         );
 
                         showError(message);
@@ -324,6 +357,10 @@ public final class ClientsController {
                         return;
                     }
 
+                    if (created && canCreateWork) {
+                        nextStepBox.setVisible(true);
+                        nextStepBox.setManaged(true);
+                    }
                     loadPage(targetPage, successMessage);
                 })
         );
@@ -370,10 +407,12 @@ public final class ClientsController {
 
         Label nameLabel = new Label("Cliente");
         nameLabel.getStyleClass().add("form-label");
+        nameLabel.setLabelFor(nameField);
 
         Label representativeLabel =
                 new Label("Representante legal");
         representativeLabel.getStyleClass().add("form-label");
+        representativeLabel.setLabelFor(representativeField);
 
         Label helpLabel = new Label(
                 "Ambos campos son obligatorios. "
@@ -466,6 +505,7 @@ public final class ClientsController {
         busy = value;
 
         clientsTable.setDisable(value);
+        openWorksButton.setDisable(value);
 
         updateButtons();
     }
@@ -478,6 +518,10 @@ public final class ClientsController {
         boolean selected = clientsTable
                 .getSelectionModel()
                 .getSelectedItem() != null;
+        var selectedClient = clientsTable.getSelectionModel().getSelectedItem();
+        selectionLabel.setText(selectedClient == null
+                ? "Selecciona un cliente para editarlo o eliminarlo."
+                : "Cliente seleccionado: " + selectedClient.name());
 
         newClientButton.setDisable(busy || !canWrite);
         refreshButton.setDisable(busy);

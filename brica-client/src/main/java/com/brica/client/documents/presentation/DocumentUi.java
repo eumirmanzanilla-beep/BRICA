@@ -22,16 +22,22 @@ public final class DocumentUi {
         while (error instanceof java.util.concurrent.CompletionException && error.getCause() != null) { error = error.getCause(); }
         return error;
     }
+    public static void feedback(Label label, String state, String text) {
+        label.getStyleClass().removeAll("feedback-success", "feedback-error");
+        if ("success".equals(state)) { label.getStyleClass().add("feedback-success"); }
+        if ("error".equals(state)) { label.getStyleClass().add("feedback-error"); }
+        label.setText(text);
+    }
     public static <T> void run(Node pane, Label message, Supplier<CompletableFuture<T>> task, Consumer<T> success) {
         if (pane.isDisable()) { return; }
-        pane.setDisable(true); message.setText("Procesando…");
+        pane.setDisable(true); feedback(message, "info", "Procesando…");
         CompletableFuture<T> future;
         try { future = task.get(); }
         catch (Exception failure) { future = CompletableFuture.failedFuture(failure); }
         future.whenComplete((value, failure) -> Platform.runLater(() -> {
             pane.setDisable(false);
-            if (failure != null) { message.setText(cause(failure).getMessage()); }
-            else { message.setText(""); success.accept(value); }
+            if (failure != null) { feedback(message, "error", cause(failure).getMessage()); }
+            else { feedback(message, "info", ""); success.accept(value); }
         }));
     }
     public static Long optionalId(String text) {

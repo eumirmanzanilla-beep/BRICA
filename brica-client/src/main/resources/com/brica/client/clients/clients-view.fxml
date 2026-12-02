@@ -43,25 +43,12 @@
             onAction="#onNewClient"
             styleClass="primary-button"/>
 
-        <Button
-            fx:id="editClientButton"
-            text="Editar"
-            onAction="#onEditClient"
-            styleClass="secondary-button"/>
-
-        <Button
-            fx:id="deleteClientButton"
-            text="Eliminar"
-            onAction="#onDeleteClient"
-            styleClass="danger-button"/>
-
-        <Button
-            fx:id="refreshButton"
-            text="Actualizar"
-            onAction="#onRefresh"
-            styleClass="secondary-button"/>
-
     </FlowPane>
+
+    <HBox fx:id="nextStepBox" spacing="12" alignment="CENTER_LEFT" visible="false" managed="false">
+        <Label text="Cliente registrado. Puedes continuar en Obras." wrapText="true" styleClass="content-note"/>
+        <Button fx:id="openWorksButton" text="Ir a obras" onAction="#onOpenWorks" styleClass="secondary-button"/>
+    </HBox>
 
     <!-- LISTADO REAL -->
     <TableView
@@ -98,6 +85,12 @@
 
     </TableView>
 
+    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+        <Label fx:id="selectionLabel" text="Selecciona un cliente para editarlo o eliminarlo." styleClass="content-note"/>
+        <Button fx:id="editClientButton" text="Editar cliente" onAction="#onEditClient" styleClass="secondary-button"/>
+        <Button fx:id="deleteClientButton" text="Eliminar cliente" onAction="#onDeleteClient" styleClass="danger-button"/>
+    </FlowPane>
+
     <!-- PAGINACIÓN Y MENSAJES -->
     <HBox
         alignment="CENTER_LEFT"
@@ -111,6 +104,8 @@
             styleClass="content-note"/>
 
         <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="refreshButton" text="Actualizar lista" onAction="#onRefresh" styleClass="secondary-button"/>
 
         <Button
             fx:id="previousPageButton"

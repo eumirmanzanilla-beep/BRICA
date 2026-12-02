@@ -8,46 +8,45 @@ import com.brica.client.works.api.WorkDto;
 import com.brica.client.works.api.WorksApiClient;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
 public class DashboardController {
 
-    @FXML
-    private Label dashboardServerStatusLabel;
+    @FXML private Button openClientsButton;
+    @FXML private Button openWorksButton;
     @FXML private Label dashboardWorksStatusLabel;
     @FXML private TableView<WorkDto> worksTable;
     @FXML private TableColumn<WorkDto, String> workIdColumn, workNameColumn, workLocationColumn, workStartDateColumn;
 
     private Runnable openClients;
     private Runnable openWorks;
-    private Runnable checkServer;
+    private boolean clientsReadable;
     private boolean worksReadable;
 
     public void configure(
             Runnable openClients,
             Runnable openWorks,
-            Runnable checkServer,
-            ObservableValue<String> serverStatus,
+            boolean clientsReadable,
             boolean worksReadable) {
 
         this.openClients = Objects.requireNonNull(openClients);
         this.openWorks = Objects.requireNonNull(openWorks);
-        this.checkServer = Objects.requireNonNull(checkServer);
+        this.clientsReadable = clientsReadable;
         this.worksReadable = worksReadable;
-
-        dashboardServerStatusLabel.textProperty().bind(
-                Objects.requireNonNull(serverStatus)
-        );
+        openClientsButton.setDisable(!clientsReadable);
+        openWorksButton.setDisable(!worksReadable);
         configureWorksTable();
     }
 
     @FXML
     private void onOpenClients() {
-        openClients.run();
+        if (clientsReadable) {
+            openClients.run();
+        }
     }
 
     @FXML
@@ -55,11 +54,6 @@ public class DashboardController {
         if (worksReadable) {
             openWorks.run();
         }
-    }
-
-    @FXML
-    private void onCheckServer() {
-        checkServer.run();
     }
 
     private void configureWorksTable() {
@@ -74,7 +68,8 @@ public class DashboardController {
         dashboardWorksStatusLabel.setText("Cargando obras…");
         new WorksApiClient(ClientConfig.serverBaseUri()).list(0, 10).whenComplete((items, failure) -> Platform.runLater(() -> {
             if (failure != null) {
-                dashboardWorksStatusLabel.setText(DocumentUi.cause(failure).getMessage());
+                dashboardWorksStatusLabel.getStyleClass().add("feedback-error");
+                dashboardWorksStatusLabel.setText("Error al consultar obras: " + DocumentUi.cause(failure).getMessage());
                 return;
             }
             worksTable.getItems().setAll(items);

@@ -3,17 +3,21 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.brica.client.documents.presentation.DocumentPackagesController" fx:id="pane" spacing="9" styleClass="content-card">
+      fx:controller="com.brica.client.documents.presentation.DocumentPackagesController" fx:id="pane" spacing="9" styleClass="content-card,document-workspace">
     <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
     <Label text="Paquetes documentales" styleClass="content-title"/>
     <Label text="Selecciona el contexto y organiza las plantillas del paquete."
            wrapText="true" styleClass="content-description"/>
     <VBox spacing="8" styleClass="package-list-section">
         <Label text="Paquetes guardados" styleClass="package-section-title"/>
-        <ListView fx:id="packages" minHeight="65" prefHeight="95"/>
-        <HBox spacing="8" styleClass="document-actions"><Button text="Anterior" onAction="#previous"/><Button text="Siguiente" onAction="#next"/><Button text="Actualizar lista" onAction="#refresh"/>
-            <Button text="Editar seleccionado" onAction="#open"/><Button text="Nuevo paquete" onAction="#newPackage" styleClass="primary-button"/>
-            <Button text="Continuar captura" onAction="#resume"/></HBox>
+        <Button text="Nuevo" onAction="#newPackage" styleClass="primary-button"/>
+        <ListView fx:id="packages" minHeight="130" prefHeight="170"/>
+        <FlowPane hgap="8" vgap="8" styleClass="document-actions">
+            <Button text="Editar" onAction="#open"/><Button text="Continuar captura" onAction="#resume"/>
+        </FlowPane>
+        <FlowPane hgap="8" vgap="8" styleClass="document-actions">
+            <Button text="Anterior" onAction="#previous"/><Button text="Siguiente" onAction="#next"/><Button text="Actualizar lista" onAction="#refresh"/>
+        </FlowPane>
     </VBox>
     <Label fx:id="message" wrapText="true" styleClass="package-feedback"/>
     <VBox fx:id="form" spacing="12" prefWidth="720" styleClass="package-form">
@@ -29,12 +33,12 @@
      <Separator/>
      <Label text="Plantillas del paquete" styleClass="package-section-title"/>
      <Label text="Selecciona las plantillas. Solo las vigentes con una versión vigente estarán disponibles para uso." wrapText="true" styleClass="content-description"/>
-     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" minHeight="130"><content><VBox fx:id="templateChoices" spacing="8"/></content></ScrollPane>
-     <HBox spacing="8" styleClass="document-actions"><Button text="Cargar más plantillas" onAction="#moreTemplates"/><Button text="Registrar una plantilla" onAction="#registerTemplate" styleClass="primary-button"/>
-         <Label text="La captura se conserva. Vuelve con Continuar captura." wrapText="true"/></HBox>
-     <HBox spacing="8" styleClass="document-actions"><Button text="Guardar paquete" onAction="#saveDraft" styleClass="primary-button"/>
-         <Button text="Confirmar paquete" onAction="#confirm"/>
-         <Button text="Eliminar paquete" onAction="#discard" styleClass="danger-button"/></HBox>
+     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" minHeight="180" prefHeight="240"><content><VBox fx:id="templateChoices" spacing="8"/></content></ScrollPane>
+     <FlowPane hgap="8" vgap="8" styleClass="document-actions"><Button text="Cargar más plantillas" onAction="#moreTemplates"/><Button text="Registrar una plantilla" onAction="#registerTemplate"/>
+         <Label text="La captura se conserva. Vuelve con Continuar captura." wrapText="true"/></FlowPane>
+     <FlowPane hgap="8" vgap="8" styleClass="document-actions"><Button text="Guardar paquete" onAction="#saveDraft" styleClass="primary-button"/>
+          <Button text="Confirmar paquete" onAction="#confirm"/>
+          <Button text="Eliminar" onAction="#discard" styleClass="danger-button"/></FlowPane>
      <Label fx:id="dialogMessage" wrapText="true" styleClass="package-feedback"/>
     </VBox>
 </VBox>

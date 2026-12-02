@@ -37,11 +37,15 @@ public class LoginController {
         String password = passwordField.getText();
         passwordField.clear();
         loginButton.setDisable(true);
+        statusLabel.getStyleClass().remove("feedback-error");
         statusLabel.setText("Comprobando acceso…");
         session.login(username, password).whenComplete((user, failure) -> Platform.runLater(() -> {
             loginButton.setDisable(false);
             if (failure == null) { onSuccess.run(); }
-            else { statusLabel.setText(LoginException.messageFor(failure)); }
+            else {
+                statusLabel.getStyleClass().add("feedback-error");
+                statusLabel.setText("Error: " + LoginException.messageFor(failure));
+            }
         }));
     }
 }

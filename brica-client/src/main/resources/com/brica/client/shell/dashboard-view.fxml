@@ -79,6 +79,7 @@
                     <Region VBox.vgrow="ALWAYS"/>
 
                     <Button
+                        fx:id="openClientsButton"
                         text="Abrir Clientes"
                         onAction="#onOpenClients"
                         styleClass="dashboard-link-button"/>
@@ -106,6 +107,7 @@
                     <Region VBox.vgrow="ALWAYS"/>
 
                     <Button
+                        fx:id="openWorksButton"
                         text="Abrir Obras"
                         onAction="#onOpenWorks"
                         styleClass="dashboard-link-button"/>
@@ -130,11 +132,6 @@
                     </VBox>
 
                     <Region HBox.hgrow="ALWAYS"/>
-
-                    <Button
-                        text="Abrir obras"
-                        onAction="#onOpenWorks"
-                        styleClass="secondary-button"/>
 
                 </HBox>
 
@@ -177,35 +174,6 @@
                 <Label fx:id="dashboardWorksStatusLabel" wrapText="true" styleClass="status-strip"/>
 
             </VBox>
-
-            <!-- ESTADO DEL SISTEMA -->
-            <HBox
-                alignment="CENTER_LEFT"
-                spacing="14.0"
-                styleClass="dashboard-status-card">
-
-                <VBox spacing="6.0">
-
-                    <Label
-                        text="Estado del sistema"
-                        styleClass="dashboard-section-title"/>
-
-                    <Label
-                        fx:id="dashboardServerStatusLabel"
-                        text="Servidor no verificado"
-                        wrapText="true"
-                        styleClass="server-status"/>
-
-                </VBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <Button
-                    text="Comprobar conexión"
-                    onAction="#onCheckServer"
-                    styleClass="secondary-button"/>
-
-            </HBox>
 
         </VBox>
     </content>

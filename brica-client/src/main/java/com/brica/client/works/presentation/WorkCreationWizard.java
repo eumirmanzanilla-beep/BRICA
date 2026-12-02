@@ -124,7 +124,7 @@ public final class WorkCreationWizard {
     }
 
     private void render() {
-        heading.setText((step + 1) + ". " + STEPS.get(step));
+        heading.setText("Paso " + (step + 1) + " de " + STEPS.size() + ": " + STEPS.get(step));
         detail.setText(step == 0
                 ? "Al continuar se crea la obra. Cerrar el asistente no la elimina."
                 : "La obra ya existe. Cerrar el asistente no la elimina; los cambios no guardados se perderán.");
