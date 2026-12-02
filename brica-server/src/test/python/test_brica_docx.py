@@ -10,6 +10,8 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "main/python"))
 from brica_docx import prepare, render_document
 from docxtpl import DocxTemplate
+from docx import Document
+from lxml import etree
 
 SCRIPT = Path(__file__).resolve().parents[2] / "main/python/brica_docx.py"
 FIXTURES = Path(__file__).resolve().parents[1] / "resources/documents"
@@ -73,6 +75,56 @@ class DocxTests(unittest.TestCase):
                 "NOMBRE_CLIENTE": "Cliente",
                 "EXTRA": "No permitido",
             })
+
+    def test_render_preserves_optional_markers_and_bolds_only_resolved_values(self):
+        document = Document()
+        paragraph = document.add_paragraph()
+        run = paragraph.add_run("Antes {{NOMBRE_OBRA}} / {{LOCALIDAD}} y {{NOMBRE_OBRA}} después")
+        run.italic = True
+        document.add_table(rows=1, cols=1).cell(0, 0).text = "{{NOMBRE_OBRA}} {{LOCALIDAD}}"
+        document.sections[0].header.paragraphs[0].text = "{{NOMBRE_OBRA}} {{LOCALIDAD}}"
+        document.sections[0].footer.paragraphs[0].text = "{{NOMBRE_OBRA}} {{LOCALIDAD}}"
+        template = io.BytesIO()
+        document.save(template)
+
+        rendered = render_document(template.getvalue(), {"NOMBRE_OBRA": "Obra <A> & B", "LOCALIDAD": ""})
+
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        with zipfile.ZipFile(io.BytesIO(rendered)) as archive:
+            for part in ("word/document.xml", "word/header1.xml", "word/footer1.xml"):
+                root = etree.fromstring(archive.read(part))
+                resolved = root.xpath('//w:r[w:t="Obra <A> & B"]', namespaces=ns)
+                missing = root.xpath('//w:r[w:t="{{LOCALIDAD}}"]', namespaces=ns)
+                self.assertTrue(resolved, part)
+                self.assertTrue(missing, part)
+                self.assertTrue(all(run.find("w:rPr/w:b", ns) is not None for run in resolved))
+                self.assertTrue(all(run.find("w:rPr/w:b", ns) is None for run in missing))
+            root = etree.fromstring(archive.read("word/document.xml"))
+            first = root.xpath("//w:body/w:p[1]", namespaces=ns)[0]
+            self.assertEqual("Antes Obra <A> & B / {{LOCALIDAD}} y Obra <A> & B después",
+                             "".join(first.xpath(".//w:t/text()", namespaces=ns)))
+            self.assertTrue(all(run.find("w:rPr/w:i", ns) is not None
+                                for run in first.xpath("./w:r[w:t]", namespaces=ns)))
+            self.assertFalse(first.xpath('./w:r[w:t="Antes "]/w:rPr/w:b', namespaces=ns))
+
+    def test_render_split_marker_retains_first_run_style_and_enables_bold(self):
+        document = Document()
+        paragraph = document.add_paragraph()
+        first = paragraph.add_run("Texto {{NOMBRE_")
+        first.italic = True
+        first.bold = False
+        paragraph.add_run("OBRA}} final")
+        template = io.BytesIO()
+        document.save(template)
+
+        rendered = render_document(template.getvalue(), {"NOMBRE_OBRA": "Proyecto"})
+
+        result = Document(io.BytesIO(rendered))
+        self.assertEqual("Texto Proyecto final", result.paragraphs[0].text)
+        value = next(run for run in result.paragraphs[0].runs if run.text == "Proyecto")
+        self.assertTrue(value.bold)
+        self.assertTrue(value.italic)
+        self.assertFalse(result.paragraphs[0].runs[0].bold)
 
     def test_cross_paragraph_marker_is_invalid_not_static(self):
         _, _, report = prepare((FIXTURES / "marcador-entre-parrafos.docx").read_bytes())

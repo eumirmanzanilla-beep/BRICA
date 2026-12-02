@@ -1,5 +1,6 @@
 """Restricted BRICA DOCX analysis. No database, network, user code or persistent files."""
 import base64
+import copy
 import hashlib
 import io
 import json
@@ -319,14 +320,80 @@ def render_document(content, values, max_entries=512, max_expanded=20 * 1024 * 1
         raise RenderValidationError("Los valores no coinciden con los marcadores registrados.")
     if any(not isinstance(value, str) for value in values.values()):
         raise RenderValidationError("Los valores de generación deben ser texto.")
+    # Isolate each resolved marker in its own run, retaining its original run
+    # properties. RichText would discard those properties and affect formatting.
+    normalized = _bold_resolved_markers(normalized, aliases, values)
     template = DocxTemplate(io.BytesIO(normalized))
-    template.render({alias: values[key] for alias, key in aliases.items()}, autoescape=True)
+    template.render({alias: values[key] if values[key].strip() else "{{" + key + "}}"
+                     for alias, key in aliases.items()}, autoescape=True)
     output = io.BytesIO()
     template.save(output)
     rendered = output.getvalue()
     if not rendered or len(rendered) > max_output:
         raise RenderValidationError("La salida supera el límite permitido.")
     return rendered
+
+
+def _bold_resolved_markers(content, aliases, values):
+    marker = re.compile(r"\{\{ (BRICA_FIELD_[0-9]+) \}\}")
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(content)) as source, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
+        for entry in source.infolist():
+            data = source.read(entry)
+            if PART.fullmatch(entry.filename):
+                root = xml(data)
+                for run in list(root.iter(W + "r")):
+                    if not any(child.tag == W + "t" and marker.search(child.text or "") for child in run):
+                        continue
+                    parent = run.getparent()
+                    index = parent.index(run)
+                    properties = run.find(W + "rPr")
+
+                    def insert(child, bold=False):
+                        nonlocal index
+                        segment = etree.Element(W + "r", attrib=run.attrib, nsmap=run.nsmap)
+                        if properties is not None:
+                            segment.append(copy.deepcopy(properties))
+                        if bold:
+                            props = segment.find(W + "rPr")
+                            if props is None:
+                                props = etree.Element(W + "rPr")
+                                segment.insert(0, props)
+                            for name in ("b", "bCs"):
+                                setting = props.find(W + name)
+                                if setting is None:
+                                    setting = etree.SubElement(props, W + name)
+                                setting.attrib.pop(W + "val", None)
+                        segment.append(child)
+                        parent.insert(index, segment)
+                        index += 1
+
+                    for child in run:
+                        if child.tag == W + "rPr":
+                            continue
+                        matches = list(marker.finditer(child.text or "")) if child.tag == W + "t" else []
+                        if not matches:
+                            insert(copy.deepcopy(child))
+                            continue
+                        start = 0
+                        for match in matches:
+                            for text, bold in ((child.text[start:match.start()], False),
+                                               (match.group(), bool(values[aliases[match.group(1)]].strip()))):
+                                if text:
+                                    part = copy.deepcopy(child)
+                                    part.text = text
+                                    part.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                                    insert(part, bold)
+                            start = match.end()
+                        if child.text[start:]:
+                            part = copy.deepcopy(child)
+                            part.text = child.text[start:]
+                            part.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                            insert(part)
+                    parent.remove(run)
+                data = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+            target.writestr(entry, data)
+    return out.getvalue()
 
 
 def main():
