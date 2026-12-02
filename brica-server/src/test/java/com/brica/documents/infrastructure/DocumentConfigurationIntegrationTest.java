@@ -13,6 +13,7 @@ import com.brica.documents.application.port.DocumentFileStore;
 import com.brica.documents.domain.*;
 import com.brica.server.security.SecurityTestData;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.*;
 class DocumentConfigurationIntegrationTest {
     @Container @ServiceConnection
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
-    static final Path STORAGE = Path.of("/tmp/opencode/brica-document-test-" + UUID.randomUUID());
+    @TempDir static Path STORAGE;
     @DynamicPropertySource static void properties(DynamicPropertyRegistry registry) {
         registry.add("brica.documents.storage-root", STORAGE::toString);
     }
@@ -224,6 +225,51 @@ class DocumentConfigurationIntegrationTest {
         var saved = as(() -> packages.updateFromWork(draft.id(), DocumentPackageService.etag(result.documentPackage().revision()),
                 workId, draft.name(), List.of(result.template().id()), true));
         assertEquals(DocumentPackage.State.CONFIRMED, saved.state());
+    }
+
+    @Test void allowsTheSameTemplateNameAndDocxInAnotherWorkAndAfterLogicalDeletion() throws Exception {
+        long client = client();
+        long firstWork = work(client);
+        long secondWork = work(client);
+        long thirdWork = work(client());
+        var originalPackage = as(() -> packages.createFromWork(firstWork, "Inicio_Obra", List.of(), false));
+        var sameWorkPackage = as(() -> packages.createFromWork(firstWork, "Cierre_Obra", List.of(), false));
+        var otherWorkPackage = as(() -> packages.createFromWork(secondWork, "Inicio_Obra", List.of(), false));
+        var otherClientPackage = as(() -> packages.createFromWork(thirdWork, "Inicio_Obra", List.of(), false));
+        String name = "02_Acta_Ocupacion";
+        var original = as(() -> packages.createTemplate(originalPackage.id(),
+                DocumentPackageService.etag(originalPackage.revision()), name, "ACTA"));
+        long originalId = original.template().id();
+        assertEquals("COMPLETED", register(originalId).status().toString());
+        var other = as(() -> packages.createTemplate(otherWorkPackage.id(),
+                DocumentPackageService.etag(otherWorkPackage.revision()), name, "ACTA"));
+        assertEquals("COMPLETED", register(other.template().id()).status().toString());
+        var otherClient = as(() -> packages.createTemplate(otherClientPackage.id(),
+                DocumentPackageService.etag(otherClientPackage.revision()), name, "ACTA"));
+        assertEquals("COMPLETED", register(otherClient.template().id()).status().toString());
+
+        var admin = new Session(); admin.login("IntegrationAdmin");
+        var conflict = admin.sendWithEtag("POST", "/document-packages/" + sameWorkPackage.id() + "/templates",
+                JSON.writeValueAsString(Map.of("name", name, "documentType", "ACTA")),
+                DocumentPackageService.etag(sameWorkPackage.revision()));
+        assertEquals(409, conflict.statusCode(), conflict.body());
+        assertEquals("TEMPLATE_NAME_IN_USE", JSON.readTree(conflict.body()).path("code").asText());
+        assertTrue(as(() -> packages.get(sameWorkPackage.id())).templates().isEmpty());
+
+        as(() -> { templates.delete(originalId); return null; });
+        var current = as(() -> packages.get(originalPackage.id()));
+        var replacement = as(() -> packages.createTemplate(current.id(),
+                DocumentPackageService.etag(current.revision()), name, "ACTA"));
+        long replacementId = replacement.template().id();
+        assertNotEquals(originalId, replacementId);
+        assertEquals(List.of(replacementId), replacement.documentPackage().templates().stream()
+                .map(DocumentPackageService.PackageTemplate::id).toList());
+        assertEquals("COMPLETED", register(replacementId).status().toString());
+        assertTrue(as(() -> templates.get(originalId)).deleted());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM document_package_templates WHERE package_id = ? AND template_id = ?",
+                Integer.class, current.id(), originalId));
+        assertArrayEquals(fixture("acta-inicio-prototipo"), as(() -> templates.download(originalId, 1)));
+        assertArrayEquals(fixture("acta-inicio-prototipo"), as(() -> templates.download(replacementId, 1)));
     }
     @Test void shouldActivateDraftTemplateAfterItsFirstCompletedVersion() {
         long clientId = client();

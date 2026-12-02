@@ -880,6 +880,39 @@
     -fx-font-size: 25px;
 }
 
+/* Mensajes explícitos: el texto identifica el estado, no solo el color. */
+.feedback-error {
+    -fx-background-color: #FCEDEA;
+    -fx-background-radius: 4;
+    -fx-padding: 8 10;
+    -fx-text-fill: #842F28;
+}
+
+.feedback-warning {
+    -fx-background-color: #FFF3D5;
+    -fx-background-radius: 4;
+    -fx-padding: 8 10;
+    -fx-text-fill: #664800;
+}
+
+.feedback-success, .feedback-confirmation {
+    -fx-background-color: #EAF4F2;
+    -fx-background-radius: 4;
+    -fx-padding: 8 10;
+    -fx-text-fill: #174E49;
+}
+
+/* Los botones del shell necesitan un contorno visible sobre superficies oscuras. */
+.sidebar .button:focused, .dashboard-root .button:focused, .login-root .button:focused {
+    -fx-border-color: #E2B44B;
+    -fx-border-width: 2;
+}
+
+.login-root .text-field:focused, .login-root .password-field:focused {
+    -fx-border-color: #9A6A00;
+    -fx-border-width: 2;
+}
+
 .list-view, .scroll-pane {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #C8D5D8;
@@ -1015,10 +1048,39 @@
 }
 
 .package-feedback {
-    -fx-background-color: #FCEFED;
+    -fx-background-color: #EAF1F3;
     -fx-background-radius: 4;
     -fx-padding: 9 11 9 11;
-    -fx-text-fill: #662A26;
+    -fx-text-fill: #35535E;
+}
+
+.package-feedback.feedback-success {
+    -fx-background-color: #E6F4E9;
+    -fx-text-fill: #205A32;
+}
+
+.package-feedback.feedback-error {
+    -fx-background-color: #FCEFED;
+    -fx-text-fill: #8F1D18;
+}
+
+.feedback-error-text {
+    -fx-text-fill: #8F1D18;
+}
+
+.package-context-root .button, .document-workspace .button {
+    -fx-padding: 6 11 6 11;
+    -fx-font-size: 12px;
+}
+
+.package-context-root .danger-button, .document-workspace .danger-button {
+    -fx-background-color: #FCEFED;
+    -fx-border-color: #D7A4A0;
+    -fx-text-fill: #8F1D18;
+}
+
+.package-context-root .danger-button:hover, .document-workspace .danger-button:hover {
+    -fx-background-color: #F5DDD9;
 }
 
 .package-context-root {

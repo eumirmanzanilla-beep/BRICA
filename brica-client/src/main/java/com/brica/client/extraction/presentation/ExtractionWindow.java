@@ -22,7 +22,7 @@ public final class ExtractionWindow {
     private final long workId; private final Stage stage=new Stage();
     private final ExtractionApiClient api=new ExtractionApiClient(ClientConfig.serverBaseUri());
     private final WorksApiClient works=new WorksApiClient(ClientConfig.serverBaseUri());
-    private final Label status=new Label(),state=new Label("Selecciona fuentes o retoma un borrador."),evidence=new Label();
+    private final Label status=new Label(),state=new Label("Selecciona fuentes o retoma un borrador."),evidence=new Label(),section=new Label();
     private final VBox root=new VBox(12); private final TabPane tabs=new TabPane();
     private final ListView<WorksApiClient.Attachment> sources=new ListView<>();
     private final ListView<Job> jobs=new ListView<>();
@@ -49,8 +49,12 @@ public final class ExtractionWindow {
         sources.setCellFactory(v->new ListCell<>() { @Override protected void updateItem(WorksApiClient.Attachment a,boolean empty) { super.updateItem(a,empty); setText(empty||a==null?null:"#"+a.id()+" · "+a.kind()+" · "+a.originalName()); } });
         root.setPadding(new javafx.geometry.Insets(18)); status.setWrapText(true); state.setWrapText(true); evidence.setWrapText(true);
         tabs.getTabs().setAll(tab("Fuentes y borradores",sourcePane()),tab("Evidencia y campos",reviewPane()),tab("Presupuestos por confirmar",budgetPane()),tab("Revisiones confirmadas",historyPane()));
-        VBox.setVgrow(tabs,Priority.ALWAYS); var actions=new HBox(8,save,confirmWork,confirmClient,confirmBudget);
-        root.getChildren().setAll(new Label("Obra #"+workId+" · "+name),state,tabs,actions,status);
+        tabs.getSelectionModel().selectedIndexProperty().addListener((observable,previous,selected)->updateSection(selected.intValue()));
+        updateSection(0);
+        section.getStyleClass().add("content-description");
+        save.getStyleClass().add("primary-button");
+        VBox.setVgrow(tabs,Priority.ALWAYS);
+        root.getChildren().setAll(new Label("Obra #"+workId+" · "+name),section,state,tabs,save,status);
         save.setOnAction(e->save()); confirmWork.setOnAction(e->confirm("WORK",null)); confirmClient.setOnAction(e->confirm("CLIENT",null));
         confirmBudget.setOnAction(e->{ var b=draftList.getSelectionModel().getSelectedItem(); if(b!=null) { confirm("BUDGET",b.blockId()); } });
         draftList.getSelectionModel().selectedItemProperty().addListener((o,a,b)->buttons());
@@ -64,6 +68,11 @@ public final class ExtractionWindow {
     }
     private boolean can(String permission) { var user=ServerSession.shared(ClientConfig.serverBaseUri()).user(); return user!=null&&user.can(permission); }
     private static Tab tab(String text,javafx.scene.Node node) { var tab=new Tab(text,node); tab.setClosable(false); return tab; }
+    private void updateSection(int index) {
+        if(index>=0 && index<tabs.getTabs().size()) {
+            section.setText("Sección "+(index+1)+" de "+tabs.getTabs().size()+": "+tabs.getTabs().get(index).getText());
+        }
+    }
     private javafx.scene.Node sourcePane() {
         var create=new Button("Analizar fuentes seleccionadas"); create.setDisable(!can("WORKS_WRITE"));
         create.setOnAction(e->{
@@ -97,8 +106,11 @@ public final class ExtractionWindow {
         });
         var cancel=new Button("Cancelar lo pendiente"); cancel.setDisable(!can("WORKS_WRITE")); cancel.setOnAction(e->{ if(current!=null&&ask("Cancelar impide nuevas confirmaciones. Los bloques ya confirmados NO se revierten. ¿Continuar?")) { run(api.cancel(current),v->adopt(v,true)); } });
         var complete=new Button("Finalizar revisión"); complete.setDisable(!can("WORKS_WRITE")); complete.setOnAction(e->{ if(current!=null&&!dirty) { run(api.complete(current),v->adopt(v,true)); } else { status.setText("Guarda antes de finalizar."); } });
-        var left=new VBox(10,new Label("Archivos originales de esta obra"),new HBox(8,kind,upload),sources,create);
-        var right=new VBox(10,new Label("Trabajos y borradores guardados"),jobs,new HBox(8,reopen,refresh),new HBox(8,reanalyze,attempts),new HBox(8,cancel,complete));
+        create.getStyleClass().add("primary-button");
+        var sourceHint=new Label("Adjunta o selecciona hasta cuatro fuentes para analizar."); sourceHint.setWrapText(true);
+        var jobHint=new Label("Selecciona un trabajo para retomarlo o consultar sus intentos."); jobHint.setWrapText(true);
+        var left=new VBox(10,new Label("Archivos originales de esta obra"),sourceHint,new HBox(8,kind,upload),sources,create);
+        var right=new VBox(10,new Label("Trabajos y borradores guardados"),jobHint,jobs,new FlowPane(8,8,reopen,refresh),new FlowPane(8,8,reanalyze,attempts),new FlowPane(8,8,cancel,complete));
         VBox.setVgrow(sources,Priority.ALWAYS); VBox.setVgrow(jobs,Priority.ALWAYS); var split=new SplitPane(left,right); split.setDividerPositions(0.5); return split;
     }
     private javafx.scene.Node reviewPane() {
@@ -133,8 +145,8 @@ public final class ExtractionWindow {
         BudgetEditor.column(decisionsTable,"Valor vigente",d->context==null?null:context.targets().stream().filter(t->t.target().equals(d.target())).map(t->Objects.toString(t.currentValue(),"Sin registrar")).findFirst().orElse(""));
         BudgetEditor.column(decisionsTable,"Valor propuesto",Decision::value); BudgetEditor.column(decisionsTable,"Justificación",Decision::justification);
         var suggestions=new Button("Consultar sugerencias"); suggestions.setOnAction(e->showSuggestions());
-        var top=new VBox(8,candidateTable,original,new HBox(8,use,manual,suggestions)); VBox.setVgrow(candidateTable,Priority.ALWAYS);
-        var bottom=new VBox(8,decisionsTable,new HBox(8,edit,remove,contextRefresh)); VBox.setVgrow(decisionsTable,Priority.ALWAYS);
+        var top=new VBox(8,new Label("Evidencia de las fuentes"),candidateTable,original,new FlowPane(8,8,use,manual,suggestions)); VBox.setVgrow(candidateTable,Priority.ALWAYS);
+        var bottom=new VBox(8,new Label("Propuestas para revisar"),decisionsTable,new FlowPane(8,8,edit,remove,contextRefresh),new FlowPane(8,8,confirmWork,confirmClient)); VBox.setVgrow(decisionsTable,Priority.ALWAYS);
         var split=new SplitPane(top,bottom); split.setOrientation(javafx.geometry.Orientation.VERTICAL); split.setDividerPositions(0.58); return split;
     }
     private void decision(Decision previous,Fragment fragment) {
@@ -194,7 +206,7 @@ public final class ExtractionWindow {
         });
         confirmationLog.setEditable(false); confirmationLog.setWrapText(true); confirmationLog.setPrefRowCount(5);
         var note=new Label("Cada presupuesto se confirma por separado. Partes y alternativas solo se agrupan por tu selección. Los resúmenes y condiciones pueden conservarse como totales/notas sin duplicar conceptos."); note.setWrapText(true);
-        var pane=new VBox(10,note,new HBox(8,map,add),draftList,new HBox(8,edit,remove),fromFragment,new Label("Resultados de confirmación"),confirmationLog); VBox.setVgrow(draftList,Priority.ALWAYS); return pane;
+        var pane=new VBox(10,note,new FlowPane(8,8,map,add),draftList,new FlowPane(8,8,edit,remove,fromFragment),confirmBudget,new Label("Resultados de confirmación"),confirmationLog); VBox.setVgrow(draftList,Priority.ALWAYS); return pane;
     }
     private void editBudget(Budget value,boolean replace) { if(current==null || !can("WORKS_WRITE")) { return; } BudgetEditor.show(stage,value,existing).ifPresent(b->{ if(replace) { drafts.set(drafts.indexOf(value),b); } else { drafts.add(b); } draftList.getSelectionModel().select(b); changed(); }); }
     private javafx.scene.Node historyPane() {

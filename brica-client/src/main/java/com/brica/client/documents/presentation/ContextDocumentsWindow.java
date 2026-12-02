@@ -37,21 +37,21 @@ public final class ContextDocumentsWindow {
         this.workId = workId;
         this.workName = name;
         stage.initOwner(owner); stage.initModality(Modality.WINDOW_MODAL); stage.setTitle("Paquetes documentales · " + name);
-        var newPackage = new Button("Nuevo paquete"); newPackage.setOnAction(e -> packageName(null));
-        var rename = new Button("Cambiar nombre"); rename.setOnAction(e -> { if (selected() != null) { packageName(selected()); } });
+        var newPackage = new Button("Nuevo"); newPackage.setOnAction(e -> packageName(null));
+        var rename = new Button("Editar"); rename.setOnAction(e -> { if (selected() != null) { packageName(selected()); } });
         var refresh = new Button("Actualizar"); refresh.setOnAction(e -> load());
-        var newTemplate = new Button("Crear plantilla"); newTemplate.setOnAction(e -> createTemplate());
-        var newVersion = new Button("Registrar versión"); newVersion.setOnAction(e -> version());
-        var renameVersion = new Button("Renombrar versión"); renameVersion.setOnAction(e -> renameVersion());
-        var deleteVersion = new Button("Dar de baja versión"); deleteVersion.setOnAction(e -> deleteVersion());
-        var editTemplate = new Button("Editar plantilla"); editTemplate.setOnAction(e -> editTemplate());
-        var deleteTemplate = new Button("Dar de baja plantilla"); deleteTemplate.setOnAction(e -> deleteTemplate());
+        var newTemplate = new Button("Nuevo"); newTemplate.setOnAction(e -> createTemplate());
+        var newVersion = new Button("Nuevo"); newVersion.setOnAction(e -> version());
+        var renameVersion = new Button("Editar"); renameVersion.setOnAction(e -> renameVersion());
+        var deleteVersion = new Button("Eliminar"); deleteVersion.setOnAction(e -> deleteVersion());
+        var editTemplate = new Button("Editar"); editTemplate.setOnAction(e -> editTemplate());
+        var deleteTemplate = new Button("Eliminar"); deleteTemplate.setOnAction(e -> deleteTemplate());
         newPackage.getStyleClass().add("primary-button");
         newTemplate.getStyleClass().add("primary-button");
         newVersion.getStyleClass().add("primary-button");
         deleteTemplate.getStyleClass().add("danger-button");
         deleteVersion.getStyleClass().add("danger-button");
-        var discard = new Button("Eliminar paquete"); discard.setOnAction(e -> {
+        var discard = new Button("Eliminar"); discard.setOnAction(e -> {
             var value = selected(); if (value == null) { return; }
             var alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el paquete? No se eliminarán plantillas, versiones ni archivos.", ButtonType.OK, ButtonType.CANCEL);
             alert.initOwner(stage);
@@ -74,7 +74,7 @@ public final class ContextDocumentsWindow {
         confirm.getStyleClass().add("primary-button");
         confirm.disableProperty().bind(noPackage);
         confirm.setOnAction(e -> { var value = selected(); if (value != null) {
-            run(() -> api.confirmPackage(value), result -> { replace(result); message.setText("Paquete confirmado y listo. Ya puedes generar documentos."); });
+            run(() -> api.confirmPackage(value), result -> { replace(result); DocumentUi.feedback(message, "success", "Paquete confirmado y listo. Ya puedes generar documentos."); });
         } });
         var user = ServerSession.shared(ClientConfig.serverBaseUri()).user();
         boolean canGenerate = user != null && user.can("GENERATION_READ") && user.can("WORKS_READ");
@@ -108,15 +108,15 @@ public final class ContextDocumentsWindow {
             super.updateItem(t, empty); setText(empty || t == null ? null : t.name() + " · " + t.state());
         }});
         templates.getSelectionModel().selectedItemProperty().addListener((o, old, value) -> {
-            templateState.setText(value == null ? "Selecciona plantilla" : value.state() == TemplateState.CURRENT ? "Vigente" : "No vigente");
+            templateState.setText(value == null ? "Cambiar vigencia de plantilla" : value.state() == TemplateState.CURRENT ? "Marcar plantilla no vigente" : "Marcar plantilla vigente");
             versions.getItems().clear(); if (value == null) { return; }
             api.versions(value.id()).whenComplete((items, failure) -> Platform.runLater(() -> {
                 if (templates.getSelectionModel().getSelectedItem() != value) { return; }
-                if (failure == null) { versions.getItems().setAll(items.stream().filter(v -> !v.deleted()).toList()); } else { message.setText(DocumentUi.cause(failure).getMessage()); }
+                if (failure == null) { versions.getItems().setAll(items.stream().filter(v -> !v.deleted()).toList()); } else { DocumentUi.feedback(message, "error", DocumentUi.cause(failure).getMessage()); }
             }));
         });
         versions.getSelectionModel().selectedItemProperty().addListener((o, old, value) ->
-                versionState.setText(value == null ? "Selecciona versión" : value.current() ? "Vigente" : "No vigente"));
+                versionState.setText(value == null ? "Cambiar vigencia de versión" : value.current() ? "Marcar versión no vigente" : "Marcar versión vigente"));
         versions.setOnMouseClicked(e -> {
             if (e.getClickCount() != 2 || versions.getSelectionModel().getSelectedItem() == null) { return; }
             var v = versions.getSelectionModel().getSelectedItem();
@@ -129,18 +129,19 @@ public final class ContextDocumentsWindow {
         var packageHeading = sectionHeading("Paquete");
         var templateHeading = sectionHeading("Plantillas");
         var versionHeading = sectionHeading("Versiones");
-        var packageActions = new HBox(8, newPackage, refresh); packageActions.getStyleClass().add("package-action-row");
-        var templateActions = new HBox(8, newTemplate); templateActions.getStyleClass().add("package-action-row");
-        var templateMaintenance = new HBox(8, editTemplate, deleteTemplate, templateState); templateMaintenance.getStyleClass().add("package-action-row");
+        var packageActions = new FlowPane(6, 6, newPackage, rename, discard, refresh); packageActions.getStyleClass().add("package-action-row");
+        var templateActions = new FlowPane(6, 6, newTemplate, editTemplate, deleteTemplate, templateState); templateActions.getStyleClass().add("package-action-row");
         var versionActions = new FlowPane(8, 8, newVersion, renameVersion, deleteVersion, versionState); versionActions.getStyleClass().add("package-action-row");
         var finalActions = new HBox(10, confirm, generateDocs); finalActions.getStyleClass().add("package-action-row");
-        var left = new VBox(10, packageHeading, new Label("Selecciona el expediente documental de esta obra."), packages,
-                packageActions, discard, new HBox(8, previous, next));
-        var right = new VBox(10, title, rename, templateHeading, new Label("Administra las plantillas incluidas en el paquete."),
-                templates, templateActions, templateMaintenance, versionHeading,
+        var left = new VBox(8, packageHeading, new Label("Selecciona el expediente documental de esta obra."), packages,
+                packageActions, new HBox(8, previous, next));
+        var right = new VBox(8, title, templateHeading, new Label("Administra las plantillas incluidas en el paquete."),
+                templates, templateActions, versionHeading,
                 new Label("Versiones de la plantilla seleccionada."), versions, versionActions, finalActions);
         left.getStyleClass().add("package-step-pane"); right.getStyleClass().add("package-step-pane");
         title.getStyleClass().add("package-selection-title");
+        templates.setMinHeight(130); versions.setMinHeight(130);
+        templates.setPrefHeight(200); versions.setPrefHeight(200);
         VBox.setVgrow(packages, Priority.ALWAYS); VBox.setVgrow(templates, Priority.ALWAYS); VBox.setVgrow(versions, Priority.ALWAYS);
         var split = new SplitPane(left, right); split.setDividerPositions(.35);
         var context = new Label("Paquetes vinculados a la obra " + name
@@ -148,13 +149,19 @@ public final class ContextDocumentsWindow {
         context.setWrapText(true); context.setMaxWidth(Double.MAX_VALUE); context.setMinHeight(Region.USE_PREF_SIZE);
         context.getStyleClass().add("package-context");
         message.getStyleClass().add("package-feedback");
+        message.textProperty().addListener((observable, old, text) -> {
+            if ("Guardado.".equals(text)) { DocumentUi.feedback(message, "success", text); }
+            else if (text != null && text.startsWith("No se guardaron")) { DocumentUi.feedback(message, "error", text); }
+            else if ("Guardando…".equals(text)) { DocumentUi.feedback(message, "info", text); }
+        });
         message.setMaxWidth(Double.MAX_VALUE); message.setMinHeight(Region.USE_PREF_SIZE);
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
         message.managedProperty().bind(message.visibleProperty());
         var root = new VBox(14, context, split, message);
         root.getStyleClass().addAll("app-root", "package-context-root");
         root.setPadding(new javafx.geometry.Insets(16)); VBox.setVgrow(split, Priority.ALWAYS); message.setWrapText(true);
-        stage.setScene(new Scene(root, 1050, 700)); DocumentUi.style(stage.getScene()); stage.show(); load();
+        stage.setMinWidth(850); stage.setMinHeight(680);
+        stage.setScene(new Scene(root, 1100, 780)); DocumentUi.style(stage.getScene()); stage.show(); load();
     }
     /** Opens the work-scoped flow without trusting a client identifier supplied by the desktop application. */
     public static void showForWork(Window owner, long workId, String name) {
@@ -213,7 +220,7 @@ public final class ContextDocumentsWindow {
             TemplateVersionDialogController controller = loader.getController();
             controller.configure(api, id, dialog, completed);
             dialog.show();
-        } catch (java.io.IOException failure) { message.setText("No se pudo abrir el registro de versión."); }
+        } catch (java.io.IOException failure) { DocumentUi.feedback(message, "error", "No se pudo abrir el registro de versión."); }
     }
     private void refreshVersions(Long id) {
         run(() -> api.versions(id), items -> {
@@ -242,7 +249,7 @@ public final class ContextDocumentsWindow {
             var name = new TextField(value.name());
             NameInputRules.install(name);
             var state = new ComboBox<TemplateState>(); state.getItems().setAll(TemplateState.values()); state.setValue(value.state());
-            var error = new Label(); error.setWrapText(true); dialog.getDialogPane().setContent(new VBox(8, new Label("Nombre"), name,
+            var error = new Label(); error.getStyleClass().add("feedback-error-text"); error.setWrapText(true); dialog.getDialogPane().setContent(new VBox(8, new Label("Nombre"), name,
                     new Label("Tipo"), new Label(value.documentType()), new Label("Estado"), state, error));
             var save = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().setAll(save, ButtonType.CANCEL);
             dialog.getDialogPane().lookupButton(save).addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
@@ -264,7 +271,7 @@ public final class ContextDocumentsWindow {
     }
     private <T> void nameDialog(String heading, String initial, Function<String[], CompletableFuture<T>> operation, java.util.function.Consumer<T> success) {
         var dialog = new Dialog<ButtonType>(); dialog.initOwner(stage); dialog.setTitle(heading);
-        var name = new TextField(initial); var error = new Label(); error.setWrapText(true);
+        var name = new TextField(initial); var error = new Label(); error.getStyleClass().add("feedback-error-text"); error.setWrapText(true);
         NameInputRules.install(name);
         var box = new VBox(10, new Label("Nombre"), name, error);
         dialog.getDialogPane().setContent(box); var save = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
@@ -277,10 +284,10 @@ public final class ContextDocumentsWindow {
         DocumentUi.style(dialog); dialog.show();
     }
     private <T> void run(java.util.function.Supplier<CompletableFuture<T>> operation, java.util.function.Consumer<T> success) {
-        message.setText("Procesando…");
+        DocumentUi.feedback(message, "info", "Procesando…");
         operation.get().whenComplete((value, failure) -> Platform.runLater(() -> {
-            if (failure != null) { message.setText(DocumentUi.cause(failure).getMessage()); }
-            else { message.setText(""); success.accept(value); }
+            if (failure != null) { DocumentUi.feedback(message, "error", DocumentUi.cause(failure).getMessage()); }
+            else { DocumentUi.feedback(message, "info", ""); success.accept(value); }
         }));
     }
 }

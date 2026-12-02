@@ -153,7 +153,7 @@ public class GenerationService {
             }
             var items = new ArrayList<RenderDocument>();
             for (var document : docs) {
-                var resolvedValues = values(document);
+                var resolvedValues = values(document, false);
                 var template = documents.file(document.getTemplateFileId());
                 items.add(new RenderDocument(document.getId(), document.getTemplateName(), document.getTemplateVersion(),
                         name(document), template.getRelativePath(), template.getSizeBytes(), template.getSha256(),
@@ -380,7 +380,7 @@ public class GenerationService {
         return DocumentHashes.sha256(json.writeValueAsString(snapshots(resolved)));
     }
 
-    private Map<String, String> values(GeneratedDocument document) {
+    private Map<String, String> values(GeneratedDocument document, boolean draft) {
         List<FieldSnapshot> fields = json.readValue(document.getResolvedFieldsJson(), new TypeReference<List<FieldSnapshot>>() { });
         var replacements = substitutions(document).stream().collect(java.util.stream.Collectors
                 .toMap(SubstitutionSnapshot::key, value -> value, (first, ignored) -> first, LinkedHashMap::new));
@@ -392,8 +392,10 @@ public class GenerationService {
             boolean present = value != null && !value.isBlank();
             if (replacement == null && "INVALID".equals(field.status())) {
                 problems.add(field.key() + " (inválido)");
-            } else if (field.required() && !present) {
-                problems.add(field.key() + " (obligatorio faltante)");
+            } else if (!draft && !present) {
+                problems.add(field.key() + " (faltante)");
+            } else if (!draft && value != null && value.matches("(?s).*\\{\\{[A-Z0-9_]{1,50}}}.*")) {
+                problems.add(field.key() + " (contiene un marcador sin resolver)");
             } else {
                 values.put(field.key(), present ? value : "");
             }
@@ -445,7 +447,7 @@ public class GenerationService {
         if (source.length != template.getSizeBytes() || !DocumentHashes.sha256(source).equals(template.getSha256())) {
             throw new DocumentException(503, "TEMPLATE_FILE_UNAVAILABLE", "La plantilla fijada no está disponible.");
         }
-        return renderTemplate(document.getTemplateName(), document.getTemplateVersion(), source, values(document)).content();
+        return renderTemplate(document.getTemplateName(), document.getTemplateVersion(), source, values(document, true)).content();
     }
 
     private DocumentRenderer.RenderedDocument renderTemplate(String templateName, int templateVersion,

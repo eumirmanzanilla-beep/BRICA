@@ -3,17 +3,22 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.brica.client.documents.presentation.TemplatesController" fx:id="pane" spacing="8" styleClass="content-card">
+      fx:controller="com.brica.client.documents.presentation.TemplatesController" fx:id="pane" spacing="8" styleClass="content-card,document-workspace">
     <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
     <Label text="Plantillas y versiones" styleClass="content-title"/>
     <Label text="Administra plantillas activas e historial. Solo las plantillas disponibles con una versión vigente se ofrecen para uso." wrapText="true" styleClass="content-description"/>
-    <ListView fx:id="templates" minHeight="75" prefHeight="120" VBox.vgrow="ALWAYS"/>
-    <HBox spacing="8" styleClass="document-actions"><Button text="Anterior" onAction="#previous"/><Label fx:id="pageLabel"/><Button text="Siguiente" onAction="#next"/><Button text="Actualizar" onAction="#refresh"/><CheckBox fx:id="includeDeleted" text="Incluir eliminadas (historial)" onAction="#changeDeletedFilter"/></HBox>
-    <HBox spacing="8" styleClass="document-actions"><Button text="Crear plantilla" onAction="#create" styleClass="primary-button"/><Button text="Editar seleccionada" onAction="#update"/><Button fx:id="templateAvailability" text="Selecciona plantilla" onAction="#toggleTemplateState"/>
-        <Button text="Dar de baja (historial)" onAction="#delete" styleClass="danger-button"/><Button text="Agregar versión" onAction="#addVersion" styleClass="primary-button"/></HBox>
-    <HBox spacing="12" VBox.vgrow="ALWAYS"><ListView fx:id="versions" minWidth="180" prefWidth="210"/>
-        <TextArea fx:id="detail" editable="false" wrapText="true" HBox.hgrow="ALWAYS" prefHeight="110"/></HBox>
-    <Button fx:id="versionAvailability" text="Selecciona versión" onAction="#toggleVersionState"/>
+    <Button text="Nuevo" onAction="#create" styleClass="primary-button"/>
+    <ListView fx:id="templates" minHeight="140" prefHeight="200" VBox.vgrow="ALWAYS"/>
+    <FlowPane hgap="8" vgap="8" styleClass="document-actions">
+        <Button text="Editar" onAction="#update"/><Button fx:id="templateAvailability" text="Selecciona plantilla" onAction="#toggleTemplateState"/>
+        <Button text="Eliminar" onAction="#delete" styleClass="danger-button"/>
+    </FlowPane>
+    <FlowPane hgap="8" vgap="8" styleClass="document-actions"><Button text="Anterior" onAction="#previous"/><Label fx:id="pageLabel"/><Button text="Siguiente" onAction="#next"/><Button text="Actualizar lista" onAction="#refresh"/><CheckBox fx:id="includeDeleted" text="Incluir eliminadas (historial)" onAction="#changeDeletedFilter"/></FlowPane>
+    <Label text="Versiones de la plantilla seleccionada" styleClass="package-section-title"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS"><ListView fx:id="versions" minWidth="220" prefWidth="300" minHeight="140"/>
+        <TextArea fx:id="detail" editable="false" wrapText="true" HBox.hgrow="ALWAYS" prefHeight="180"/></HBox>
+    <FlowPane hgap="8" vgap="8"><Button text="Agregar versión" onAction="#addVersion"/><Button fx:id="versionAvailability" text="Selecciona versión" onAction="#toggleVersionState"/></FlowPane>
+    <Label text="Recuperar confirmación pendiente" styleClass="form-label"/>
     <HBox spacing="8"><TextField fx:id="operationId" promptText="ID de confirmación pendiente" HBox.hgrow="ALWAYS"/><Button text="Recuperar registro" onAction="#recover"/></HBox>
-    <Label fx:id="message" wrapText="true"/>
+    <Label fx:id="message" wrapText="true" maxWidth="1.7976931348623157E308" styleClass="package-feedback"/>
 </VBox>

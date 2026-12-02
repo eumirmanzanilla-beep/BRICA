@@ -53,6 +53,11 @@ public class DocumentPackagesController {
         pane.getChildren().remove(form);
         form.disableProperty().addListener((observable, old, busy) -> pane.setDisable(busy));
         dialogMessage.textProperty().bind(message.textProperty());
+        message.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) change -> {
+            dialogMessage.getStyleClass().removeAll("feedback-success", "feedback-error");
+            if (message.getStyleClass().contains("feedback-success")) { dialogMessage.getStyleClass().add("feedback-success"); }
+            if (message.getStyleClass().contains("feedback-error")) { dialogMessage.getStyleClass().add("feedback-error"); }
+        });
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
         message.managedProperty().bind(message.visibleProperty());
         dialogMessage.visibleProperty().bind(message.textProperty().isNotEmpty());
@@ -197,12 +202,12 @@ public class DocumentPackagesController {
     @FXML private void saveDraft() { save(false, () -> { }); }
     @FXML private void confirm() {
         save(false, () -> DocumentUi.run(form, message, () -> api.confirmPackage(editing), value -> {
-            display(value); message.setText("Paquete confirmado y listo."); refresh();
+            display(value); DocumentUi.feedback(message, "success", "Paquete confirmado y listo."); refresh();
         }));
     }
     private void save(boolean confirm, Runnable after) {
         try { NameInputRules.require(name.getText(), 150); }
-        catch (IllegalArgumentException failure) { message.setText(failure.getMessage()); return; }
+        catch (IllegalArgumentException failure) { DocumentUi.feedback(message, "error", failure.getMessage()); return; }
         DocumentUi.run(form, message, () -> api.savePackage(editing, selectedWorkId == null ? selectedClientId : null,
                 selectedWorkId, name.getText(), List.copyOf(selected), confirm), value -> {
             display(value);

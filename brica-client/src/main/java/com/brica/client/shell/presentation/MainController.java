@@ -10,6 +10,7 @@ import com.brica.client.config.ClientConfig;
 import com.brica.client.documents.presentation.DocumentConfigurationController;
 import com.brica.client.documents.presentation.DocumentContextAccess;
 import com.brica.client.documents.presentation.ReferenceFieldsController;
+import com.brica.client.clients.presentation.ClientsController;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -199,6 +200,13 @@ public class MainController {
         FXMLLoader loader = new FXMLLoader(resource);
 
         Parent view = loader.load();
+        if (section == Section.CLIENTS) {
+            ClientsController controller = loader.getController();
+            var user = session == null ? null : session.user();
+            boolean canCreateWork = user != null && user.can("CLIENTS_READ")
+                    && user.can("WORKS_READ") && user.can("WORKS_WRITE");
+            controller.configureNavigation(() -> navigateTo(Section.WORKS), canCreateWork);
+        }
         if (section == Section.DOCUMENTS) {
             ReferenceFieldsController controller = loader.getController();
             controller.configure(new com.brica.client.documents.api.DocumentsApiClient(ClientConfig.serverBaseUri(), session));
@@ -216,8 +224,7 @@ public class MainController {
             dashboardController.configure(
                     () -> navigateTo(Section.CLIENTS),
                     () -> navigateTo(Section.WORKS),
-                    this::onCheckServer,
-                    serverStatusLabel.textProperty(),
+                    session != null && session.user().can("CLIENTS_READ"),
                     session != null && session.user().can("WORKS_READ")
             );
         }
@@ -290,6 +297,7 @@ public class MainController {
     private void onCheckServer() {
 
         checkServerButton.setDisable(true);
+        serverStatusLabel.getStyleClass().removeAll("feedback-error", "feedback-success", "feedback-warning");
         serverStatusLabel.setText(
                 "Comprobando conexión..."
         );
@@ -300,20 +308,23 @@ public class MainController {
                     if (error != null) {
 
                         serverStatusLabel.setText(
-                                "Servidor no disponible"
+                                "Error: servidor no disponible. Comprueba la conexión."
                         );
+                        serverStatusLabel.getStyleClass().add("feedback-error");
 
                     } else if (Boolean.TRUE.equals(available)) {
 
                         serverStatusLabel.setText(
-                                "Servidor BRICA disponible"
+                                "Éxito: servidor BRICA disponible."
                         );
+                        serverStatusLabel.getStyleClass().add("feedback-success");
 
                     } else {
 
                         serverStatusLabel.setText(
-                                "El servidor respondió con un estado inesperado"
+                                "Advertencia: el servidor respondió con un estado inesperado."
                         );
+                        serverStatusLabel.getStyleClass().add("feedback-warning");
                     }
 
                     checkServerButton.setDisable(false);

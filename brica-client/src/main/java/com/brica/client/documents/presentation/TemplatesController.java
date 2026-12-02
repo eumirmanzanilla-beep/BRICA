@@ -58,14 +58,14 @@ public class TemplatesController {
     @FXML private void changeDeletedFilter() { page = 0; refresh(); }
     @FXML private void toggleTemplateState() {
         var value = templates.getSelectionModel().getSelectedItem();
-        if (value == null || value.deleted()) { message.setText("Selecciona una plantilla vigente o no vigente."); return; }
+        if (value == null || value.deleted()) { DocumentUi.feedback(message, "error", "Selecciona una plantilla vigente o no vigente."); return; }
         var next = value.state() == TemplateState.CURRENT ? TemplateState.UNAVAILABLE : TemplateState.CURRENT;
         DocumentUi.run(pane, message, () -> api.saveTemplate(value.id(), value.name(), value.documentType(), next),
                 saved -> { refresh(); changed.run(); });
     }
     @FXML private void toggleVersionState() {
         var value = versions.getSelectionModel().getSelectedItem();
-        if (value == null || value.deleted()) { message.setText("Selecciona una versión."); return; }
+        if (value == null || value.deleted()) { DocumentUi.feedback(message, "error", "Selecciona una versión."); return; }
         DocumentUi.run(pane, message, () -> api.setVersionCurrent(value.templateId(), value.number(), !value.current()),
                 saved -> { var template = templates.getSelectionModel().getSelectedItem();
                     if (template != null) { DocumentUi.run(pane, message, () -> api.versions(template.id()),
@@ -79,8 +79,8 @@ public class TemplatesController {
     }
     @FXML private void update() {
         var selected = templates.getSelectionModel().getSelectedItem();
-        if (selected == null) { message.setText("Selecciona una plantilla."); return; }
-        if (selected.deleted()) { message.setText("La plantilla eliminada es de solo lectura."); return; }
+        if (selected == null) { DocumentUi.feedback(message, "error", "Selecciona una plantilla."); return; }
+        if (selected.deleted()) { DocumentUi.feedback(message, "error", "La plantilla eliminada es de solo lectura."); return; }
         edit(selected);
     }
     private void edit(Template selected) {
@@ -115,7 +115,7 @@ public class TemplatesController {
     }
     @FXML private void addVersion() {
         var selected = templates.getSelectionModel().getSelectedItem();
-        if (selected == null || selected.deleted()) { message.setText("Selecciona una plantilla no eliminada."); return; }
+        if (selected == null || selected.deleted()) { DocumentUi.feedback(message, "error", "Selecciona una plantilla no eliminada."); return; }
         try {
             var loader = TemplateVersionDialog.loader();
             var dialog = new Stage(); dialog.initOwner(pane.getScene().getWindow()); dialog.initModality(Modality.WINDOW_MODAL);
@@ -126,7 +126,7 @@ public class TemplatesController {
             TemplateVersionDialogController controller = loader.getController();
             controller.configure(api, selected.id(), dialog, () -> { refresh(); changed.run(); });
             dialog.show();
-        } catch (IOException failure) { message.setText("No se pudo abrir el registro de versión."); }
+        } catch (IOException failure) { DocumentUi.feedback(message, "error", "No se pudo abrir el registro de versión."); }
     }
     @FXML private void recover() {
         DocumentUi.run(pane, message, () -> api.registration(operationId.getText(), true), value -> {

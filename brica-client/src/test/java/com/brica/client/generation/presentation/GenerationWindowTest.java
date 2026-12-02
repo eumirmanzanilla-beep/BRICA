@@ -8,6 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class GenerationWindowTest {
     @Test
+    void guidesAccordingToGenerationStateAndPermissions() {
+        assertEquals(true, GenerationWindow.progressHint(null, true, false).contains("prepara un borrador"));
+        assertEquals(true, GenerationWindow.progressHint(null, false, false).contains("historial"));
+        assertEquals(true, GenerationWindow.progressHint("DRAFT", true, false).contains("usuario autorizado"));
+        assertEquals(true, GenerationWindow.progressHint("DRAFT", true, true).contains("confirma"));
+        assertEquals(true, GenerationWindow.progressHint("ERROR", true, true).contains("error"));
+        assertEquals(true, GenerationWindow.progressHint("PROCESSING", true, true).contains("proceso"));
+        assertEquals(true, GenerationWindow.progressHint("FINALIZED", false, false).contains("finalizada"));
+    }
+
+    @Test
     void formatsDocumentLabelsForDraftAndFinalizedDocuments() {
         var draft = new GenerationApiClient.Document(1L, 10L, "Acta_Inicio", 2, "02_v2", null, List.of(), List.of(), false);
         var finalized = new GenerationApiClient.Document(2L, 10L, "Acta_Inicio", 2, "02_v2", "Acta_Inicio-v2.docx", List.of(), List.of(), true);

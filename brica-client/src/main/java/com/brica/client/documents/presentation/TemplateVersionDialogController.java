@@ -117,11 +117,11 @@ public class TemplateVersionDialogController {
         staticAccepted.setVisible(value.staticDocument()); staticAccepted.setManaged(value.staticDocument()); staticAccepted.setSelected(false);
         confirmButton.setDisable(hasErrors);
         if (hasErrors) {
-            message.setText("Corrige el DOCX en Word y vuelve a seleccionarlo.");
+            DocumentUi.feedback(message, "error", "Corrige el DOCX en Word y vuelve a seleccionarlo.");
         } else if (value.staticDocument()) {
-            message.setText("Confirma que el documento es estático para continuar.");
+            DocumentUi.feedback(message, "info", "Confirma que el documento es estático para continuar.");
         } else {
-            message.setText("Clasifica los campos y confirma la versión.");
+            DocumentUi.feedback(message, "info", "Clasifica los campos y confirma la versión.");
         }
     }
     private void adjustLayoutForReview(boolean hasErrors, boolean hasFields) {
@@ -181,13 +181,13 @@ public class TemplateVersionDialogController {
     @FXML private void confirm() {
         if (review == null) { return; }
         try { NameInputRules.require(versionName.getText(), 150); }
-        catch (IllegalArgumentException failure) { message.setText(failure.getMessage()); return; }
+        catch (IllegalArgumentException failure) { DocumentUi.feedback(message, "error", failure.getMessage()); return; }
         var required = new TreeMap<Long, Boolean>();
         for (var entry : choices.entrySet()) {
-            if (entry.getValue().getSelectedToggle() == null) { message.setText("Clasifica todos los campos."); return; }
+            if (entry.getValue().getSelectedToggle() == null) { DocumentUi.feedback(message, "error", "Clasifica todos los campos."); return; }
             required.put(entry.getKey(), (Boolean) entry.getValue().getSelectedToggle().getUserData());
         }
-        if (review.staticDocument() && !staticAccepted.isSelected()) { message.setText("Confirma expresamente el documento estático."); return; }
+        if (review.staticDocument() && !staticAccepted.isSelected()) { DocumentUi.feedback(message, "error", "Confirma expresamente el documento estático."); return; }
         if (confirmationId == null || !required.equals(lastRequired) || lastStatic != staticAccepted.isSelected() || !versionName.getText().equals(lastName)) {
             confirmationId = UUID.randomUUID(); lastRequired = Map.copyOf(required); lastStatic = staticAccepted.isSelected();
             lastName = versionName.getText();
@@ -203,9 +203,10 @@ public class TemplateVersionDialogController {
     @FXML private void recover() {
         if (confirmationId != null) { run(() -> api.registration(confirmationId.toString(), true), this::showOperation); }
     }
-    @FXML private void newConfirmation() { confirmationId = null; confirmation.clear(); message.setText("La próxima confirmación será una operación nueva."); }
+    @FXML private void newConfirmation() { confirmationId = null; confirmation.clear(); DocumentUi.feedback(message, "info", "La próxima confirmación será una operación nueva."); }
     private void showOperation(Operation operation) {
-        message.setText(operation.status() + (operation.failure() == null ? "" : " · " + operation.failure()));
+        DocumentUi.feedback(message, operation.failure() != null ? "error" : "COMPLETED".equals(operation.status()) ? "success" : "info",
+                operation.status() + (operation.failure() == null ? "" : " · " + operation.failure()));
         if ("COMPLETED".equals(operation.status())) { completed.run(); stage.close(); }
         else {
             if (recoveryPane != null) { recoveryPane.setExpanded(true); }
@@ -217,7 +218,7 @@ public class TemplateVersionDialogController {
     }
     private <T> void run(String pendingMessage, java.util.function.Supplier<java.util.concurrent.CompletableFuture<T>> action,
             java.util.function.Consumer<T> success) {
-        if (busy) { return; } busy = true; pane.setDisable(true); message.setText(pendingMessage);
+        if (busy) { return; } busy = true; pane.setDisable(true); DocumentUi.feedback(message, "info", pendingMessage);
         java.util.concurrent.CompletableFuture<T> future;
         try { future = action.get(); } catch (Exception failure) { future = java.util.concurrent.CompletableFuture.failedFuture(failure); }
         future.whenComplete((value, error) -> Platform.runLater(() -> {
@@ -226,7 +227,7 @@ public class TemplateVersionDialogController {
             else {
                 var cause = DocumentUi.cause(error);
                 if (cause instanceof DocumentsApiClient.DocumentApiException apiError && apiError.updatedAnalysis() != null) { showReview(apiError.updatedAnalysis()); }
-                message.setText(cause.getMessage());
+                DocumentUi.feedback(message, "error", cause.getMessage());
                 if (!stage.isShowing()) { stage.show(); }
             }
         }));

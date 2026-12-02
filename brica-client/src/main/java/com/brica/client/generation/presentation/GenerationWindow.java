@@ -44,6 +44,7 @@ public final class GenerationWindow {
     private final ListView<GenerationApiClient.Generation> history = new ListView<>();
     private final Label reviewHeading = new Label(reviewHeading(null));
     private final Label reviewContext = new Label();
+    private final Label progress = new Label();
     private final ComboBox<GenerationApiClient.Document> document = new ComboBox<>();
     private final Label reviewAlert = new Label();
     private final TableView<GenerationApiClient.Field> fields = new TableView<>();
@@ -81,24 +82,35 @@ public final class GenerationWindow {
         configureWrappedLabel(templateSelectionHint, "package-context", true);
         configureWrappedLabel(reviewHeading, null, false);
         configureWrappedLabel(reviewContext, "package-context", true);
+        configureWrappedLabel(progress, "content-description", false);
         configureWrappedLabel(reviewAlert, "diagnostic-error-card", true);
         configureWrappedLabel(message, "package-feedback", true);
 
         var headerNote = new Label("Las versiones se fijan al preparar el borrador. Las correcciones de origen requieren actualizar y revisar de nuevo.");
         configureWrappedLabel(headerNote, null, false);
 
-        var preparation = new VBox(8, new Label("Paquete documental"), packageOptions, templateChoices, templateSelectionHint, prepare);
+        var preparation = new VBox(8, new Label("1. Seleccionar paquete y plantillas"), packageOptions, templateChoices, templateSelectionHint, prepare);
         preparation.getStyleClass().add("package-step-pane");
-        var review = new VBox(8, reviewHeading, reviewContext, document, reviewAlert, fields,
-                new FlowPane(8, 8, refresh, substitute, removeSubstitution, preview, download, downloadZip, confirm, discard));
+        fields.setMinHeight(150);
+        fields.setPrefHeight(220);
+        var review = new VBox(8, reviewHeading, new Label("2. Revisar valores y propuestas"),
+                reviewContext, document, reviewAlert, fields,
+                new FlowPane(8, 8, refresh, substitute, removeSubstitution),
+                new Label("3. Confirmar o conservar el borrador"),
+                new FlowPane(8, 8, confirm, discard),
+                new Label("4. Consultar y descargar"),
+                new FlowPane(8, 8, preview, download, downloadZip));
         review.getStyleClass().add("package-step-pane");
         VBox.setVgrow(fields, Priority.ALWAYS);
+        var reviewScroll = new ScrollPane(review);
+        reviewScroll.setFitToWidth(true);
+        reviewScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         var historyPane = new VBox(8, new Label("Historial de elaboraciones"), history);
         historyPane.getStyleClass().add("package-step-pane");
         VBox.setVgrow(history, Priority.ALWAYS);
-        var split = new SplitPane(historyPane, review);
+        var split = new SplitPane(historyPane, reviewScroll);
         split.setDividerPositions(.30);
-        var root = new VBox(14, headerNote, preparation, split, message);
+        var root = new VBox(14, progress, headerNote, preparation, split, message);
         root.getStyleClass().addAll("app-root", "package-context-root");
         root.setPadding(new Insets(16));
         VBox.setVgrow(split, Priority.ALWAYS);
@@ -231,8 +243,10 @@ public final class GenerationWindow {
                 boolean present = effective != null && !effective.isBlank();
                 if (!hasSub && "INVALID".equals(field.status())) {
                     pending.add(field.key() + " (inválido)");
-                } else if (field.required() && !present) {
-                    pending.add(field.key() + " (obligatorio faltante)");
+                } else if (!present) {
+                    pending.add(field.key() + " (faltante)");
+                } else if (effective.matches("(?s).*\\{\\{[A-Z0-9_]{1,50}}}.*")) {
+                    pending.add(field.key() + " (contiene un marcador sin resolver)");
                 }
             }
             if (!pending.isEmpty()) {
@@ -620,6 +634,7 @@ public final class GenerationWindow {
     private void controls() {
         boolean editable = current != null && ("DRAFT".equals(current.state()) || "ERROR".equals(current.state()));
         boolean selected = document.getValue() != null;
+        progress.setText(progressHint(current == null ? null : current.state(), mayDraft, mayConfirm));
         prepare.setDisable(!mayDraft || packageOptions.getValue() == null || selectedTemplates().isEmpty());
         refresh.setDisable(!mayDraft || !editable);
         substitute.setDisable(!mayDraft || !editable || fields.getSelectionModel().getSelectedItem() == null);
@@ -631,6 +646,23 @@ public final class GenerationWindow {
         downloadZip.setDisable(!mayDownload || current == null || !"FINALIZED".equals(current.state()));
         confirm.setDisable(!mayConfirm || !editable);
         discard.setDisable(!mayDraft || !editable);
+    }
+
+    static String progressHint(String state, boolean mayDraft, boolean mayConfirm) {
+        if (state == null) {
+            return mayDraft
+                    ? "Para comenzar, selecciona un paquete y prepara un borrador; también puedes retomar una elaboración del historial."
+                    : "Selecciona una elaboración del historial para consultar sus documentos.";
+        }
+        return switch (state) {
+            case "DRAFT" -> mayConfirm
+                    ? "Borrador seleccionado: revisa los valores y, cuando corresponda, confirma los documentos."
+                    : "Borrador seleccionado: revisa los valores. La confirmación requiere un usuario autorizado.";
+            case "ERROR" -> "La elaboración tiene un error: revisa el aviso y los valores antes de reintentar.";
+            case "PROCESSING" -> "La elaboración está en proceso. Consulta su estado en el historial.";
+            case "FINALIZED" -> "Elaboración finalizada: selecciona un documento para consultar o descargar el resultado autorizado.";
+            default -> "Selecciona un documento para revisar la elaboración.";
+        };
     }
 
     private void busy(boolean busy, String text) {

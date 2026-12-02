@@ -86,7 +86,7 @@
             <!-- ESTADO DEL SISTEMA -->
             <VBox spacing="8" styleClass="sidebar-status">
                 <Label text="ESTADO DEL SISTEMA" styleClass="sidebar-heading"/>
-                <Label fx:id="serverStatusLabel" text="Servidor no verificado" wrapText="true"
+                <Label fx:id="serverStatusLabel" text="Conexión aún no comprobada." wrapText="true"
                        maxWidth="Infinity" styleClass="server-status"/>
                 <Button fx:id="checkServerButton" text="Comprobar servidor" onAction="#onCheckServer"
                         maxWidth="Infinity" styleClass="server-check-button"/>
