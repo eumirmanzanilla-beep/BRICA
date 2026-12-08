@@ -690,7 +690,7 @@ class DocumentConfigurationIntegrationTest {
             var inactivePackage = as(() -> packages.create(owner, uniqueName("Inactivo_"), List.of(id), true));
             assertTrue(inactivePackage.ready());
             assertTrue(as(() -> selection.options(workId, 0, 100)).stream().noneMatch(p -> p.id().equals(inactivePackage.id())));
-            assertEquals(DocumentPackage.State.DRAFT, as(() -> packages.create(null, "Draft", List.of(id), false)).state());
+            assertEquals(DocumentPackage.State.DRAFT, as(() -> packages.create(null, uniqueName("Draft_"), List.of(id), false)).state());
         }
         as(() -> { templates.delete(id); return null; });
         assertTrue(as(() -> templates.list(0, 100)).stream().noneMatch(t -> t.id().equals(id)));
@@ -721,7 +721,7 @@ class DocumentConfigurationIntegrationTest {
         long client = client(); long work = work(client);
         var p = as(() -> packages.create(client, "Applicable", List.of(b, a), true));
         as(() -> packages.create(client(), "Foreign", List.of(a), true));
-        as(() -> packages.create(client, "Draft", List.of(a), false));
+        as(() -> packages.create(client, uniqueName("Draft_"), List.of(a), false));
         var options = as(() -> selection.options(work, 0, 50));
         assertEquals(1, options.size()); assertEquals(2, options.getFirst().templates().size());
         var result = as(() -> selection.resolve(work, p.id(), p.revision(), List.of(new DocumentSelectionService.Selection(a, 1))));

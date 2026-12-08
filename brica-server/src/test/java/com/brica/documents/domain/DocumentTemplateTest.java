@@ -22,4 +22,16 @@ class DocumentTemplateTest {
 
         assertEquals(TemplateState.UNAVAILABLE, template.getState());
     }
+
+    @Test
+    void defaultsNullOrBlankDocumentTypeToGeneral() {
+        var fromNull = new DocumentTemplate("Acta", null, TemplateState.DRAFT);
+        assertEquals("GENERAL", fromNull.getDocumentType());
+
+        var fromBlank = new DocumentTemplate("Anexo", "   ", TemplateState.CURRENT);
+        assertEquals("GENERAL", fromBlank.getDocumentType());
+
+        fromBlank.change("Anexo_actualizado", "", TemplateState.CURRENT);
+        assertEquals("GENERAL", fromBlank.getDocumentType());
+    }
 }

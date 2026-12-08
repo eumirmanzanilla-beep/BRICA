@@ -2,16 +2,22 @@
 package com.brica.clients.domain;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Objects;
 
 import com.brica.server.shared.validation.domain.InputRules;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -38,6 +44,11 @@ public class Client {
 
     @Column(name = "document_name", length = 1000)
     private String documentName;
+
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @OrderBy("id ASC")
+    private List<ClientContact> contacts = new ArrayList<>();
 
     protected Client() {
     }
@@ -93,5 +104,16 @@ public class Client {
 
     public OffsetDateTime getDeletedAt() {
         return deletedAt;
+    }
+
+    public List<ClientContact> getContacts() {
+        return Collections.unmodifiableList(contacts);
+    }
+
+    public void replaceContacts(List<ClientContact> updatedContacts) {
+        contacts.clear();
+        if (updatedContacts != null) {
+            contacts.addAll(updatedContacts);
+        }
     }
 }

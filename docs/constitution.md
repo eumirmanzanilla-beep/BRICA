@@ -1,6 +1,6 @@
 # Constitución de BRICA
 
-**Versión** 1.0.0 · **Estado** Propuesta para adopción
+**Versión** 1.1.0 · **Estado** Adoptada (Enmienda Spec 004, 2026-12-08)
 
 BRICA centraliza la gestión de obras y su documentación para la operación interna de una constructora. Esta constitución establece los principios que deben respetar las especificaciones, el código y las contribuciones realizadas con asistencia de IA.
 
@@ -12,7 +12,7 @@ Define el comportamiento esperado y sus criterios de aceptación antes de implem
 
 ## II. El servidor concentra las reglas y protege los datos
 
-BRICA mantiene un cliente JavaFX y un servidor Spring Boot organizado por funcionalidad. El cliente consume la API REST. El servidor decide la validez de los datos, aplica las reglas de negocio y comprueba la autorización cuando corresponda. Las validaciones de interfaz pueden orientar al usuario y deben corresponder al comportamiento del servidor.
+BRICA mantiene un servidor Spring Boot organizado por funcionalidad y una interfaz web de escritorio en React servida en el mismo origen por `brica-server` (conservando temporalmente el cliente JavaFX `brica-client` durante la transición). El cliente consume la API REST. El servidor decide la validez de los datos, aplica las reglas de negocio y comprueba la autorización cuando corresponda. Las validaciones de interfaz pueden orientar al usuario y deben corresponder al comportamiento del servidor.
 
 En el backend, la API invoca los casos de uso de aplicación, el dominio concentra las reglas del negocio y la infraestructura implementa los puertos de persistencia e integración. Respeta los límites existentes al añadir una funcionalidad y justifica cualquier cambio arquitectónico o dependencia nueva antes de incorporarlo.
 
@@ -34,7 +34,7 @@ Mantén los archivos físicos en el almacenamiento del servidor y los metadatos 
 
 Mantén el cambio acotado al propósito aprobado. En un refactor, preserva el comportamiento observable y revisa los consumidores y recursos afectados. Cuando se muevan controladores JavaFX, verifica sus referencias FXML y comprueba la apertura de la pantalla.
 
-Ejecuta las verificaciones de Maven que correspondan al cambio y añade o actualiza pruebas cuando haya un comportamiento nuevo o una regresión concreta que cubrir. Usa WSL para el desarrollo y las comprobaciones de código, y Windows para la validación visual de JavaFX. Registra qué se ejecutó, qué resultado dio y qué sigue pendiente. La compilación y la apertura de una pantalla son comprobaciones distintas.
+Ejecuta las verificaciones de Maven y de frontend (`brica-web`) que correspondan al cambio y añade o actualiza pruebas cuando haya un comportamiento nuevo o una regresión concreta que cubrir. Usa WSL/Linux para el desarrollo y las comprobaciones de código y E2E, y Windows para la validación visual de JavaFX (mientras permanezca en transición) o de la aplicación web con Microsoft Word. Registra qué se ejecutó, qué resultado dio y qué sigue pendiente. La compilación y la apertura de una pantalla son comprobaciones distintas.
 
 ## VI. El responsable del proyecto dirige los cambios asistidos por IA
 
@@ -47,3 +47,4 @@ Los comandos y las skills aplican estas reglas dentro de su alcance. Usa /featur
 - Esta constitución fija los principios. AGENTS.md recoge las instrucciones operativas y los comandos. El ERS y el Diccionario de Datos detallan el comportamiento y los datos. El DAS y los ADR registran el diseño y sus decisiones.
 - Cuando una especificación, un plan o un cambio contradiga un principio, señala el conflicto antes de implementarlo. Una excepción requiere aprobación expresa, alcance y motivo registrados en la especificación, el issue o un ADR.
 - El responsable del proyecto aprueba la adopción y las enmiendas. Registra la versión, la fecha y el motivo de cada modificación. Revisa AGENTS.md, comandos y skills afectados al incorporar una enmienda.
+- **v1.1.0 (2026-12-08):** Enmienda aprobada con Spec 004 para incorporar la interfaz web de escritorio en React (`brica-web`) servida en mismo origen por `brica-server`, conservando temporalmente `brica-client` durante la transición y actualizando las comprobaciones del Principio V. La actualización operativa de `AGENTS.md` y documentación complementaria se programa al cierre verificado de `brica-web` (Issue 08).

@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.brica.client.core.http.ServerSession;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -27,7 +28,7 @@ public final class ClientsApiClient {
 
         session = ServerSession.shared(serverBaseUri);
 
-        mapper = new ObjectMapper();
+        mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         clientsUri = serverBaseUri.resolve(
                 "/api/v1/clients"

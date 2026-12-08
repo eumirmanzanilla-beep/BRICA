@@ -22,15 +22,18 @@ public class JpaClientStore implements ClientStore {
 
     @Override
     public Client save(Client client) {
-        return repository.saveAndFlush(client);
+        return initializeContacts(repository.saveAndFlush(client));
     }
 
     @Override
     public Optional<Client> findById(Long id) {
-        return repository.findByIdAndDeletedAtIsNull(id);
+        return repository.findByIdAndDeletedAtIsNull(id).map(this::initializeContacts);
     }
 
-    @Override public Optional<Client> findForUpdate(Long id) { return repository.findForUpdate(id); }
+    @Override
+    public Optional<Client> findForUpdate(Long id) {
+        return repository.findForUpdate(id).map(this::initializeContacts);
+    }
 
     @Override
     public List<Client> list(int page, int size) {
@@ -40,8 +43,15 @@ public class JpaClientStore implements ClientStore {
                 Sort.by("id")
         );
 
-        return repository
+        var clients = repository
                 .findAllByDeletedAtIsNull(pageable)
                 .getContent();
+        clients.forEach(this::initializeContacts);
+        return clients;
+    }
+
+    private Client initializeContacts(Client client) {
+        client.getContacts().size();
+        return client;
     }
 }

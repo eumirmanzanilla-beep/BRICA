@@ -26,6 +26,13 @@ public class DocumentPackage {
     private java.time.OffsetDateTime deletedAt;
     @Column(nullable = false)
     private boolean ready;
+    @Column(nullable = false)
+    private boolean pinned = false;
+    @ElementCollection
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @CollectionTable(name = "document_package_clients", joinColumns = @JoinColumn(name = "package_id"))
+    @Column(name = "client_id", nullable = false)
+    private Set<Long> linkedClientIds = new HashSet<>();
     @ElementCollection
     @org.hibernate.annotations.BatchSize(size = 50)
     @CollectionTable(name = "document_package_templates", joinColumns = @JoinColumn(name = "package_id"))
@@ -80,4 +87,13 @@ public class DocumentPackage {
     public State getState() { return state; }
     public Long getRevision() { return revision; }
     public Set<Long> getTemplateIds() { return Set.copyOf(templateIds); }
+    public boolean isPinned() { return pinned; }
+    public void setPinned(boolean pinned) { this.pinned = pinned; }
+    public Set<Long> getLinkedClientIds() { return Set.copyOf(linkedClientIds); }
+    public void replaceLinkedClients(Set<Long> clientIds) {
+        linkedClientIds.clear();
+        if (clientIds != null) {
+            linkedClientIds.addAll(clientIds);
+        }
+    }
 }

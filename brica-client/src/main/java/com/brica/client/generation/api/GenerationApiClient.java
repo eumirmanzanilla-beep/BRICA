@@ -11,12 +11,13 @@ import java.util.concurrent.CompletableFuture;
 import com.brica.client.core.http.ServerSession;
 import com.brica.client.documents.api.DocumentDtos;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public final class GenerationApiClient {
     private final URI base;
     private final ServerSession session;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public GenerationApiClient(URI base) {
         this(base, ServerSession.shared(base));

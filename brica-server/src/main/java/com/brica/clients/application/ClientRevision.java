@@ -12,6 +12,15 @@ public final class ClientRevision {
             String part = value == null ? "N" : "V" + value;
             text.append(part.length()).append(':').append(part);
         }
+        var contacts = client.getContacts();
+        if (contacts != null) {
+            for (var contact : contacts) {
+                for (Object value : new Object[]{contact.getId(), contact.getName(), contact.getPhone(), contact.getEmail()}) {
+                    String part = value == null ? "N" : "V" + value;
+                    text.append(part.length()).append(':').append(part);
+                }
+            }
+        }
         return "\"" + DocumentHashes.sha256(text.toString()) + "\"";
     }
     public static void check(Client client, String expected) {
