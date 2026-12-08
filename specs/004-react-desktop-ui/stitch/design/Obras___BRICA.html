@@ -1,0 +1,846 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obras — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <!-- Marca BRICA -->
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="body-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md">Catálogo documental</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Pie de barra lateral -->
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Cabecera única -->
+      <header class="bg-surface-card border-b border-border-subtle px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Obras</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Listado general de expedientes registrados, clientes asignados y acceso documental.
+          </p>
+        </div>
+        <!-- COMPONENT: button-with-icon -->
+        <a href="../obra-registro/ObraRegistro.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-engineering-blue hover:bg-engineering-blue-hover text-on-primary font-label text-label-md border border-engineering-blue transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Registrar obra</span>
+        </a>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="p-6 flex flex-col gap-4">
+        <!-- Barra de búsqueda y filtro -->
+        <section aria-label="Filtros de obras" class="bg-surface-card border border-border-subtle rounded-lg p-4 flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-wrap items-end gap-4 flex-1 min-w-[300px]">
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 flex-1 min-w-[260px] max-w-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Buscar obra o cliente</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input id="obras-search" type="search" placeholder="Nombre, cliente o código EXP..." class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-engineering-blue focus:ring-1 focus:ring-engineering-blue focus:outline-none">
+              </div>
+            </label>
+
+            <label class="flex flex-col gap-1.5 min-w-[200px]">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cliente</span>
+              <select id="obras-client-filter" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface focus:border-engineering-blue focus:ring-1 focus:ring-engineering-blue focus:outline-none">
+                <option value>Todos los clientes</option>
+                <option value="Ayuntamiento de Valdepeñas">Ayuntamiento de Valdepeñas</option>
+                <option value="Constructora Sierra Norte S.L.">Constructora Sierra Norte S.L.</option>
+                <option value="Promociones Alcarria S.A.">Promociones Alcarria S.A.</option>
+                <option value="Clínica Salud Integral S.L.">Clínica Salud Integral S.L.</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="obras-clear-btn" type="button" class="inline-flex items-center px-3 py-1.5 rounded bg-surface-card hover:bg-surface-hover text-on-surface border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Limpiar filtros</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tabla minimalista de obras -->
+        <section aria-label="Listado de obras" class="flex flex-col gap-3">
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto border border-border-subtle rounded-lg bg-surface-card">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="h-11 bg-surface border-b border-border-subtle">
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Código</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">
+                    <span data-design-text-token="label-md">Nombre de obra</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">
+                    <span data-design-text-token="label-md">Cliente</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Actualización</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Estado</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="obras-tbody" class="divide-y divide-border-subtle">
+                <!-- Obra 1 (expandida por defecto para previsualización) -->
+                <tr data-obra-id="EXP-2026-041" data-client="Ayuntamiento de Valdepeñas" data-expanded="true" class="obra-main-row h-12 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-primary tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="true" aria-label="Expandir detalle de EXP-2026-041" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change rotate-90" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-041</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <span data-design-text-token="body-strong">Centro Cultural La Confianza</span>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Ayuntamiento de Valdepeñas</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">02/12/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-accent-soft text-on-accent-soft font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-accent-soft shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">En proceso</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-041" class="obra-detail-row bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Calle Real, 45 · Valdepeñas" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0148" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Edificaciones Manchegas S.L." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="485.000,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="21% (101.850,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="En proceso" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="15/10/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="30/06/2027" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Reforma integral del auditorio y salas de exposición, incluyendo cuadro de mediciones y pliego de condiciones técnicas.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+
+                <!-- Obra 2 -->
+                <tr data-obra-id="EXP-2026-039" data-client="Constructora Sierra Norte S.L." data-expanded="false" class="obra-main-row h-12 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de EXP-2026-039" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-039</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <span data-design-text-token="body-strong">Rehabilitación Nave Sector 4</span>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Constructora Sierra Norte S.L.</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">29/11/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-success-tint text-on-success-tint font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">Terminada</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-039" class="obra-detail-row hidden bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Polígono Norte, Parcela 14" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0112" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Constructora Sierra Norte S.L." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="310.000,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="21% (65.100,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="Terminada" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="04/05/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="28/11/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Rehabilitación de cubierta, cerramientos metálicos y solera industrial de la nave del sector 4.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+
+                <!-- Obra 3 -->
+                <tr data-obra-id="EXP-2026-037" data-client="Promociones Alcarria S.A." data-expanded="false" class="obra-main-row h-12 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de EXP-2026-037" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-037</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <span data-design-text-token="body-strong">Edificio Calle Mayor 18</span>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Promociones Alcarria S.A.</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">25/11/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-accent-soft text-on-accent-soft font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-accent-soft shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">En proceso</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-037" class="obra-detail-row hidden bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Calle Mayor, 18 · Guadalajara" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0095" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Obras y Estructuras Henares S.A." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="720.000,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="10% (72.000,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="En proceso" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="21/09/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="15/12/2027" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Construcción de edificio plurifamiliar de 12 viviendas, garaje y locales comerciales en planta baja.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+
+                <!-- Obra 4 (Documentación pendiente -> tono más opaco) -->
+                <tr data-obra-id="EXP-2026-034" data-client="Clínica Salud Integral S.L." data-pending-docs="true" data-expanded="false" class="obra-main-row h-12 bg-surface-selected hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de EXP-2026-034" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-034</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface-variant">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span data-design-text-token="body-strong">Clínica Dental Argüelles</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface border border-border-strong font-label text-label-sm text-on-surface-variant">Doc. pendiente</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Clínica Salud Integral S.L.</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">19/11/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-warning-tint text-on-warning-tint font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">En pausa</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-034" class="obra-detail-row hidden bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Calle Princesa, 62 · Madrid" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0081" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Reformas Centro Madrid S.L." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="142.500,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="21% (29.925,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="En pausa" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="12/09/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="30/03/2027" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Adecuación de local comercial para clínica dental, instalaciones sanitarias y salas de rayos X.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+
+                <!-- Obra 5 -->
+                <tr data-obra-id="EXP-2026-031" data-client="Ayuntamiento de Manzanares" data-expanded="false" class="obra-main-row h-12 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de EXP-2026-031" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-031</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <span data-design-text-token="body-strong">Cubierta Polideportivo Municipal</span>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Ayuntamiento de Manzanares</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">12/11/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-success-tint text-on-success-tint font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">Terminada</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-031" class="obra-detail-row hidden bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Av. del Deporte, s/n · Manzanares" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0064" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Cubiertas Metálicas La Mancha S.L." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="265.000,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="21% (55.650,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="Terminada" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="28/04/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="10/11/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Sustitución integral de cubierta metálica e impermeabilización de graderío en polideportivo municipal.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+
+                <!-- Obra 6 (Documentación pendiente -> tono más opaco) -->
+                <tr data-obra-id="EXP-2026-028" data-client="Logística Manchega S.A." data-pending-docs="true" data-expanded="false" class="obra-main-row h-12 bg-surface-selected hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de EXP-2026-028" class="obra-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="mono-md">EXP-2026-028</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-strong text-on-surface-variant">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span data-design-text-token="body-strong">Muelles de Carga P-12</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface border border-border-strong font-label text-label-sm text-on-surface-variant">Doc. pendiente</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant">
+                    <span data-design-text-token="body-md">Logística Manchega S.A.</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="mono-sm">08/11/2026</span>
+                  </td>
+                  <td class="px-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap bg-accent-soft text-on-accent-soft font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-accent-soft shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="label-sm">En proceso</span>
+                    </span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../obra-registro/ObraRegistro.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../obra-generacion/ObraGeneracion.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Exportar</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="EXP-2026-028" class="obra-detail-row hidden bg-surface">
+                  <td colspan="6" class="px-6 py-5">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">visibility</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Datos técnicos de la obra</span>
+                      </div>
+                      <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded bg-surface-card border border-border-subtle font-label text-label-sm text-on-surface-variant">Solo lectura</span>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="return false;">
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubicación</span>
+                        <input type="text" readonly value="Plataforma Sur, Nave P-12" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Número de contrato</span>
+                        <input type="text" readonly value="CTO-2026-0049" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contratista</span>
+                        <input type="text" readonly value="Pavimentos y Logística Sur S.L." class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto contratado</span>
+                        <input type="text" readonly value="198.000,00 €" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">IVA</span>
+                        <input type="text" readonly value="21% (41.580,00 €)" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estado</span>
+                        <input type="text" readonly value="En proceso" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de inicio</span>
+                        <input type="text" readonly value="14/08/2026" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fecha de terminación</span>
+                        <input type="text" readonly value="20/02/2027" class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-mono text-mono-sm text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      </label>
+                      <label class="flex flex-col gap-1 md:col-span-3">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Descripción</span>
+                        <textarea rows="2" readonly class="px-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none">Instalación de muelles hidráulicos de carga, niveladores y pavimentación exterior de plataforma.</textarea>
+                      </label>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Estado vacío cuando no hay coincidencias -->
+          <div id="obras-empty" class="hidden bg-surface-card border border-border-subtle rounded-lg p-10 text-center flex flex-col items-center gap-2">
+            <p data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">No se han encontrado obras con los filtros actuales.</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pruebe a limpiar la búsqueda o seleccione otro cliente.</p>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <span id="obras-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mostrando 6 de 6 obras registradas</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Las filas con tono más opaco indican documentación pendiente · Haz clic en una obra para ver sus datos técnicos</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('obras-search');
+      var clientSelect = document.getElementById('obras-client-filter');
+      var clearBtn = document.getElementById('obras-clear-btn');
+      var tbody = document.getElementById('obras-tbody');
+      var emptyBox = document.getElementById('obras-empty');
+      var countLabel = document.getElementById('obras-count');
+      var mainRows = Array.prototype.slice.call(tbody.querySelectorAll('tr.obra-main-row'));
+
+      function setRowExpanded(row, expanded) {
+        var obraId = row.getAttribute('data-obra-id');
+        var detailRow = tbody.querySelector('tr[data-detail-for="' + obraId + '"]');
+        var btn = row.querySelector('.obra-toggle-btn');
+        var icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
+        row.setAttribute('data-expanded', expanded ? 'true' : 'false');
+        if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (icon) icon.classList.toggle('rotate-90', expanded);
+        if (detailRow) {
+          var isMainHidden = row.classList.contains('hidden');
+          detailRow.classList.toggle('hidden', isMainHidden || !expanded);
+        }
+      }
+
+      mainRows.forEach(function (row) {
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('a')) return;
+          var current = row.getAttribute('data-expanded') === 'true';
+          setRowExpanded(row, !current);
+        });
+      });
+
+      function filterRows() {
+        var q = (searchInput.value || '').toLowerCase().trim();
+        var client = clientSelect.value;
+        var visible = 0;
+        mainRows.forEach(function (row) {
+          var text = row.textContent.toLowerCase();
+          var rowClient = row.getAttribute('data-client') || '';
+          var matchText = !q || text.indexOf(q) !== -1;
+          var matchClient = !client || rowClient === client;
+          var show = matchText && matchClient;
+          row.classList.toggle('hidden', !show);
+          var isExpanded = row.getAttribute('data-expanded') === 'true';
+          setRowExpanded(row, isExpanded);
+          if (show) visible++;
+        });
+        emptyBox.classList.toggle('hidden', visible > 0);
+        countLabel.textContent = 'Mostrando ' + visible + ' de ' + mainRows.length + ' obras registradas';
+      }
+
+      searchInput.addEventListener('input', filterRows);
+      clientSelect.addEventListener('change', filterRows);
+      clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        clientSelect.value = '';
+        filterRows();
+      });
+    })();
+  </script>
+
+
+</body></html>

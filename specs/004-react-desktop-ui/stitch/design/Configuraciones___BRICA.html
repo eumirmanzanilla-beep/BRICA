@@ -1,0 +1,459 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuraciones — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <!-- Marca BRICA -->
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="body-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="body-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md">Catálogo documental</span>
+          </a>
+          <a href="../configuraciones/Configuraciones.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Configuraciones</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Pie de barra lateral: estado de conexión y cierre de sesión -->
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Cabecera única -->
+      <header class="bg-surface-card border-b border-border-subtle px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Configuraciones</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Administración del sistema y eliminación permanente de obras y clientes.
+          </p>
+        </div>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="p-6 flex flex-col gap-6 max-w-4xl">
+        <!-- Aviso de resultado -->
+        <div id="feedback-banner" class="hidden bg-success-tint border border-success/30 rounded-lg px-4 py-3 flex items-center justify-between gap-3" role="status" aria-live="polite">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-on-success-tint" aria-hidden="true">check_circle</span>
+            <p id="feedback-text" data-design-text-token="body-md" class="font-body text-body-md text-on-success-tint"></p>
+          </div>
+          <button type="button" id="feedback-close" class="inline-flex items-center justify-center p-1 rounded text-on-success-tint hover:bg-success/10 transition-colors duration-state-change" aria-label="Cerrar aviso">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Tarjeta: Eliminar una obra -->
+        <section aria-labelledby="titulo-eliminar-obra" class="bg-surface-card border border-border-subtle rounded-lg p-6 flex flex-col gap-5">
+          <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">folder_delete</span>
+                <h2 id="titulo-eliminar-obra" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Eliminar una obra</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Seleccione una obra registrada para eliminarla permanentemente junto con sus documentos asociados.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="select-obra" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Obra a eliminar</label>
+              <select id="select-obra" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+                <option value>Seleccione una obra...</option>
+              </select>
+            </div>
+
+            <!-- Resumen de la obra seleccionada -->
+            <div id="obra-summary" class="hidden bg-surface border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="obra-code" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface bg-surface-card border border-border-subtle px-2 py-0.5 rounded"></span>
+                  <span id="obra-name" data-design-text-token="body-strong" class="font-body font-bold text-body-md text-on-surface"></span>
+                </div>
+                <p id="obra-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant"></p>
+              </div>
+              <button type="button" id="btn-request-delete-obra" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-danger hover:bg-on-danger-tint text-on-danger font-label text-label-md transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-md">Eliminar obra</span>
+              </button>
+            </div>
+
+            <!-- Confirmación en línea de obra -->
+            <div id="obra-confirm" class="hidden bg-danger-tint border border-danger/30 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-danger-tint shrink-0 mt-0.5" aria-hidden="true">warning</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-danger-tint">
+                  Esta acción eliminará la obra y todas sus generaciones registradas de forma irreversible. ¿Desea continuar?
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-cancel-obra" class="inline-flex items-center justify-center px-3.5 py-2 rounded bg-surface-card hover:bg-surface-hover text-on-surface border border-border-strong font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Cancelar</span>
+                </button>
+                <button type="button" id="btn-confirm-obra" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-danger hover:bg-on-danger-tint text-on-danger font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Confirmar eliminación</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="obra-empty-msg" class="hidden text-body-md text-on-surface-variant">No hay más obras disponibles para eliminar.</p>
+          </div>
+        </section>
+
+        <!-- Tarjeta: Eliminar un cliente -->
+        <section aria-labelledby="titulo-eliminar-cliente" class="bg-surface-card border border-border-subtle rounded-lg p-6 flex flex-col gap-5">
+          <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">person_remove</span>
+                <h2 id="titulo-eliminar-cliente" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Eliminar un cliente</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Seleccione un cliente del directorio para darlo de baja permanentemente del sistema.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="select-cliente" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cliente a eliminar</label>
+              <select id="select-cliente" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+                <option value>Seleccione un cliente...</option>
+              </select>
+            </div>
+
+            <!-- Resumen del cliente seleccionado -->
+            <div id="cliente-summary" class="hidden bg-surface border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="cliente-cif" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface bg-surface-card border border-border-subtle px-2 py-0.5 rounded"></span>
+                  <span id="cliente-name" data-design-text-token="body-strong" class="font-body font-bold text-body-md text-on-surface"></span>
+                </div>
+                <p id="cliente-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant"></p>
+              </div>
+              <button type="button" id="btn-request-delete-cliente" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-danger hover:bg-on-danger-tint text-on-danger font-label text-label-md transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-md">Eliminar cliente</span>
+              </button>
+            </div>
+
+            <!-- Confirmación en línea de cliente -->
+            <div id="cliente-confirm" class="hidden bg-danger-tint border border-danger/30 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-danger-tint shrink-0 mt-0.5" aria-hidden="true">warning</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-danger-tint">
+                  Esta acción eliminará el cliente seleccionado y su vinculación con obras y paquetes. ¿Desea continuar?
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-cancel-cliente" class="inline-flex items-center justify-center px-3.5 py-2 rounded bg-surface-card hover:bg-surface-hover text-on-surface border border-border-strong font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Cancelar</span>
+                </button>
+                <button type="button" id="btn-confirm-cliente" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-danger hover:bg-on-danger-tint text-on-danger font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Confirmar eliminación</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="cliente-empty-msg" class="hidden text-body-md text-on-surface-variant">No hay más clientes disponibles para eliminar.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const obras = [
+        { id: 'obra-1', code: 'EXP-2026-041', name: 'Centro Cultural La Confianza', client: 'Ayuntamiento de Valdepeñas', date: '14/11/2026', docs: 6 },
+        { id: 'obra-2', code: 'EXP-2026-039', name: 'Rehabilitación Nave Sector 4', client: 'Constructora Sierra Norte S.L.', date: '08/11/2026', docs: 4 },
+        { id: 'obra-3', code: 'EXP-2026-034', name: 'Adecuación Oficinas Centrales', client: 'Grupo Inmobiliario Alcarria', date: '27/10/2026', docs: 5 },
+        { id: 'obra-4', code: 'EXP-2026-028', name: 'Pavimentación Calle Mayor', client: 'Ayuntamiento de Manzanares', date: '12/10/2026', docs: 3 }
+      ];
+
+      const clientes = [
+        { id: 'cli-1', cif: 'P1308700A', name: 'Ayuntamiento de Valdepeñas', obrasCount: 3, paquetesCount: 2 },
+        { id: 'cli-2', cif: 'B84920145', name: 'Constructora Sierra Norte S.L.', obrasCount: 2, paquetesCount: 1 },
+        { id: 'cli-3', cif: 'B19204811', name: 'Grupo Inmobiliario Alcarria', obrasCount: 1, paquetesCount: 2 },
+        { id: 'cli-4', cif: 'P1305300C', name: 'Ayuntamiento de Manzanares', obrasCount: 1, paquetesCount: 1 }
+      ];
+
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackClose = document.getElementById('feedback-close');
+
+      function showFeedback(message) {
+        feedbackText.textContent = message;
+        feedbackBanner.classList.remove('hidden');
+      }
+
+      feedbackClose.addEventListener('click', () => {
+        feedbackBanner.classList.add('hidden');
+      });
+
+      // --- Gestión de eliminación de obras ---
+      const selectObra = document.getElementById('select-obra');
+      const obraSummary = document.getElementById('obra-summary');
+      const obraCode = document.getElementById('obra-code');
+      const obraName = document.getElementById('obra-name');
+      const obraMeta = document.getElementById('obra-meta');
+      const obraConfirm = document.getElementById('obra-confirm');
+      const obraEmptyMsg = document.getElementById('obra-empty-msg');
+      const btnReqObra = document.getElementById('btn-request-delete-obra');
+      const btnCancelObra = document.getElementById('btn-cancel-obra');
+      const btnConfirmObra = document.getElementById('btn-confirm-obra');
+
+      function renderObrasOptions() {
+        selectObra.innerHTML = '<option value="">Seleccione una obra...</option>';
+        obras.forEach((o) => {
+          const opt = document.createElement('option');
+          opt.value = o.id;
+          opt.textContent = `${o.code} — ${o.name} (${o.client})`;
+          selectObra.appendChild(opt);
+        });
+        obraEmptyMsg.classList.toggle('hidden', obras.length > 0);
+        selectObra.disabled = obras.length === 0;
+      }
+
+      function updateObraSelection() {
+        const selected = obras.find((o) => o.id === selectObra.value);
+        obraConfirm.classList.add('hidden');
+        if (!selected) {
+          obraSummary.classList.add('hidden');
+          return;
+        }
+        obraCode.textContent = selected.code;
+        obraName.textContent = selected.name;
+        obraMeta.textContent = `Cliente: ${selected.client} · Alta: ${selected.date} · ${selected.docs} documentos`;
+        obraSummary.classList.remove('hidden');
+      }
+
+      selectObra.addEventListener('change', updateObraSelection);
+      btnReqObra.addEventListener('click', () => {
+        obraConfirm.classList.remove('hidden');
+      });
+      btnCancelObra.addEventListener('click', () => {
+        obraConfirm.classList.add('hidden');
+      });
+      btnConfirmObra.addEventListener('click', () => {
+        const idx = obras.findIndex((o) => o.id === selectObra.value);
+        if (idx === -1) return;
+        const removed = obras.splice(idx, 1)[0];
+        renderObrasOptions();
+        selectObra.value = '';
+        updateObraSelection();
+        showFeedback(`Obra "${removed.code} — ${removed.name}" eliminada correctamente.`);
+      });
+
+      // --- Gestión de eliminación de clientes ---
+      const selectCliente = document.getElementById('select-cliente');
+      const clienteSummary = document.getElementById('cliente-summary');
+      const clienteCif = document.getElementById('cliente-cif');
+      const clienteName = document.getElementById('cliente-name');
+      const clienteMeta = document.getElementById('cliente-meta');
+      const clienteConfirm = document.getElementById('cliente-confirm');
+      const clienteEmptyMsg = document.getElementById('cliente-empty-msg');
+      const btnReqCliente = document.getElementById('btn-request-delete-cliente');
+      const btnCancelCliente = document.getElementById('btn-cancel-cliente');
+      const btnConfirmCliente = document.getElementById('btn-confirm-cliente');
+
+      function renderClientesOptions() {
+        selectCliente.innerHTML = '<option value="">Seleccione un cliente...</option>';
+        clientes.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${c.cif})`;
+          selectCliente.appendChild(opt);
+        });
+        clienteEmptyMsg.classList.toggle('hidden', clientes.length > 0);
+        selectCliente.disabled = clientes.length === 0;
+      }
+
+      function updateClienteSelection() {
+        const selected = clientes.find((c) => c.id === selectCliente.value);
+        clienteConfirm.classList.add('hidden');
+        if (!selected) {
+          clienteSummary.classList.add('hidden');
+          return;
+        }
+        clienteCif.textContent = selected.cif;
+        clienteName.textContent = selected.name;
+        clienteMeta.textContent = `${selected.obrasCount} obras asociadas · ${selected.paquetesCount} paquetes vinculados`;
+        clienteSummary.classList.remove('hidden');
+      }
+
+      selectCliente.addEventListener('change', updateClienteSelection);
+      btnReqCliente.addEventListener('click', () => {
+        clienteConfirm.classList.remove('hidden');
+      });
+      btnCancelCliente.addEventListener('click', () => {
+        clienteConfirm.classList.add('hidden');
+      });
+      btnConfirmCliente.addEventListener('click', () => {
+        const idx = clientes.findIndex((c) => c.id === selectCliente.value);
+        if (idx === -1) return;
+        const removed = clientes.splice(idx, 1)[0];
+        renderClientesOptions();
+        selectCliente.value = '';
+        updateClienteSelection();
+        showFeedback(`Cliente "${removed.name}" eliminado correctamente.`);
+      });
+
+      renderObrasOptions();
+      renderClientesOptions();
+    })();
+  </script>
+
+
+</body></html>
