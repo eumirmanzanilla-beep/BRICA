@@ -22,6 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+// Usa repositorios simulados para probar la lógica del servicio sin una base de datos.
 @ExtendWith(MockitoExtension.class)
 class RegisterWorkServiceTest {
 
@@ -31,6 +32,7 @@ class RegisterWorkServiceTest {
     @Mock
     private WorkStore workRepository;
 
+    // Inyecta los repositorios simulados en la instancia real del servicio.
     @InjectMocks
     private RegisterWorkService registerWorkService;
 
@@ -41,6 +43,7 @@ class RegisterWorkServiceTest {
             "Jane Doe"
         );
 
+        // Simula un cliente existente y hace que save devuelva la obra recibida.
         when(clientRepository.findById(1L))
             .thenReturn(Optional.of(client));
 
@@ -63,12 +66,14 @@ class RegisterWorkServiceTest {
 
         assertEquals(client, work.getClient());
 
+        // Comprueba que se consultó al cliente y se solicitó guardar la obra.
         verify(clientRepository).findById(1L);
         verify(workRepository).save(any(Work.class));
     }
 
     @Test
     void shouldRejectWorkWhenClientDoesNotExist() {
+        // Simula un cliente inexistente: el servicio debe rechazar el registro.
         when(clientRepository.findById(999L))
             .thenReturn(Optional.empty());
 
@@ -86,6 +91,7 @@ class RegisterWorkServiceTest {
 
         verify(clientRepository).findById(999L);
 
+        // Si el cliente no existe, no se debe intentar guardar la obra.
         verify(workRepository, never())
             .save(any(Work.class));
     }
@@ -94,6 +100,7 @@ class RegisterWorkServiceTest {
         assertThrows(com.brica.server.shared.validation.domain.InvalidDataException.class,
                 () -> registerWorkService.registerWork(0L, "Obra", "Ubicación", null,
                         LocalDate.of(2026, 1, 1), null));
+        // El identificador inválido debe rechazarse antes de consultar la persistencia.
         org.mockito.Mockito.verifyNoInteractions(clientRepository, workRepository);
     }
 }
