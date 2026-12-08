@@ -21,4 +21,11 @@ public class ConsultWorkService {
         InputRules.positiveId("id", id);
         return repository.findById(id).orElseThrow(() -> new WorkNotFoundException(id));
     }
+
+    @Transactional(readOnly = true)
+    public WorkView.WorkItem getItem(Long id) {
+        Work work = get(id);
+        boolean hasPending = !repository.workIdsWithActiveDocuments(java.util.List.of(work.getId())).contains(work.getId());
+        return new WorkView.WorkItem(work, hasPending);
+    }
 }

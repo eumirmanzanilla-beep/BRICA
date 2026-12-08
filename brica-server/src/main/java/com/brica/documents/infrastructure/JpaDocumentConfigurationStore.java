@@ -39,10 +39,50 @@ public class JpaDocumentConfigurationStore implements DocumentConfigurationStore
                 .setFirstResult(page * size).setMaxResults(size).getResultList();
     }
     @Override public List<DocumentPackage> scopedPackages(int page, int size, Long clientId, Long workId) {
-        return em.createQuery("select p from DocumentPackage p where p.deletedAt is null and p.clientId=:client "
-                + "and ((:work is null and (p.workId is null or p.state=:confirmed)) or (:work is not null and (p.workId is null or p.workId=:work))) order by p.name,p.id", DocumentPackage.class)
-                .setParameter("client", clientId).setParameter("work", workId).setParameter("confirmed", DocumentPackage.State.CONFIRMED)
-                .setFirstResult(page * size).setMaxResults(size).getResultList();
+        return scopedPackages(page, size, clientId, workId, null);
+    }
+    @Override public List<DocumentPackage> scopedPackages(int page, int size, Long clientId, Long workId, String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT p FROM DocumentPackage p WHERE p.deletedAt IS NULL AND :client MEMBER OF p.linkedClientIds ");
+        jpql.append(workId == null
+                ? "AND (p.workId IS NULL OR p.state = :confirmed) "
+                : "AND (p.workId IS NULL OR p.workId = :work) ");
+        if (pattern != null) {
+            jpql.append("AND p.name IS NOT NULL AND LOWER(p.name) LIKE :pattern ESCAPE '!' ");
+        }
+        jpql.append("ORDER BY p.pinned DESC, p.name ASC, p.id ASC");
+        var query = entityManagerQuery(jpql.toString(), DocumentPackage.class)
+                .setParameter("client", clientId);
+        if (workId == null) {
+            query.setParameter("confirmed", DocumentPackage.State.CONFIRMED);
+        } else {
+            query.setParameter("work", workId);
+        }
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return initializePackages(query.setFirstResult(page * size).setMaxResults(size).getResultList());
+    }
+    @Override public long countScopedPackages(Long clientId, Long workId, String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT COUNT(p) FROM DocumentPackage p WHERE p.deletedAt IS NULL AND :client MEMBER OF p.linkedClientIds ");
+        jpql.append(workId == null
+                ? "AND (p.workId IS NULL OR p.state = :confirmed) "
+                : "AND (p.workId IS NULL OR p.workId = :work) ");
+        if (pattern != null) {
+            jpql.append("AND p.name IS NOT NULL AND LOWER(p.name) LIKE :pattern ESCAPE '!'");
+        }
+        var query = entityManagerQuery(jpql.toString(), Long.class)
+                .setParameter("client", clientId);
+        if (workId == null) {
+            query.setParameter("confirmed", DocumentPackage.State.CONFIRMED);
+        } else {
+            query.setParameter("work", workId);
+        }
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return query.getSingleResult();
     }
     @Override public void add(Object entity) { em.persist(entity); }
     @Override public void flush() { em.flush(); }
@@ -77,13 +117,59 @@ public class JpaDocumentConfigurationStore implements DocumentConfigurationStore
     @Override public DocumentPackage documentPackage(Long id, boolean lock) {
         var value = em.find(DocumentPackage.class, id, lock ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
         if (value == null || value.getDeletedAt() != null) { throw missing(); }
-        return value;
+        return initializePackage(value);
     }
     @Override public List<DocumentPackage> packages(int page, int size, Long clientId, boolean confirmedOnly) {
-        return em.createQuery("select p from DocumentPackage p where p.deletedAt is null and (:client is null or p.clientId = :client) "
-                + "and (:confirmed = false or p.state = :state) order by p.name, p.id", DocumentPackage.class)
-                .setParameter("client", clientId).setParameter("confirmed", confirmedOnly).setParameter("state", DocumentPackage.State.CONFIRMED)
-                .setFirstResult(page * size).setMaxResults(size).getResultList();
+        return packages(page, size, clientId, confirmedOnly, null);
+    }
+    @Override public List<DocumentPackage> packages(int page, int size, Long clientId, boolean confirmedOnly, String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT p FROM DocumentPackage p WHERE p.deletedAt IS NULL ");
+        if (clientId != null) {
+            jpql.append("AND :client MEMBER OF p.linkedClientIds ");
+        }
+        if (confirmedOnly) {
+            jpql.append("AND p.state = :state ");
+        }
+        if (pattern != null) {
+            jpql.append("AND p.name IS NOT NULL AND LOWER(p.name) LIKE :pattern ESCAPE '!' ");
+        }
+        jpql.append("ORDER BY p.pinned DESC, p.name ASC, p.id ASC");
+        var query = entityManagerQuery(jpql.toString(), DocumentPackage.class);
+        if (clientId != null) {
+            query.setParameter("client", clientId);
+        }
+        if (confirmedOnly) {
+            query.setParameter("state", DocumentPackage.State.CONFIRMED);
+        }
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return initializePackages(query.setFirstResult(page * size).setMaxResults(size).getResultList());
+    }
+    @Override public long countPackages(Long clientId, boolean confirmedOnly, String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT COUNT(p) FROM DocumentPackage p WHERE p.deletedAt IS NULL ");
+        if (clientId != null) {
+            jpql.append("AND :client MEMBER OF p.linkedClientIds ");
+        }
+        if (confirmedOnly) {
+            jpql.append("AND p.state = :state ");
+        }
+        if (pattern != null) {
+            jpql.append("AND p.name IS NOT NULL AND LOWER(p.name) LIKE :pattern ESCAPE '!'");
+        }
+        var query = entityManagerQuery(jpql.toString(), Long.class);
+        if (clientId != null) {
+            query.setParameter("client", clientId);
+        }
+        if (confirmedOnly) {
+            query.setParameter("state", DocumentPackage.State.CONFIRMED);
+        }
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return query.getSingleResult();
     }
     @Override public void discard(DocumentPackage value) { value.delete(); }
     @Override public List<Long> packageIdsContaining(Long templateId) {
@@ -97,6 +183,32 @@ public class JpaDocumentConfigurationStore implements DocumentConfigurationStore
     @Override public Optional<Long> workClient(Long id) {
         return em.createQuery("select w.client.id from Work w where w.id = :id and w.deletedAt is null and w.client.deletedAt is null", Long.class)
                 .setParameter("id", id).getResultStream().findFirst();
+    }
+    private <T> jakarta.persistence.TypedQuery<T> entityManagerQuery(String jpql, Class<T> type) {
+        return em.createQuery(jpql, type);
+    }
+    private List<DocumentPackage> initializePackages(List<DocumentPackage> list) {
+        list.forEach(this::initializePackage);
+        return list;
+    }
+    private DocumentPackage initializePackage(DocumentPackage pkg) {
+        pkg.getLinkedClientIds().size();
+        pkg.getTemplateIds().size();
+        return pkg;
+    }
+    private static String containsPattern(String query) {
+        if (query == null) {
+            return null;
+        }
+        String trimmed = query.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String escaped = trimmed.toLowerCase(java.util.Locale.ROOT)
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
+        return "%" + escaped + "%";
     }
     private DocumentException missing() { return new DocumentException(404, "DOCUMENT_RESOURCE_NOT_FOUND", "No existe el recurso documental solicitado."); }
 }

@@ -12,6 +12,8 @@ import com.brica.works.application.CorrectWorkService;
 import com.brica.works.application.DeleteWorkService;
 import com.brica.works.application.ListWorksService;
 import com.brica.works.application.RegisterWorkService;
+import com.brica.works.application.WorkRevision;
+import com.brica.works.application.WorkView;
 import com.brica.works.domain.Work;
 
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,7 @@ class WorkControllerTest {
 
         Client client = mock(Client.class);
         when(client.getId()).thenReturn(1L);
+        when(client.getName()).thenReturn("Cliente ABC");
 
         Work work = mock(Work.class);
         when(work.getId()).thenReturn(10L);
@@ -75,13 +78,16 @@ class WorkControllerTest {
         when(work.getStartDate()).thenReturn(LocalDate.of(2026, 10, 23));
         when(work.getEndDate()).thenReturn(LocalDate.of(2027, 1, 30));
 
-        when(listWorksService.listWorks())
-                .thenReturn(List.of(work));
+        when(listWorksService.search(0, 50, null, null, false))
+                .thenReturn(new WorkView.WorkSearchPage(List.of(new WorkView.WorkItem(work, true)), 1L));
 
         mockMvc.perform(get("/api/v1/works"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "1"))
                 .andExpect(jsonPath("$[0].id").value(10))
-        .andExpect(jsonPath("$[0].clientId").value(1))
+                .andExpect(jsonPath("$[0].clientId").value(1))
+                .andExpect(jsonPath("$[0].clientName").value("Cliente ABC"))
+                .andExpect(jsonPath("$[0].hasPendingDocs").value(true))
                 .andExpect(jsonPath("$[0].name")
                         .value("Administrative_Building_Renovation"))
                 .andExpect(jsonPath("$[0].location").value("Merida, Yucatan"))
@@ -89,7 +95,7 @@ class WorkControllerTest {
                 .andExpect(jsonPath("$[0].startDate").value("2026-10-23"))
                 .andExpect(jsonPath("$[0].endDate").value("2027-01-30"));
 
-        verify(listWorksService).listWorks();
+        verify(listWorksService).search(0, 50, null, null, false);
     }
 
     @Test
@@ -131,8 +137,10 @@ class WorkControllerTest {
                                 """)
         )
                 .andExpect(status().isCreated())
+                .andExpect(header().string("ETag", WorkRevision.etag(work)))
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.clientId").value(1))
+                .andExpect(jsonPath("$.hasPendingDocs").value(true))
                 .andExpect(jsonPath("$.name")
                         .value("Administrative_Building_Renovation"))
                 .andExpect(jsonPath("$.location").value("Merida, Yucatan"));

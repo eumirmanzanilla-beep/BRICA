@@ -6,13 +6,13 @@ import java.util.regex.Pattern;
 public final class InputRules {
 
     private static final Pattern VALID_NAME = Pattern.compile(
-        "^(?=.*[A-Za-zÑñ])[A-Za-zÑñ0-9][A-Za-zÑñ0-9_]*$"
+        "^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ0-9](?:[A-Za-zÀ-ÖØ-öø-ÿ0-9 _-]*[A-Za-zÀ-ÖØ-öø-ÿ0-9_-])?$"
     );
     private static final Pattern VALID_WORK_NAME = Pattern.compile(
         "^[\\p{L}][\\p{L}\\p{N} _-]*$"
     );
     private static final Pattern VALID_CLIENT_NAME = Pattern.compile(
-        "^[\\p{L}][\\p{L}\\p{N} _-]*$"
+        "^[\\p{L}][\\p{L}\\p{N} _.,-]*$"
     );
 
     private InputRules() { }
@@ -34,9 +34,8 @@ public final class InputRules {
         if (!VALID_NAME.matcher(value).matches()) {
             errors.put(
                 field,
-                "El nombre solo admite letras sin acentos, "
-                + "ñ, números y guión bajo; debe contener "
-                + "al menos una letra y no puede empezar con '_'."
+                "El nombre solo admite letras, acentos, ñ, números, espacios y guiones; "
+                + "debe contener al menos una letra y no iniciar con espacios ni guiones."
             );
         }
     }
@@ -57,7 +56,7 @@ public final class InputRules {
             return;
         }
         if (!VALID_CLIENT_NAME.matcher(value).matches()) {
-            errors.put(field, "El nombre del cliente debe iniciar con una letra y solo admite letras, números, espacios y guiones.");
+            errors.put(field, "El nombre del cliente debe iniciar con una letra y solo admite letras, números, espacios, puntos, comas y guiones.");
         }
     }
 

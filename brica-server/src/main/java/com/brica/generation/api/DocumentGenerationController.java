@@ -70,6 +70,12 @@ public class DocumentGenerationController {
         return service.preview(workId, id, documentId);
     }
 
+    @GetMapping("/{id}/documents/{documentId}/output-preview")
+    public GenerationService.Preview outputPreview(@PathVariable("workId") Long workId, @PathVariable("id") Long id,
+            @PathVariable("documentId") Long documentId) {
+        return service.outputPreview(workId, id, documentId);
+    }
+
     @GetMapping("/{id}/documents/{documentId}/draft-file")
     public ResponseEntity<byte[]> downloadDraft(@PathVariable("workId") Long workId, @PathVariable("id") Long id,
             @PathVariable("documentId") Long documentId) {

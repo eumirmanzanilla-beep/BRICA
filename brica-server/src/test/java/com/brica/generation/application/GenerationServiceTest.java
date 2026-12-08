@@ -232,6 +232,105 @@ class GenerationServiceTest {
         verifyNoInteractions(analyzer, files, selection);
     }
 
+    @Test
+    void shouldValidateNumberAndEmailSubstitutionsInReview() {
+        var generation = mock(DocumentGeneration.class);
+        var document = mock(GeneratedDocument.class);
+        var mapper = JsonMapper.builder().build();
+        var fields = List.of(
+                new GenerationService.FieldSnapshot("FOLIO", "NUMBER", null, null, "ADDITIONAL", false, "MISSING"),
+                new GenerationService.FieldSnapshot("CORREO", "EMAIL", null, null, "ADDITIONAL", false, "MISSING"));
+        var resolvedNum = new DocumentSelectionService.ResolvedField("{{FOLIO}}", "FOLIO", ReferenceDataType.NUMBER,
+                null, null, ReferenceOrigin.ADDITIONAL, false, ResolutionStatus.MISSING);
+        var resolvedEmail = new DocumentSelectionService.ResolvedField("{{CORREO}}", "CORREO", ReferenceDataType.EMAIL,
+                null, null, ReferenceOrigin.ADDITIONAL, false, ResolutionStatus.MISSING);
+        var resolvedDoc = new DocumentSelectionService.ResolvedDocument(10L, "Acta", 1, "v1", 99L, false,
+                List.of(resolvedNum, resolvedEmail));
+        var snapshots = List.of(new GenerationService.DocumentSnapshot(10L, "Acta", 1, "v1", 99L, false, fields));
+        String fingerprint = DocumentHashes.sha256(mapper.writeValueAsString(snapshots));
+
+        when(generations.generation(2L, true)).thenReturn(generation);
+        when(generation.getWorkId()).thenReturn(7L);
+        when(generation.getId()).thenReturn(2L);
+        when(generation.getRevision()).thenReturn(0L);
+        when(generation.getState()).thenReturn(com.brica.generation.domain.GenerationStatus.DRAFT);
+        when(generation.getSourceFingerprint()).thenReturn(fingerprint);
+        when(generations.documents(2L)).thenReturn(List.of(document));
+        when(document.getId()).thenReturn(3L);
+        when(document.getTemplateId()).thenReturn(10L);
+        when(document.getTemplateVersion()).thenReturn(1);
+        when(document.getResolvedFieldsJson()).thenReturn(mapper.writeValueAsString(fields));
+        when(document.getSubstitutionsJson()).thenReturn("[]");
+        when(selection.administrativeValues(7L, 10L, 1)).thenReturn(resolvedDoc);
+        when(access.current()).thenReturn(new AccountAccess(1L, "admin", "Admin", 1L, "Gerencial", true, Set.of()));
+
+        assertThrows(DocumentException.class, () -> service.review(7L, 2L, "\"0\"", false,
+                List.of(new GenerationService.SubstitutionRequest(3L, "FOLIO", "no-numero", "motivo"))));
+        assertThrows(DocumentException.class, () -> service.review(7L, 2L, "\"0\"", false,
+                List.of(new GenerationService.SubstitutionRequest(3L, "CORREO", "sin-arroba", "motivo"))));
+        assertThrows(DocumentException.class, () -> service.review(7L, 2L, "\"0\"", false,
+                List.of(new GenerationService.SubstitutionRequest(3L, "CORREO", "user@brica.mx\n", "motivo"))));
+
+        var updated = service.review(7L, 2L, "\"0\"", false, List.of(
+                new GenerationService.SubstitutionRequest(3L, "FOLIO", " 12.50 ", "ajuste"),
+                new GenerationService.SubstitutionRequest(3L, "CORREO", "obra@brica.mx", "correo")));
+
+        assertEquals(7L, updated.workId());
+    }
+
+    @Test
+    void shouldListFinalizedHistoryAndPreviewImmutableOutputWithoutDraftLabel() {
+        var now = java.time.OffsetDateTime.parse("2026-12-01T12:00:00Z");
+        var generation = mock(DocumentGeneration.class);
+        when(generation.getId()).thenReturn(11L);
+        when(generation.getWorkId()).thenReturn(7L);
+        when(generation.getPackageId()).thenReturn(3L);
+        when(generation.getPackageRevision()).thenReturn(2L);
+        when(generation.getState()).thenReturn(com.brica.generation.domain.GenerationStatus.FINALIZED);
+        when(generation.getRevision()).thenReturn(1L);
+        when(generation.getCreatedAt()).thenReturn(now);
+        when(generation.getUpdatedAt()).thenReturn(now);
+        when(generation.getConfirmedAt()).thenReturn(now);
+
+        var doc = mock(GeneratedDocument.class);
+        when(doc.getId()).thenReturn(21L);
+        when(doc.getTemplateId()).thenReturn(5L);
+        when(doc.getTemplateName()).thenReturn("Acta");
+        when(doc.getTemplateVersion()).thenReturn(1);
+        when(doc.getVersionName()).thenReturn("v1");
+        when(doc.getOutputName()).thenReturn("Acta-v1.docx");
+        when(doc.getResolvedFieldsJson()).thenReturn("[]");
+        when(doc.getSubstitutionsJson()).thenReturn("[]");
+
+        when(generations.listFinalizedHistory(0, 20, true)).thenReturn(
+                List.of(new GenerationStore.HistoryRow(generation, "Obra Baja", true, "Paquete A")));
+        when(generations.countFinalizedHistory(true)).thenReturn(1L);
+        when(generations.documentsForGenerations(List.of(11L))).thenReturn(java.util.Map.of(11L, List.of(doc)));
+
+        var history = service.listHistory(0, 20, true);
+        assertEquals(1L, history.total());
+        assertEquals("Obra Baja", history.items().getFirst().workName());
+        assertTrue(history.items().getFirst().workDeleted());
+        assertEquals("Paquete A", history.items().getFirst().packageName());
+        assertEquals(1, history.items().getFirst().documents().size());
+
+        byte[] outputBytes = "final-docx".getBytes(StandardCharsets.UTF_8);
+        when(generations.generation(11L, false)).thenReturn(generation);
+        when(generations.documents(11L)).thenReturn(List.of(doc));
+        when(doc.getOutputFileId()).thenReturn(88L);
+        when(documents.file(88L)).thenReturn(new DocumentFile(
+                "Acta-v1.docx", "out/acta.docx", outputBytes.length, DocumentHashes.sha256(outputBytes)));
+        when(files.read("out/acta.docx")).thenReturn(outputBytes);
+        when(previewer.preview(outputBytes)).thenReturn(
+                List.of(new DocumentPreviewer.Page("png".getBytes(StandardCharsets.UTF_8), 640, 480)));
+
+        var preview = service.outputPreview(7L, 11L, 21L);
+        assertEquals(21L, preview.documentId());
+        assertEquals(1, preview.pages().size());
+        assertEquals(640, preview.pages().getFirst().width());
+        verifyNoInteractions(draftLabeler);
+    }
+
     private static DocumentSelectionService.ResolvedDocument resolvedDocument(
             long templateId, String templateName, int version, long fileId, String fieldKey) {
         var field = new DocumentSelectionService.ResolvedField(

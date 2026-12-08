@@ -125,7 +125,7 @@ class DocumentConfigurationIntegrationTest {
         as(() -> templates.changeVersionAvailability(templateId, 1, false));
         assertFalse(as(() -> packages.get(p.id())).ready());
         as(() -> templates.changeVersionAvailability(templateId, 1, true));
-        assertFalse(as(() -> packages.get(p.id())).ready());
+        assertTrue(as(() -> packages.get(p.id())).ready());
         var restored = as(() -> packages.get(p.id()));
         assertTrue(as(() -> packages.confirmReady(p.id(), DocumentPackageService.etag(restored.revision()))).ready());
         as(() -> { templates.delete(templateId); return null; });
@@ -326,7 +326,9 @@ class DocumentConfigurationIntegrationTest {
         assertThrows(DocumentException.class, () -> as(() -> packages.update(draft.id(), DocumentPackageService.etag(third.documentPackage().revision()), clientId,
                 draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), true)));
         register(third.template().id());
-        var appended = as(() -> packages.update(draft.id(), DocumentPackageService.etag(third.documentPackage().revision()), clientId,
+        var refreshed = as(() -> packages.get(draft.id()));
+        assertTrue(refreshed.ready());
+        var appended = as(() -> packages.update(draft.id(), DocumentPackageService.etag(refreshed.revision()), clientId,
                 draft.name(), List.of(first.template().id(), second.template().id(), third.template().id()), true));
         assertEquals(3, appended.templates().size()); assertEquals(DocumentPackage.State.CONFIRMED, appended.state());
         assertThrows(DocumentException.class, () -> as(() -> packages.createTemplate(draft.id(), DocumentPackageService.etag(confirmed.revision()), uniqueName("Obsoleta_"), "X")));
@@ -343,7 +345,7 @@ class DocumentConfigurationIntegrationTest {
         assertEquals("Revision_Ñ2", as(() -> templates.version(id, 2)).name());
         assertEquals(before.sha256(), as(() -> templates.version(id, 2)).sha256());
         assertArrayEquals(bytes, as(() -> templates.download(id, 2)));
-        for (String invalid : List.of("123", "_Version", "Dos palabras", "Versión")) {
+        for (String invalid : List.of("123", "_Version", " Espacio ", "A.B")) {
             assertEquals(400, admin.send("PUT", "/document-templates/" + id + "/versions/2/name", JSON.writeValueAsString(Map.of("name", invalid)), true).statusCode());
         }
         long clientId = client(), workId = work(clientId);
@@ -372,11 +374,13 @@ class DocumentConfigurationIntegrationTest {
     @Test void shouldKeepTechnicalNamesForDocumentsAcceptReadableWorkNamesAndRejectReversedDatesThroughHttp() throws Exception {
         var admin = new Session(); admin.login("IntegrationAdmin"); long clientId = client();
         for (String name : List.of("123", "123_456", "_Nombre", "Con espacio", "Conácento", "A.B")) {
-            int expected = name.equals("Con espacio") || name.equals("Conácento") ? 201 : 400;
-            assertEquals(expected, admin.send("POST", "/clients", JSON.writeValueAsString(Map.of("name", name, "legalRepresentative", "Representante")), true).statusCode());
-            assertEquals(expected, admin.send("POST", "/works", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId)), true).statusCode());
-            assertEquals(400, admin.send("POST", "/document-templates", JSON.writeValueAsString(Map.of("name", name, "documentType", "X", "state", "CURRENT")), true).statusCode());
-            assertEquals(400, admin.send("POST", "/document-packages", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId, "templateIds", List.of(), "confirm", false)), true).statusCode());
+            boolean readable = name.equals("Con espacio") || name.equals("Conácento");
+            int clientExpected = (readable || name.equals("A.B")) ? 201 : 400;
+            int entityExpected = readable ? 201 : 400;
+            assertEquals(clientExpected, admin.send("POST", "/clients", JSON.writeValueAsString(Map.of("name", name, "legalRepresentative", "Representante")), true).statusCode(), name);
+            assertEquals(entityExpected, admin.send("POST", "/works", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId)), true).statusCode(), name);
+            assertEquals(entityExpected, admin.send("POST", "/document-templates", JSON.writeValueAsString(Map.of("name", name, "documentType", "X", "state", "CURRENT")), true).statusCode(), name);
+            assertEquals(entityExpected, admin.send("POST", "/document-packages", JSON.writeValueAsString(Map.of("name", name, "clientId", clientId, "templateIds", List.of(), "confirm", false)), true).statusCode(), name);
         }
         long id = work(clientId); var initial = admin.get("/works/" + id + "/information"); String etag = initial.headers().firstValue("ETag").orElseThrow();
         for (String key : List.of("endDate", "actualEndDate")) {
@@ -438,13 +442,27 @@ class DocumentConfigurationIntegrationTest {
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM work_attachments WHERE work_id=? AND kind='CONTRACT' AND deleted_at IS NOT NULL", Integer.class, workId));
     }
     @Test void shouldDeleteAnUnlinkedFieldAndProtectLinkedFieldOverHttp() throws Exception {
-        var free = as(() -> registerFields.register("FREE_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
-                "Campo sin vínculos", ReferenceAttribute.WORK_NAME));
+        var free = as(() -> registerFields.registerAdditional(
+                "FREE_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
+                "Campo adicional sin vínculos", ReferenceDataType.TEXT));
         var admin = new Session(); admin.login("IntegrationAdmin");
         assertEquals(204, admin.send("DELETE", "/reference-fields/" + free.getId(), "", true).statusCode());
         assertEquals(0L, jdbc.queryForObject("select count(*) from reference_fields where id_reference_field = ?", Long.class, free.getId()));
-        long template = template("DELETE_FIELD"); var r = review(template); register(template);
-        Long linkedId = r.fields().getFirst().id();
+
+        var systemField = as(() -> registerFields.register(
+                "SYS_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
+                "Campo de sistema", ReferenceAttribute.WORK_NAME));
+        var protectedResponse = admin.send("DELETE", "/reference-fields/" + systemField.getId(), "", true);
+        assertEquals(409, protectedResponse.statusCode(), protectedResponse.body());
+        assertEquals("SYSTEM_REFERENCE_FIELD_PROTECTED", JSON.readTree(protectedResponse.body()).path("code").asText());
+
+        String extraKey = "EXTRA_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+        var linkedExtra = as(() -> registerFields.registerAdditional(extraKey, "Adicional vinculado", ReferenceDataType.TEXT));
+        long template = template("DELETE_FIELD");
+        byte[] extraDocx = docxReplacingText("NOMBRE_OBRA", extraKey);
+        var r = as(() -> analyses.analyze(template, extraDocx));
+        as(() -> versions.confirm(template, UUID.randomUUID(), "extra.docx", extraDocx, r.fingerprint(), required(r), false));
+        Long linkedId = linkedExtra.getId();
         var response = admin.send("DELETE", "/reference-fields/" + linkedId, "", true);
         assertEquals(409, response.statusCode(), response.body());
         assertEquals("REFERENCE_FIELD_IN_USE", JSON.readTree(response.body()).path("code").asText());
@@ -458,17 +476,38 @@ class DocumentConfigurationIntegrationTest {
         var reader = new Session(); reader.login(username);
         assertEquals(403, reader.send("DELETE", "/reference-fields/" + linkedId, "", true).statusCode());
     }
+    byte[] docxReplacingText(String target, String replacement) throws Exception {
+        byte[] source = fixture("acta-inicio-prototipo");
+        var out = new java.io.ByteArrayOutputStream();
+        try (var zin = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(source));
+             var zout = new java.util.zip.ZipOutputStream(out)) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zin.getNextEntry()) != null) {
+                byte[] bytes = zin.readAllBytes();
+                if (entry.getName().endsWith(".xml")) {
+                    String xml = new String(bytes, StandardCharsets.UTF_8).replace(target, replacement);
+                    bytes = xml.getBytes(StandardCharsets.UTF_8);
+                }
+                var copy = new java.util.zip.ZipEntry(entry.getName());
+                zout.putNextEntry(copy);
+                zout.write(bytes);
+                zout.closeEntry();
+            }
+        }
+        return out.toByteArray();
+    }
     @Test void shouldDeleteEachUnlinkedApprovedAttributeAndAdditionalTypeOverHttp() throws Exception {
         var admin = new Session(); admin.login("IntegrationAdmin");
         String prefix = "DEL_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase() + "_";
         for (var attribute : ReferenceAttribute.values()) {
             var created = admin.send("POST", "/reference-fields", JSON.writeValueAsString(Map.of(
-                    "key", prefix + attribute.name(), "visibleName", "Campo borrable", "attribute", attribute.name())), true);
+                    "key", prefix + attribute.name(), "visibleName", "Campo protegido", "attribute", attribute.name())), true);
             assertEquals(201, created.statusCode(), created.body());
             long id = JSON.readTree(created.body()).path("id").asLong();
             var deleted = admin.send("DELETE", "/reference-fields/" + id, "", true);
-            assertEquals(204, deleted.statusCode(), attribute + ": " + deleted.body());
-            assertEquals(0L, jdbc.queryForObject("SELECT count(*) FROM reference_fields WHERE id_reference_field=?", Long.class, id));
+            assertEquals(409, deleted.statusCode(), attribute + ": " + deleted.body());
+            assertEquals("SYSTEM_REFERENCE_FIELD_PROTECTED", JSON.readTree(deleted.body()).path("code").asText());
+            assertEquals(1L, jdbc.queryForObject("SELECT count(*) FROM reference_fields WHERE id_reference_field=?", Long.class, id));
         }
         for (var type : ReferenceDataType.values()) {
             var created = admin.send("POST", "/reference-fields", JSON.writeValueAsString(Map.of(
@@ -566,7 +605,7 @@ class DocumentConfigurationIntegrationTest {
         assertEquals(2L, jdbc.queryForObject("select count(*) from template_version_fields where field_id = ? and template_id = ?", Long.class, field, id));
         assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () -> jdbc.update("delete from reference_fields where id_reference_field = ?", field));
         var inUse = assertThrows(DocumentRuleException.class, () -> as(() -> { updateFields.delete(field); return null; }));
-        assertEquals("REFERENCE_FIELD_IN_USE", inUse.code());
+        assertEquals("SYSTEM_REFERENCE_FIELD_PROTECTED", inUse.code());
     }
     @Test void shouldRequireNewReviewOnContentOrCatalogueChangeAndExplicitStaticAcceptance() {
         long id = template("STATIC");
@@ -688,7 +727,7 @@ class DocumentConfigurationIntegrationTest {
             as(() -> templates.update(id, "Visible", "STATUS", state));
             long owner = client(), workId = work(owner);
             var inactivePackage = as(() -> packages.create(owner, uniqueName("Inactivo_"), List.of(id), true));
-            assertTrue(inactivePackage.ready());
+            assertFalse(inactivePackage.ready());
             assertTrue(as(() -> selection.options(workId, 0, 100)).stream().noneMatch(p -> p.id().equals(inactivePackage.id())));
             assertEquals(DocumentPackage.State.DRAFT, as(() -> packages.create(null, uniqueName("Draft_"), List.of(id), false)).state());
         }
@@ -727,7 +766,11 @@ class DocumentConfigurationIntegrationTest {
         var result = as(() -> selection.resolve(work, p.id(), p.revision(), List.of(new DocumentSelectionService.Selection(a, 1))));
         assertEquals(2, result.getFirst().fields().size());
         assertTrue(result.getFirst().fields().stream().allMatch(f -> f.status() == ResolutionStatus.PRESENT && f.required()));
-        assertThrows(DocumentException.class, () -> as(() -> selection.resolve(work, p.id(), p.revision(), List.of(new DocumentSelectionService.Selection(a, 1), new DocumentSelectionService.Selection(b, 1)))));
+        var multiSameType = as(() -> selection.resolve(work, p.id(), p.revision(),
+                List.of(new DocumentSelectionService.Selection(a, 1), new DocumentSelectionService.Selection(b, 1))));
+        assertEquals(2, multiSameType.size());
+        assertThrows(DocumentException.class, () -> as(() -> selection.resolve(work, p.id(), p.revision(),
+                List.of(new DocumentSelectionService.Selection(a, 1), new DocumentSelectionService.Selection(a, 1)))));
         register(a);
         assertThrows(DocumentException.class, () -> as(() -> selection.resolve(work, p.id(), p.revision(), List.of(new DocumentSelectionService.Selection(a, 1)))));
         assertThrows(DocumentException.class, () -> as(() -> selection.resolve(work, p.id(), p.revision() + 1, List.of(new DocumentSelectionService.Selection(a, 2)))));
