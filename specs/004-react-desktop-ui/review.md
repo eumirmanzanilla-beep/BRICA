@@ -10,7 +10,7 @@
 
 **Estado:** En curso
 
-**Issue 01** (`b51e228` -> `cd01784`) e **Issue 02** (`e1ccdf1` -> `e92f68b`) quedaron integrados vía `--no-ff` en `refactor/spec-004`. **Issue 03** (`feat/03-web-shell-auth`) queda **verificado técnicamente**: suite completa `./mvnw -pl brica-server --no-transfer-progress test` (`291` pruebas, `0` fallos, `0` errores, `4` omitidas esperadas por `cgroup v2`), `SpaForwardAndSecurityTest` (`3/3`) y en `brica-web/` `typecheck`, `lint`, Vitest (`9/9`) y `vite build`, además de `git diff --check`. Con autorización del usuario (`I03-push`) se confirma commit, integración `--no-ff` en `refactor/spec-004` y `git push` de las ramas de Spec 004 (sin PR hacia `main`). La aceptación global de Spec 004 queda pendiente hasta completar Issues 04–08 y el recorrido manual en Windows + Word.
+**Issue 01** (`b51e228` -> `cd01784`) e **Issue 02** (`e1ccdf1` -> `e92f68b`) quedaron integrados vía `--no-ff` en `refactor/spec-004`. **Issue 03** (`feat/03-web-shell-auth`) queda **verificado técnicamente**: suite completa `./mvnw -pl brica-server --no-transfer-progress test` (`291` pruebas, `0` fallos, `0` errores, `4` omitidas esperadas por `cgroup v2`), `SpaForwardAndSecurityTest` (`3/3`) y en `brica-web/` `typecheck`, `lint`, Vitest (`9/9`) y `vite build`, además de `git diff --check`. Con autorización del usuario (`I03-push`) se confirmó el commit `1cac723` y su integración `--no-ff` en `refactor/spec-004` (`0ea559b`); el `git push` a `origin` fue **rechazado con HTTP 403** (credencial de la VM sin permiso de escritura), por lo que las ramas siguen solo en local. Sin PR hacia `main`. La aceptación global de Spec 004 queda pendiente hasta completar Issues 04–08 y el recorrido manual en Windows + Word.
 
 | Criterio/fase | Estado | Evidencia | Pendiente/bloqueo |
 |---|---|---|---|
@@ -191,6 +191,7 @@
 | 2026-12-08 | `./mvnw -pl brica-server --no-transfer-progress test` (Issue 03) | **`BUILD SUCCESS`** (`291` run / `0` fail / `0` err / `4` skipped `cgroup v2`, `05:58 min`) | Suite completa del servidor con Testcontainers PostgreSQL 18; `brica-client` sin cambios en este issue |
 | 2026-12-08 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` en `brica-web/` (Issue 03) | Aprobado (Vitest `5` archivos / `9/9`; build `108` módulos) | Tras corregir `globals`, ruta de `formatters.ts` y 2 pruebas ambiguas; no sustituye la comprobación visual ni E2E |
 | 2026-12-08 | `git diff --check` / `git diff --cached --check` (Issue 03) | Aprobado (`0` errores) | Archivos rastreados y nuevos del Issue 03; sin cambios en `V1`–`V28` |
+| 2026-12-08 | `git push origin refactor/spec-004 feat/01-… feat/02-… feat/03-…` (tras `git fetch`, avance rápido confirmado) | Fallido (`403 Permission denied`) | La cuenta tiene permiso `push` en el repositorio, pero la credencial conectada a la VM no permite escritura; ramas conservadas en local (`refactor/spec-004` `ahead 7`) |
 
 ## 5. Cierre de aceptación
 
