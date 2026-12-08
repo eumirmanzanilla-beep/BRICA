@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
@@ -202,7 +203,13 @@ class GenerationServiceTest {
                 List.of(),
                 false));
         when(access.current()).thenReturn(new AccountAccess(1L, "admin", "Admin", 1L, "Gerencial", true, Set.of()));
-        when(generations.documents(isNull())).thenReturn(List.of());
+        doAnswer(invocation -> {
+            if (invocation.getArgument(0) instanceof DocumentGeneration generation && generation.getId() == null) {
+                ReflectionTestUtils.setField(generation, "id", 1L);
+            }
+            return null;
+        }).when(generations).add(any());
+        when(generations.documents(1L)).thenReturn(List.of());
 
         var view = service.start(7L, key, 3L, 2L, List.of(selectionItem));
 
@@ -215,7 +222,7 @@ class GenerationServiceTest {
     @Test
     void shouldReturnExistingIdempotentGenerationWithoutReanalyzingTemplate() {
         UUID key = UUID.randomUUID();
-        var existing = new DocumentGeneration(key, 7L, 3L, 2L, "[]", "fp", 1L);
+        var existing = new DocumentGeneration(key, 7L, 3L, 2L, "[]", "a".repeat(64), 1L);
         when(generations.byCreationKey(key, false)).thenReturn(Optional.of(existing));
         when(generations.documents(isNull())).thenReturn(List.of());
 

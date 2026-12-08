@@ -74,6 +74,25 @@ public class Work {
     @Column(name = "deleted_at")
     private OffsetDateTime deletedAt;
 
+    @Column(name = "updated_at", nullable = false)
+    private OffsetDateTime updatedAt = OffsetDateTime.now();
+
+    @PrePersist
+    void onCreate() {
+        if (updatedAt == null) {
+            updatedAt = OffsetDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
+
+    public void touchUpdatedAt() {
+        updatedAt = OffsetDateTime.now();
+    }
+
     protected Work() {
     }
 
@@ -228,6 +247,10 @@ public class Work {
 
     public OffsetDateTime getDeletedAt() {
         return deletedAt;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
     public String getContractNumber() {

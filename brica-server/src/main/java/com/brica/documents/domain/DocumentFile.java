@@ -34,4 +34,5 @@ public class DocumentFile {
     public String getRelativePath() { return relativePath; }
     public long getSizeBytes() { return sizeBytes; }
     public String getSha256() { return sha256; }
+    public OffsetDateTime getRegisteredAt() { return registeredAt; }
 }

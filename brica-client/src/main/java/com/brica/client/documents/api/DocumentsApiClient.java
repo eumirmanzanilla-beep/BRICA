@@ -11,6 +11,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import com.brica.client.core.http.ServerSession;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import static com.brica.client.documents.api.DocumentDtos.*;
@@ -20,7 +21,7 @@ public final class DocumentsApiClient {
     public static final String DOCUMENTAL_TYPE = "Documental";
     private final ServerSession session;
     private final URI base;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public DocumentsApiClient(URI base) { this(base, ServerSession.shared(base)); }
     public DocumentsApiClient(URI base, ServerSession session) { this.base = base; this.session = session; }
 

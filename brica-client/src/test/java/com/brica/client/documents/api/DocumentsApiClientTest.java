@@ -97,4 +97,25 @@ class DocumentsApiClientTest {
         assertNull(api.deleteField(9).join());
         assertEquals(1, calls.get());
     }
+    @Test void shouldIgnoreUnknownPropertiesInServerResponses() {
+        server.createContext("/api/v1/document-packages/1", exchange -> {
+            calls.incrementAndGet();
+            byte[] bytes = "{\"id\":1,\"clientId\":2,\"name\":\"Paquete_M_N\",\"state\":\"CONFIRMED\",\"revision\":3,\"templates\":[],\"workId\":null,\"ready\":true,\"pinned\":true,\"linkedClientIds\":[2,5]}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes); exchange.close();
+        });
+        server.createContext("/api/v1/reference-fields", exchange -> {
+            calls.incrementAndGet();
+            byte[] bytes = "[{\"id\":10,\"key\":\"PLAZO\",\"visibleName\":\"Plazo en días\",\"type\":\"NUMBER\",\"origin\":\"ADDITIONAL\",\"sourcePath\":\"PLAZO\",\"description\":\"Días\",\"systemDefined\":false}]".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes); exchange.close();
+        });
+
+        var pkg = api.documentPackage(1).join();
+        assertEquals("Paquete_M_N", pkg.name());
+        assertTrue(pkg.ready());
+
+        var fields = api.fields(0).join();
+        assertEquals(1, fields.size());
+        assertEquals("PLAZO", fields.getFirst().key());
+        assertEquals(2, calls.get());
+    }
 }

@@ -14,6 +14,7 @@ import java.util.function.Function;
 
 import com.brica.client.core.http.ServerSession;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -23,7 +24,7 @@ public final class WorksApiClient {
             Duration.ofSeconds(10);
 
     private final ServerSession session;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final URI worksUri;
 
     public WorksApiClient(URI serverBaseUri) {

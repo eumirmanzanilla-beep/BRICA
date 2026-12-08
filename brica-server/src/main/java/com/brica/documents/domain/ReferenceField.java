@@ -27,8 +27,11 @@ public class ReferenceField {
     @Column(name = "key", nullable = false, length = 50, updatable = false)
     private String key;
 
-    @Column(name = "visible_name", nullable = false, length = 50)
+    @Column(name = "visible_name", nullable = false, length = 150)
     private String visibleName;
+
+    @Column(name = "description", columnDefinition = "text")
+    private String description;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "data_type", nullable = false, length = 30, updatable = false)
@@ -64,7 +67,7 @@ public class ReferenceField {
         field.key = new ReferenceKey(key).value();
         field.rename(visibleName);
         if (type == null) {
-            throw new InvalidDataException(Map.of("type", "Selecciona texto, fecha o importe."));
+            throw new InvalidDataException(Map.of("type", "Selecciona un tipo de dato válido."));
         }
         field.type = type;
         field.origin = ReferenceOrigin.ADDITIONAL;
@@ -74,9 +77,17 @@ public class ReferenceField {
 
     public void rename(String visibleName) {
         var errors = new LinkedHashMap<String, String>();
-        InputRules.requiredText(errors, "visibleName", visibleName, 50);
+        InputRules.requiredText(errors, "visibleName", visibleName, 150);
         InputRules.rejectErrors(errors);
         this.visibleName = visibleName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void changeDescription(String description) {
+        this.description = (description == null || description.isBlank()) ? null : description.trim();
     }
 
     public Long getId() {
