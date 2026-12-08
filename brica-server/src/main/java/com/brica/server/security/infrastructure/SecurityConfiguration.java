@@ -79,7 +79,16 @@ public class SecurityConfiguration {
         http.authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/auth/csrf").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                    .requestMatchers("/api/v1/**").authenticated().anyRequest().denyAll())
+                    .requestMatchers("/api/v1/**").authenticated()
+                    .requestMatchers(HttpMethod.GET,
+                            "/", "/index.html", "/favicon.ico", "/favicon.svg", "/assets/**",
+                            "/login", "/inicio",
+                            "/clientes", "/clientes/*",
+                            "/obras", "/obras/*", "/obras/*/*",
+                            "/paquetes", "/historial",
+                            "/catalogo", "/catalogo/*", "/catalogo/*/*",
+                            "/configuraciones").permitAll()
+                    .anyRequest().denyAll())
                 .csrf(config -> config.csrfTokenRepository(csrf))
                 .securityContext(config -> config.securityContextRepository(contexts))
                 .requestCache(cache -> cache.disable())
