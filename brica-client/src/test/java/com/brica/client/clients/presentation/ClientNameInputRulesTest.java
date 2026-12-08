@@ -1,3 +1,4 @@
+// Valida las reglas de captura de nombres de clientes en la interfaz.
 package com.brica.client.clients.presentation;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -1,3 +1,4 @@
+// Comprueba las condiciones de acceso al contexto documental.
 package com.brica.client.documents.presentation;
 
 import com.brica.client.core.http.ServerSession.SessionUser;

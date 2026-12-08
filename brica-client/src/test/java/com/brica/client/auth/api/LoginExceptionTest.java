@@ -1,3 +1,4 @@
+// Comprueba cómo se presentan los errores de inicio de sesión.
 package com.brica.client.auth.api;
 
 import java.net.ConnectException;

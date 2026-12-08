@@ -1,3 +1,4 @@
+// Verifica el contrato de comunicación HTTP del cliente de documentos.
 package com.brica.client.documents.api;
 
 import com.brica.client.core.http.ServerSession;

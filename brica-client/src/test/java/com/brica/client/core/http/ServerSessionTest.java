@@ -1,3 +1,4 @@
+// Comprueba el manejo de la sesión HTTP del cliente y sus respuestas.
 package com.brica.client.core.http;
 
 import com.brica.client.auth.api.LoginException;
