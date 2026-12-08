@@ -102,7 +102,8 @@ public class TemplateManagementService {
                 byId.get(b.getFieldId()).getVisibleName(), b.getMarker(), b.isRequired())).toList();
         var file = store.file(v.getFileId());
         return new VersionView(v.getId().templateId(), v.getId().number(), "COMPLETED", v.isStaticDocument(),
-                file.getOriginalName(), file.getSha256(), details, v.getAnalysisJson(), v.getName(), v.getDeletedAt() != null, v.isCurrent());
+                file.getOriginalName(), file.getSha256(), details, v.getAnalysisJson(), v.getName(), v.getDeletedAt() != null, v.isCurrent(),
+                file.getRegisteredAt());
     }
     public static void pagination(int page, int size) {
         if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE) {
@@ -112,5 +113,6 @@ public class TemplateManagementService {
     public record TemplateView(Long id, String name, String documentType, TemplateState state, boolean deleted, Integer latestVersion, Long clientId, Long workId) { }
     public record VersionField(Long id, String key, String visibleName, String marker, boolean required) { }
     public record VersionView(Long templateId, int number, String status, boolean staticDocument, String originalName,
-            String sha256, List<VersionField> fields, String analysisJson, String name, boolean deleted, boolean current) { }
+            String sha256, List<VersionField> fields, String analysisJson, String name, boolean deleted, boolean current,
+            java.time.OffsetDateTime registeredAt) { }
 }

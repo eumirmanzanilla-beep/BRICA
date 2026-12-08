@@ -215,6 +215,31 @@ class ReferenceFieldPersistenceIntegrationTest {
                 () -> register.register(key, "Otra", ReferenceAttribute.WORK_NAME));
     }
 
+    @Test
+    @Transactional
+    void shouldSearchByKeyVisibleNameOrDescriptionAndUpdateDescription() {
+        var extra = register.registerAdditional("CORREO_OBRA", "Correo residente",
+                com.brica.documents.domain.ReferenceDataType.EMAIL, "Contacto principal de obra");
+        var updated = update.update(extra.getId(), "Correo supervisor", "Destinatario para bitácora");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals("Correo supervisor", updated.getVisibleName());
+        assertEquals("Destinatario para bitácora", updated.getDescription());
+
+        var byBracedKey = list.search(0, 50, "{{correo_obra}}");
+        assertTrue(byBracedKey.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+        assertTrue(byBracedKey.total() >= 1);
+
+        var byVisibleName = list.search(0, 50, "supervisor");
+        assertTrue(byVisibleName.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+
+        var byDescription = list.search(0, 50, "bitácora");
+        assertTrue(byDescription.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+
+        assertEquals(0L, list.search(0, 50, "inexistente_xyz_999").total());
+    }
+
     private CompletableFuture<String> concurrentSave(String key, ReferenceAttribute attribute,
             CountDownLatch ready, CountDownLatch start, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {

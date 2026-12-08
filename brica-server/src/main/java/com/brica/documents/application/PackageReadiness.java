@@ -44,10 +44,24 @@ public class PackageReadiness {
     public void invalidateIfNecessary(DocumentPackage value) {
         if (value.isReady() && problem(value, true) != null) { value.invalidateReadiness(); }
     }
+    public void recalculate(DocumentPackage value, boolean lock) {
+        if (value.getState() != DocumentPackage.State.CONFIRMED) {
+            value.setReady(false);
+            return;
+        }
+        int eligibleCount = 0;
+        for (Long id : value.getTemplateIds().stream().sorted().toList()) {
+            var template = store.template(id, lock);
+            if (template.isEligible()) {
+                eligibleCount++;
+            }
+        }
+        value.setReady(eligibleCount > 0 && problem(value, lock) == null);
+    }
     public void templateChanged(Long id) {
         store.flush();
         for (Long packageId : store.packageIdsContaining(id)) {
-            invalidateIfNecessary(store.documentPackage(packageId, true));
+            recalculate(store.documentPackage(packageId, true), true);
         }
     }
 }

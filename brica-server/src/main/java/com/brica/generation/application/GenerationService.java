@@ -35,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class GenerationService {
     private static final Pattern LOCATION_PATTERN = Pattern.compile(
             "^word/(document|header([0-9]+)|footer([0-9]+))\\.xml(?::t([0-9]+):r([0-9]+):c([0-9]+))?(?::p([0-9]+))?$");
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final GenerationStore generations;
     private final DocumentSelectionService selection;
@@ -113,6 +114,28 @@ public class GenerationService {
         InputRules.positiveId("workId", workId);
         if (page < 0 || size < 1 || size > 100) { throw new DocumentException(400, "INVALID_PAGE", "Indica una página válida."); }
         return tx.execute(s -> generations.listForWork(workId, page, size).stream().map(this::view).toList());
+    }
+
+    @PreAuthorize("@accessPolicy.hasPermission('GENERATION_READ') and @accessPolicy.hasPermission('WORKS_READ')")
+    public HistoryPage listHistory(int page, int size, boolean includeDeleted) {
+        if (page < 0 || size < 1 || size > 100) { throw new DocumentException(400, "INVALID_PAGE", "Indica una página válida."); }
+        return tx.execute(s -> {
+            var rows = generations.listFinalizedHistory(page, size, includeDeleted);
+            long total = generations.countFinalizedHistory(includeDeleted);
+            var ids = rows.stream().map(row -> row.generation().getId()).toList();
+            var docsByGeneration = generations.documentsForGenerations(ids);
+            var items = rows.stream().map(row -> {
+                var generation = row.generation();
+                var docs = docsByGeneration.getOrDefault(generation.getId(), List.of()).stream()
+                        .map(this::documentView)
+                        .toList();
+                return new HistoryItemView(generation.getId(), generation.getWorkId(), row.workName(),
+                        row.workDeleted(), generation.getPackageId(), row.packageName(),
+                        generation.getPackageRevision(), generation.getState(), generation.getRevision(),
+                        generation.getCreatedAt(), generation.getUpdatedAt(), generation.getConfirmedAt(), docs);
+            }).toList();
+            return new HistoryPage(items, total);
+        });
     }
 
     @PreAuthorize("@accessPolicy.hasPermission('GENERATION_READ') and @accessPolicy.hasPermission('WORKS_READ')")
@@ -293,6 +316,15 @@ public class GenerationService {
         });
     }
 
+    @PreAuthorize("@accessPolicy.hasPermission('GENERATION_READ') and @accessPolicy.hasPermission('WORKS_READ')")
+    public Preview outputPreview(Long workId, Long generationId, Long documentId) {
+        InputRules.positiveId("documentId", documentId);
+        Download output = tx.execute(status -> readOutput(owned(workId, generationId, false), documentId));
+        return new Preview(documentId, previewer.preview(output.content()).stream()
+                .map(page -> new PreviewPage(Base64.getEncoder().encodeToString(page.png()), page.width(), page.height()))
+                .toList());
+    }
+
     @PreAuthorize("@accessPolicy.hasPermission('GENERATED_DOCUMENT_DOWNLOAD') and @accessPolicy.hasPermission('GENERATION_READ') "
             + "and @accessPolicy.hasPermission('WORKS_READ')")
     public Download downloadDraft(Long workId, Long generationId, Long documentId) {
@@ -423,10 +455,13 @@ public class GenerationService {
     private View view(DocumentGeneration generation) {
         return new View(generation.getId(), generation.getWorkId(), generation.getPackageId(), generation.getPackageRevision(),
                 generation.getState(), generation.getRevision(), generation.getCreatedAt(), generation.getUpdatedAt(),
-                generation.getFailure(), generations.documents(generation.getId()).stream().map(document ->
-                        new DocumentView(document.getId(), document.getTemplateId(), document.getTemplateName(),
-                                document.getTemplateVersion(), document.getVersionName(), document.getOutputName(),
-                                fieldViews(document), substitutions(document), document.isSubstitutionsReviewed())).toList());
+                generation.getFailure(), generations.documents(generation.getId()).stream().map(this::documentView).toList());
+    }
+
+    private DocumentView documentView(GeneratedDocument document) {
+        return new DocumentView(document.getId(), document.getTemplateId(), document.getTemplateName(),
+                document.getTemplateVersion(), document.getVersionName(), document.getOutputName(),
+                fieldViews(document), substitutions(document), document.isSubstitutionsReviewed());
     }
 
     private void precondition(DocumentGeneration generation, String expected) {
@@ -513,12 +548,25 @@ public class GenerationService {
             return switch (type) {
                 case "TEXT" -> true;
                 case "DATE" -> { java.time.LocalDate.parse(value); yield true; }
-                case "AMOUNT" -> { new java.math.BigDecimal(value); yield true; }
+                case "AMOUNT", "NUMBER" -> { new java.math.BigDecimal(value.trim()); yield true; }
+                case "EMAIL" -> isValidEmail(value);
                 default -> false;
             };
         } catch (RuntimeException exception) {
             return false;
         }
+    }
+
+    private static boolean isValidEmail(String value) {
+        if (hasAsciiControl(value)) {
+            return false;
+        }
+        String trimmed = value.trim();
+        return trimmed.length() <= 255 && EMAIL_PATTERN.matcher(trimmed).matches();
+    }
+
+    private static boolean hasAsciiControl(String value) {
+        return value.chars().anyMatch(ch -> ch < 32 || ch == 127);
     }
 
     public static String etag(Long revision) { return "\"" + revision + "\""; }
@@ -536,6 +584,11 @@ public class GenerationService {
             List<FieldView> fields, List<SubstitutionSnapshot> substitutions, boolean substitutionsReviewed) { }
     public record View(Long id, Long workId, Long packageId, Long packageRevision, GenerationStatus state, Long revision,
             java.time.OffsetDateTime createdAt, java.time.OffsetDateTime updatedAt, String failure, List<DocumentView> documents) { }
+    public record HistoryItemView(Long id, Long workId, String workName, boolean workDeleted, Long packageId,
+            String packageName, Long packageRevision, GenerationStatus state, Long revision,
+            java.time.OffsetDateTime createdAt, java.time.OffsetDateTime updatedAt,
+            java.time.OffsetDateTime confirmedAt, List<DocumentView> documents) { }
+    public record HistoryPage(List<HistoryItemView> items, long total) { }
     public record Download(String name, String mime, byte[] content) { }
     public record Preview(Long documentId, List<PreviewPage> pages) { }
     public record PreviewPage(String pngBase64, int width, int height) { }

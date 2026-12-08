@@ -1,24 +1,23 @@
-
 package com.brica.clients.api;
 
 import java.util.List;
 
+import com.brica.clients.application.ClientView;
 import com.brica.clients.application.ConsultClientService;
 import com.brica.clients.application.DeleteClientService;
 import com.brica.clients.application.ListClientsService;
 import com.brica.clients.application.RegisterClientService;
 import com.brica.clients.application.UpdateClientService;
-import com.brica.clients.domain.Client;
-
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -49,80 +48,83 @@ public class ClientController {
     }
 
     @GetMapping
-    public List<ClientResponse> listClients(
-            @RequestParam(value = "page", required = false)
-            Integer page,
+    public ResponseEntity<List<ClientResponse>> listClients(
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size,
+            @RequestParam(value = "q", required = false) String q) {
 
-            @RequestParam(value = "size", required = false)
-            Integer size) {
-
-        List<Client> clients;
-
-        if (page == null && size == null) {
-            clients = listClientsService.listClients();
-        } else {
-            clients = listClientsService.listClients(
-                    page == null ? 0 : page,
-                    size == null ? 50 : size
-            );
-        }
-
-        return clients.stream()
-                .map(ClientResponse::from)
-                .toList();
+        int resolvedPage = page == null ? 0 : page;
+        int resolvedSize = size == null ? 50 : size;
+        var result = listClientsService.search(resolvedPage, resolvedSize, q);
+        var body = result.items().stream().map(ClientResponse::from).toList();
+        return ResponseEntity.ok()
+                .header("X-Total-Count", Long.toString(result.total()))
+                .body(body);
     }
 
     @GetMapping("/{id}")
-    public ClientResponse getClient(
-            @PathVariable("id") Long id) {
-
-        Client client = consultClientService.get(id);
-
-        return ClientResponse.from(client);
+    public ResponseEntity<ClientResponse> getClient(@PathVariable("id") Long id) {
+        var view = consultClientService.getView(id);
+        var body = ClientResponse.from(view);
+        return ResponseEntity.ok().eTag(body.revision()).body(body);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ClientResponse registerClient(
-            @Valid @RequestBody RegisterClientRequest request) {
-
-        Client client = registerClientService.registerClient(
+    public ResponseEntity<ClientResponse> registerClient(@Valid @RequestBody RegisterClientRequest request) {
+        var view = registerClientService.register(
                 request.name(),
-                request.legalRepresentative()
+                request.legalRepresentative(),
+                request.documentName(),
+                toContactInputs(request.contacts()),
+                request.linkedPackageIds()
         );
-
-        return ClientResponse.from(client);
+        var body = ClientResponse.from(view);
+        return ResponseEntity.status(HttpStatus.CREATED).eTag(body.revision()).body(body);
     }
 
     @PutMapping("/{id}")
-    public ClientResponse updateClient(
+    public ResponseEntity<ClientResponse> updateClient(
             @PathVariable("id") Long id,
-            @org.springframework.web.bind.annotation.RequestHeader(value = "If-Match", required = false) String expected,
+            @RequestHeader(value = "If-Match", required = false) String expected,
             @Valid @RequestBody UpdateClientRequest request) {
-
-        Client client = updateClientService.update(
+        var view = updateClientService.update(
                 id,
                 expected,
                 request.name(),
-                request.legalRepresentative()
+                request.legalRepresentative(),
+                request.documentName(),
+                toContactInputs(request.contacts()),
+                request.linkedPackageIds()
         );
-
-        return ClientResponse.from(client);
+        var body = ClientResponse.from(view);
+        return ResponseEntity.ok().eTag(body.revision()).body(body);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteClient(
             @PathVariable("id") Long id,
-            @org.springframework.web.bind.annotation.RequestHeader(value = "If-Match", required = false) String expected) {
+            @RequestHeader(value = "If-Match", required = false) String expected) {
 
         deleteClientService.delete(id, expected);
     }
-    public record DocumentNameRequest(@com.fasterxml.jackson.annotation.JsonProperty(required=true) String documentName) { }
+
+    public record DocumentNameRequest(@com.fasterxml.jackson.annotation.JsonProperty(required = true) String documentName) { }
+
     @PutMapping("/{id}/document-name")
-    public ClientResponse documentName(@PathVariable("id") Long id,
-            @org.springframework.web.bind.annotation.RequestHeader(value="If-Match",required=false) String expected,
+    public ResponseEntity<ClientResponse> documentName(@PathVariable("id") Long id,
+            @RequestHeader(value = "If-Match", required = false) String expected,
             @RequestBody DocumentNameRequest request) {
-        return ClientResponse.from(updateClientService.updateDocumentName(id,expected,request.documentName()));
+        var body = ClientResponse.from(updateClientService.updateDocumentNameView(id, expected, request.documentName()));
+        return ResponseEntity.ok().eTag(body.revision()).body(body);
+    }
+
+    private static List<ClientView.ContactInput> toContactInputs(List<ClientContactRequest> requests) {
+        if (requests == null) {
+            return null;
+        }
+        return requests.stream()
+                .map(c -> c == null ? null : new ClientView.ContactInput(c.id(), c.name(), c.phone(), c.email()))
+                .toList();
     }
 }

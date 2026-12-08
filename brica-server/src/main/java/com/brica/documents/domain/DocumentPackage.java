@@ -48,7 +48,8 @@ public class DocumentPackage {
     }
     public Long getWorkId() { return workId; }
     public void edit(Long clientId, String name, List<Long> templates, boolean confirm) {
-        if (state == State.CONFIRMED && !java.util.Objects.equals(this.clientId, clientId)) {
+        if (state == State.CONFIRMED && this.clientId != null && clientId != null
+                && !java.util.Objects.equals(this.clientId, clientId)) {
             throw new DocumentRuleException("PACKAGE_CLIENT_FIXED", "El cliente de un paquete confirmado no puede cambiar.");
         }
         if (templates == null || templates.stream().anyMatch(java.util.Objects::isNull)
@@ -59,12 +60,22 @@ public class DocumentPackage {
         com.brica.server.shared.validation.domain.InputRules.validName(errors, "name", name, 150);
         com.brica.server.shared.validation.domain.InputRules.rejectErrors(errors);
         if (confirm) {
-            if (clientId == null || name == null || name.isBlank()) {
-                throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
+            if (name == null || name.isBlank()) {
+                throw new InvalidDataException(java.util.Map.of("package", "Indica el nombre del paquete."));
             }
             state = State.CONFIRMED;
         }
-        this.clientId = clientId;
+        if (clientId != null) {
+            this.clientId = clientId;
+            if (this.workId != null) {
+                linkedClientIds.clear();
+                linkedClientIds.add(clientId);
+            } else {
+                linkedClientIds.add(clientId);
+            }
+        } else if (state == State.DRAFT && linkedClientIds.isEmpty()) {
+            this.clientId = null;
+        }
         this.name = name;
         templateIds.clear();
         templateIds.addAll(templates);
@@ -75,13 +86,15 @@ public class DocumentPackage {
     public java.time.OffsetDateTime getDeletedAt() { return deletedAt; }
     public boolean isReady() { return ready; }
     public void markReady() {
-        if (clientId == null || name == null || name.isBlank()) {
-            throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
+        if (name == null || name.isBlank()) {
+            throw new InvalidDataException(java.util.Map.of("package", "Indica el nombre del paquete."));
         }
         state = State.CONFIRMED;
         ready = true;
     }
     public void invalidateReadiness() { ready = false; }
+    public void setReady(boolean ready) { this.ready = ready; }
+    public void syncLegacyClientId(Long clientId) { this.clientId = clientId; }
     public Long getClientId() { return clientId; }
     public String getName() { return name; }
     public State getState() { return state; }

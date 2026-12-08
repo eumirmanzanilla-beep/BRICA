@@ -40,8 +40,12 @@ public class ApiExceptionHandler {
     }
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
-        return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
+        var result = problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
                 exception.getMessage(), com.brica.documents.application.DocumentException.suggestionFor(exception.code()));
+        if (!exception.diagnostics().isEmpty()) {
+            result.setProperty("diagnostics", exception.diagnostics());
+        }
+        return result;
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
@@ -84,6 +88,11 @@ public class ApiExceptionHandler {
     public ProblemDetail conflict(DataIntegrityViolationException exception) {
         for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
             if (cause instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
+                if ("uq_package_active_name".equals(violation.getConstraintName())) {
+                    return problem(HttpStatus.CONFLICT, "PACKAGE_NAME_IN_USE", "Nombre de paquete en uso",
+                            "Ya existe un paquete activo con ese nombre.",
+                            "Elige otro nombre o consulta el paquete existente.");
+                }
                 String scope = switch (violation.getConstraintName()) {
                     case "uq_document_templates_work_name" -> "esta obra";
                     case "uq_document_templates_client_name" -> "este catálogo de cliente";

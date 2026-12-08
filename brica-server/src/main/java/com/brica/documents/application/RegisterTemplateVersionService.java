@@ -24,12 +24,75 @@ public class RegisterTemplateVersionService {
     private final DocumentFileStore files;
     private final ReferenceFieldStore fields;
     private final TemplateAnalysisService analysis;
+    private final PackageReadiness readiness;
     private final TransactionTemplate tx;
     private final JsonMapper json;
     public RegisterTemplateVersionService(DocumentConfigurationStore store, DocumentFileStore files,
-            ReferenceFieldStore fields, TemplateAnalysisService analysis, PlatformTransactionManager transactions, JsonMapper json) {
-        this.store = store; this.files = files; this.fields = fields; this.analysis = analysis;
+            ReferenceFieldStore fields, TemplateAnalysisService analysis, PackageReadiness readiness,
+            PlatformTransactionManager transactions, JsonMapper json) {
+        this.store = store; this.files = files; this.fields = fields; this.analysis = analysis; this.readiness = readiness;
         this.tx = new TransactionTemplate(transactions); this.json = json;
+    }
+    public OperationView registerDirect(Long templateId, UUID confirmationId, String originalFilename,
+            byte[] content, String versionName) {
+        if (confirmationId == null || content == null || content.length == 0) {
+            throw new InvalidDataException(Map.of("confirmation", "Indica confirmación y un archivo DOCX válido."));
+        }
+        var errors = new java.util.LinkedHashMap<String, String>();
+        InputRules.positiveId("templateId", templateId);
+        String filename = (originalFilename == null || originalFilename.isBlank()) ? "plantilla.docx" : originalFilename.trim();
+        InputRules.requiredText(errors, "filename", filename, 255);
+        InputRules.validName(errors, "name", versionName, 150);
+        InputRules.rejectErrors(errors);
+
+        String hash = DocumentHashes.sha256(content);
+        var started = tx.execute(status -> {
+            var template = store.template(templateId, true);
+            template.requireEditable();
+            var reviewed = analysis.analyze(templateId, content);
+            var required = new TreeMap<Long, Boolean>();
+            reviewed.fields().forEach(field -> required.put(field.id(), true));
+            String requestHash = DocumentHashes.sha256(json.writeValueAsString(List.of(
+                    templateId, filename, hash, reviewed.fingerprint(), required, true, versionName)));
+            var previous = store.registration(confirmationId, true);
+            if (previous.isPresent()) {
+                if (!previous.get().getRequestHash().equals(requestHash)) {
+                    throw new DocumentException(409, "CONFIRMATION_CONFLICT", "Esa confirmación ya identifica otra solicitud.");
+                }
+                return new Started(result(previous.get()), null, false);
+            }
+            if (!reviewed.valid()) {
+                throw new DocumentException(400, "INVALID_TEMPLATE",
+                        "Corrige los marcadores señalados antes de registrar la versión.",
+                        reviewed.diagnostics());
+            }
+            var op = new RegistrationOperation(confirmationId, templateId, requestHash, hash, filename, content.length,
+                    json.writeValueAsString(reviewed), json.writeValueAsString(required));
+            op.nameVersion(versionName);
+            store.add(op);
+            store.flush();
+            return new Started(result(op), null, true);
+        });
+        OperationView op;
+        if (!started.created()) {
+            op = started.operation();
+            if (op.status() == RegistrationOperation.Status.PENDING) {
+                op = recover(confirmationId);
+            }
+        } else {
+            try {
+                files.put(confirmationId, content);
+            } catch (DocumentException exception) {
+                markFailed(confirmationId);
+                throw exception;
+            }
+            op = recover(confirmationId);
+        }
+        if (op.status() != RegistrationOperation.Status.COMPLETED || op.versionNumber() == null) {
+            throw new DocumentException(503, "TEMPLATE_REGISTRATION_FAILED",
+                    "No se pudo completar el registro de la versión de plantilla.");
+        }
+        return op;
     }
     public Confirmation confirm(Long templateId, UUID confirmationId, String name, byte[] content,
             String reviewedFingerprint, Map<Long, Boolean> required, boolean staticAccepted) {
@@ -60,7 +123,11 @@ public class RegisterTemplateVersionService {
             if (!reviewed.fingerprint().equals(reviewedFingerprint)) {
                 return new Started(null, reviewed, false);
             }
-            if (!reviewed.valid()) { throw new DocumentException(400, "INVALID_TEMPLATE", "Corrige los marcadores señalados antes de registrar la versión."); }
+            if (!reviewed.valid()) {
+                throw new DocumentException(400, "INVALID_TEMPLATE",
+                        "Corrige los marcadores señalados antes de registrar la versión.",
+                        reviewed.diagnostics());
+            }
             var expected = reviewed.fields().stream().map(TemplateAnalysisService.DetectedField::id).collect(Collectors.toSet());
             if (!expected.equals(required.keySet()) || reviewed.staticDocument() && !staticAccepted) {
                 throw new InvalidDataException(Map.of("required", "Clasifica todos los campos o confirma expresamente el documento estático."));
@@ -110,6 +177,7 @@ public class RegisterTemplateVersionService {
             store.flush();
             if (number == 1) { template.activateWhenVersionIsAvailable(); }
             op.complete(number);
+            readiness.templateChanged(template.getId());
             return result(op);
             });
         } catch (org.springframework.dao.DataAccessException exception) {
