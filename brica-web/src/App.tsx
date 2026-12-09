@@ -6,6 +6,9 @@ import { ROUTES } from './config/clientConfig';
 import { AuthSessionProvider } from './core/http/serverSession';
 import { ProtectedRoute } from './core/navigation/ProtectedRoute';
 import { ROUTE_PERMISSIONS } from './core/navigation/permissions';
+import { PackagesPage } from './documents/presentation/PackagesPage';
+import { ReferenceCatalogPage } from './documents/presentation/ReferenceCatalogPage';
+import { ReferenceFieldFormPage } from './documents/presentation/ReferenceFieldFormPage';
 import { AppShell } from './shell/presentation/AppShell';
 import { HomePage } from './shell/presentation/HomePage';
 import { WorksPage } from './works/presentation/WorksPage';
@@ -108,7 +111,7 @@ export function AppRoutes() {
           path={ROUTES.PACKAGES}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.PACKAGES}>
-              <ModulePlaceholder title="Paquetes" description="Paquetes, plantillas y versiones .docx." />
+              <PackagesPage />
             </ProtectedRoute>
           }
         />
@@ -124,7 +127,7 @@ export function AppRoutes() {
           path={ROUTES.CATALOG}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CATALOG}>
-              <ModulePlaceholder title="Catálogo documental" description="Campos de referencia." />
+              <ReferenceCatalogPage />
             </ProtectedRoute>
           }
         />
@@ -132,7 +135,7 @@ export function AppRoutes() {
           path={ROUTES.CATALOG_NEW}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CATALOG}>
-              <ModulePlaceholder title="Nuevo campo referencial" description="Alta de campo documental." />
+              <ReferenceFieldFormPage />
             </ProtectedRoute>
           }
         />
@@ -140,7 +143,7 @@ export function AppRoutes() {
           path={ROUTES.CATALOG_EDIT}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CATALOG}>
-              <ModulePlaceholder title="Editar campo referencial" description="Edición de campo documental." />
+              <ReferenceFieldFormPage />
             </ProtectedRoute>
           }
         />
