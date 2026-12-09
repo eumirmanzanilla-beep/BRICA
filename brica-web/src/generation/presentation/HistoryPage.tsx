@@ -227,29 +227,51 @@ export function HistoryPage() {
                       </p>
                     </div>
                     {canDownload && selectedItem.documents.length > 0 && (
-                      <Button
-                        variant="primary"
-                        onClick={async () => {
-                          setDownloadError(null);
-                          try {
-                            const dl = await downloadGenerationZip(
-                              selectedItem.workId,
-                              selectedItem.id,
-                              selectedItem.documents.map((d) => d.id),
-                            );
-                            downloadBlob(
-                              dl.blob,
-                              dl.filename ?? `obra_${selectedItem.workId}_emision_${selectedItem.id}.zip`,
-                            );
-                          } catch (err) {
-                            setDownloadError(
-                              err instanceof ApiProblemError ? err.detail : 'No se pudo descargar el archivo .zip.',
-                            );
-                          }
-                        }}
-                      >
-                        Descargar .zip
-                      </Button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {selectedDoc && (
+                          <Button
+                            variant="secondary"
+                            title={`Descargar ${selectedDoc.templateName} (.docx)`}
+                            onClick={async () => {
+                              setDownloadError(null);
+                              try {
+                                const dl = await downloadFinalDocument(selectedItem.workId, selectedItem.id, selectedDoc.id);
+                                downloadBlob(dl.blob, dl.filename ?? `${selectedDoc.templateName}.docx`);
+                              } catch (err) {
+                                setDownloadError(
+                                  err instanceof ApiProblemError ? err.detail : 'No se pudo descargar el documento.',
+                                );
+                              }
+                            }}
+                          >
+                            <span className="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                            Descargar .docx
+                          </Button>
+                        )}
+                        <Button
+                          variant="primary"
+                          onClick={async () => {
+                            setDownloadError(null);
+                            try {
+                              const dl = await downloadGenerationZip(
+                                selectedItem.workId,
+                                selectedItem.id,
+                                selectedItem.documents.map((d) => d.id),
+                              );
+                              downloadBlob(
+                                dl.blob,
+                                dl.filename ?? `obra_${selectedItem.workId}_emision_${selectedItem.id}.zip`,
+                              );
+                            } catch (err) {
+                              setDownloadError(
+                                err instanceof ApiProblemError ? err.detail : 'No se pudo descargar el archivo .zip.',
+                              );
+                            }
+                          }}
+                        >
+                          Descargar .zip
+                        </Button>
+                      </div>
                     )}
                   </div>
 
@@ -257,41 +279,20 @@ export function HistoryPage() {
                     {selectedItem.documents.map((doc) => {
                       const active = doc.id === selectedDocId;
                       return (
-                        <div key={doc.id} className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => setSelectedDocId(doc.id)}
-                            className={`px-3 py-1.5 rounded border font-label text-label-sm transition-colors duration-state-change ${
-                              active
-                                ? 'bg-primary text-on-primary border-primary'
-                                : 'bg-surface-card text-on-surface border-border-subtle hover:bg-surface-hover'
-                            }`}
-                          >
-                            {doc.templateName} (v{doc.version})
-                          </button>
-                          {canDownload && (
-                            <Button
-                              variant="icon"
-                              aria-label={`Descargar ${doc.templateName} (.docx)`}
-                              title="Descargar .docx"
-                              onClick={async () => {
-                                setDownloadError(null);
-                                try {
-                                  const dl = await downloadFinalDocument(selectedItem.workId, selectedItem.id, doc.id);
-                                  downloadBlob(dl.blob, dl.filename ?? `${doc.templateName}.docx`);
-                                } catch (err) {
-                                  setDownloadError(
-                                    err instanceof ApiProblemError ? err.detail : 'No se pudo descargar el documento.',
-                                  );
-                                }
-                              }}
-                            >
-                              <span className="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
-                            </Button>
-                          )}
-                        </div>
+                        <button
+                          key={doc.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedDocId(doc.id)}
+                          className={`px-3 py-1.5 rounded border font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-engineering-blue ${
+                            active
+                              ? 'bg-primary text-on-primary border-primary'
+                              : 'bg-surface-card text-on-surface border-border-subtle hover:bg-surface-hover'
+                          }`}
+                        >
+                          {doc.templateName} (v{doc.version})
+                        </button>
                       );
                     })}
                   </div>

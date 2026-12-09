@@ -1,33 +1,35 @@
 # Instrucciones para trabajar en BRICA
 
-> **Contexto de integración:** el estado técnico descrito procede de la rama de trabajo `actualization`; parte del código, rutas y experimentos aún no están integrados en `main`. Contrasta con la rama que estés utilizando.
+> **Contexto de integración:** el estado técnico descrito corresponde a la rama `refactor/spec-004` (aún no integrada en `main`). Contrasta siempre con la rama activa antes de asumir rutas o capacidades.
 ## Propósito y estado del sistema
 
-BRICA centraliza la información de clientes y obras de una constructora. La obra es el eje del dominio: sus datos y documentos se reutilizan en operaciones administrativas y documentales. El repositorio contiene un servidor Spring Boot con API REST y un cliente de escritorio JavaFX; el cliente no accede directamente a PostgreSQL.
+BRICA centraliza la información de clientes y obras de una constructora. La obra es el eje del dominio: sus datos y documentos se reutilizan en operaciones administrativas y documentales. El repositorio contiene un servidor Spring Boot (`brica-server`) con API REST, una interfaz web de escritorio en React (`brica-web`, servida en el mismo origen por `brica-server`) y el cliente JavaFX heredado (`brica-client`), conservado temporalmente durante la transición; ningún cliente accede directamente a PostgreSQL.
 
-El alcance funcional continúa evolucionando. Antes de implementar una función, confirma que existe en el código y en la especificación activa de la tarea: los requisitos del ERS y el diseño del DAS describen también capacidades futuras (por ejemplo, convenios, estimaciones, aprobaciones y generación/exportación documental completa) que no deben darse por implementadas por el solo hecho de estar documentadas.
+El alcance funcional continúa evolucionando. Antes de implementar una función, confirma que existe en el código y en la especificación activa de la tarea: los requisitos del ERS y el diseño del DAS describen también capacidades futuras (por ejemplo, convenios, estimaciones y aprobaciones) que no deben darse por implementadas por el solo hecho de estar documentadas.
 
 ## Fuentes de verdad y documentación
 
 Consulta las fuentes según su propósito:
 
-1. Para el comportamiento ya implementado y la configuración efectiva: código de la rama actual, `pom.xml` de cada módulo, `compose.yml`, `.env.example`, `brica-server/src/main/resources/application.yml` y migraciones Flyway.
-2. Para principios de arquitectura y flujo de contribución: `docs/constitution.md`, [`CONTRIBUTING.md`](CONTRIBUTING.md) y este archivo.
+1. Para el comportamiento ya implementado y la configuración efectiva: código de la rama actual, `pom.xml` de cada módulo, `brica-web/package.json`, `compose.yml`, `.env.example`, `brica-server/src/main/resources/application.yml` y migraciones Flyway (hasta `V28`).
+2. Para principios de arquitectura y flujo de contribución: `docs/constitution.md` (`v1.1.0`), [`CONTRIBUTING.md`](CONTRIBUTING.md) y este archivo.
 3. Para requisitos y significado del negocio: `docs/informative/ERS_BRICA.docx` (ERS), `docs/informative/DAS_BRICA.docx` (DAS) y `docs/informative/DiccionarioDatos_BRICA.docx`.
-4. Para estado funcional, puesta en marcha y verificaciones: `README.md`, `docs/installation-guide.md`, `specs/` y los README de módulo.
+4. Para estado funcional, puesta en marcha y verificaciones: `README.md`, `docs/installation-guide.md`, `specs/` (`specs/004-react-desktop-ui/`) y los README de módulo.
 
 El ERS, el DAS y el Diccionario son documentos iniciales: expresan intención y modelo lógico, no garantizan que una función o columna exista hoy. Los README de módulo pueden describir una arquitectura objetivo. Si una fuente contradice el código o el esquema vigente, no inventes una reconciliación ni cambies silenciosamente el alcance: explica la discrepancia y consulta al responsable cuando afecte una decisión de negocio, arquitectura o datos. Para cambios de esquema, comprueba además la última migración y las entidades/consultas actuales.
 
 ## Entorno y comandos
 
-- Proyecto Maven multimódulo con Wrapper: `brica-server` y `brica-client`. Java 25; Spring Boot 4.1.1 en servidor, JavaFX 25.0.2 en escritorio y PostgreSQL 18 en Compose. Las versiones efectivas están en los POM y archivos de configuración.
+- Proyecto Maven multimódulo con Wrapper (`brica-server` y `brica-client`) más cliente SPA `brica-web` (Node 22 + Vite + React + TypeScript + Tailwind CSS v4 + TanStack Query). Java 25; Spring Boot 4.1.1 en servidor, JavaFX 25.0.2 en escritorio heredado y PostgreSQL 18 en Compose. Las versiones efectivas están en los POM, `brica-web/package.json` y archivos de configuración.
 - Ejecuta los comandos desde la raíz. En Linux/WSL utiliza `./mvnw`; en Windows PowerShell, `./mvnw.cmd`.
 - PostgreSQL local: configura `.env` a partir de `.env.example` y ejecuta `docker compose up -d postgres`. Compose publica por defecto el puerto host `5433`; Maven no carga `.env` automáticamente.
-- Backend fuera de Docker: exporta `DB_URL`, `DB_USER` y `DB_PASSWORD`, y ejecuta `./mvnw -pl brica-server spring-boot:run`. Para las funciones documentales Python, instala `brica-server/src/main/python/requirements.txt` en un entorno aislado y configura `BRICA_DOCUMENT_PYTHON` y `BRICA_DOCUMENT_SCRIPT`, siguiendo `README.md`. La imagen del servidor ya prepara su entorno Python.
-- Alternativa de servidor en contenedor: `docker compose up -d --build brica-server`. No levantes simultáneamente otro backend en el mismo puerto.
-- Escritorio en Windows: `./mvnw.cmd -pl brica-client javafx:run`. La URL se configura con `BRICA_SERVER_URL` o `brica.server.url`; la propiedad JVM tiene precedencia.
-- HTTP está deshabilitado por defecto. `BRICA_ALLOW_HTTP=true` es solo para desarrollo local sin TLS y debe configurarse en los procesos correspondientes. No lo presentes como configuración de despliegue.
-- Verificaciones habituales: `./mvnw test`, `./mvnw verify` y `git diff --check`. Las pruebas de integración utilizan PostgreSQL mediante Testcontainers y requieren Docker. La comprobación visual de JavaFX debe hacerse en Windows; la compilación no la sustituye.
+- Backend + SPA en contenedor (flujo recomendado): `docker compose up -d --build brica-server`. La imagen compila `brica-web`, embebe `brica-web/dist` en los recursos estáticos del JAR e instala Python y `libreoffice-writer` con fuentes y `HOME=/tmp`. No levantes simultáneamente otro backend en el mismo puerto.
+- Desarrollo local fuera de Docker:
+  - Backend: exporta `DB_URL`, `DB_USER` y `DB_PASSWORD`, configura `BRICA_DOCUMENT_PYTHON` y `BRICA_DOCUMENT_SCRIPT` (entorno aislado con `brica-server/src/main/python/requirements.txt`), y ejecuta `./mvnw -pl brica-server spring-boot:run`.
+  - Frontend con recarga rápida: en `brica-web/` ejecuta `npm install && npm run dev` (proxy `/api` → `http://localhost:8080`). Si deseas servir la SPA directamente desde `spring-boot:run` sin Vite, compila `npm run build` en `brica-web/` y copia `brica-web/dist/*` a `brica-server/src/main/resources/static/` (sin versionar los archivos generados).
+- Escritorio heredado JavaFX en Windows (transición): `./mvnw.cmd -pl brica-client javafx:run`. La URL se configura con `BRICA_SERVER_URL` o `brica.server.url`; la propiedad JVM tiene precedencia.
+- HTTP está deshabilitado por defecto. `BRICA_ALLOW_HTTP=true` es solo para desarrollo local y E2E locales sin TLS; no lo presentes como configuración de despliegue.
+- Verificaciones habituales: `./mvnw test`, `./mvnw verify`, `python3 -m unittest discover -s brica-server/src/test/python -v`, en `brica-web/` `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`, y `git diff --check`. Las pruebas de integración utilizan PostgreSQL mediante Testcontainers y requieren Docker. La comprobación visual y de Word en Windows debe hacerse manualmente; la compilación no la sustituye.
 - No ejecutes `clean`, comandos que eliminen volúmenes/datos, ni limpiezas amplias salvo autorización expresa. Los volúmenes de PostgreSQL y documentos son persistentes; no uses `docker compose down -v` para resolver problemas.
 
 ## Arquitectura y convenciones de código
