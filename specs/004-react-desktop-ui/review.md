@@ -1,7 +1,7 @@
 # Seguimiento de implementación — Spec 004
 
 **Inicio:** 2026-12-08 · **Última actualización:** 2026-12-09
-**Rama observada:** `feat/06-web-documents` (basada en `refactor/spec-004` `8eb09c6`)
+**Rama observada:** `feat/07-web-generation-settings` (basada en `refactor/spec-004` `9766147`)
 **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
 
 > Registro factual. Distingue código presente, verificación técnica y aceptación funcional. Añade entradas cronológicas; no borres fallos ni presentes tareas pendientes como completadas.
@@ -10,17 +10,17 @@
 
 **Estado:** En curso
 
-**Issues 01–05** integrados en `refactor/spec-004` (`8eb09c6`). **Issue 06** (`feat/06-web-documents`) queda **verificado técnicamente**: `PackagesPage`, `ReferenceCatalogPage` y `ReferenceFieldFormPage` con fijado `push_pin`, chips M:N, alta `CONFIRMED` + auto-readiness, subida `.docx` en 1 paso con `diagnostics[]`, renombrado inmutable sin archivo, descarga/Guardar como `.docx` fuente, baja lógica a estado vacío y catálogo de 5 tipos con normalización `{{CLAVE}}`, `key`/`type` de solo lectura en edición y protección de campos del sistema. `typecheck`, `lint`, Vitest (`8/8`, `17/17`), `vite build` y `git diff --check` en verde.
+**Issues 01–06** integrados en `refactor/spec-004` (`9766147`). **Issue 07** (`feat/07-web-generation-settings`) queda **verificado técnicamente**: `useGenerationWorkflow`, `GenerationPage`, `PreviewPage`, `HistoryPage` y `SettingsPage` completan las 13 vistas de Spec 004 sin placeholders, con bloqueo `D-004b`, carrusel de errores enrutado por `origin`, refresco automático al volver, previsualización PNG (borrador y `output-preview`), manejo `409 INVALID`, historial `Solo lectura` con `includeDeleted`, descargas `.docx`/`.zip` condicionadas por permiso y bajas lógicas en 2 pasos con `If-Match`. `typecheck`, `lint`, Vitest (`9/9`, `21/21`), `vite build` y `git diff --check` en verde.
 
 | Criterio/fase | Estado | Evidencia | Pendiente/bloqueo |
 |---|---|---|---|
-| Issue 01 · `CA-01` (Base `V28`, entidades, `v1.1.0`, Jackson `brica-client`) | Verificado técnicamente (integrado en `cd01784`) | Enmienda `v1.1.0` en `docs/constitution.md`, `V28__react_ui_domain_alignment.sql`, entidades JPA, `ClientRevision`, `ReferenceValue` y compatibilidad Jackson integrados (`b51e228` -> `cd01784`), verificados con `./mvnw --no-transfer-progress test` (`brica-server` `280/0/0/4`; `brica-client` `45/45`), Python `unittest` (`20/20`) y `git diff --check` | Aceptación global de Spec 004 al finalizar Issues 03–08 y recorrido manual Windows + Word |
+| Issue 01 · `CA-01` (Base `V28`, entidades, `v1.1.0`, Jackson `brica-client`) | Verificado técnicamente (integrado en `cd01784`) | Enmienda `v1.1.0` en `docs/constitution.md`, `V28__react_ui_domain_alignment.sql`, entidades JPA, `ClientRevision`, `ReferenceValue` y compatibilidad Jackson integrados (`b51e228` -> `cd01784`), verificados con `./mvnw --no-transfer-progress test` (`brica-server` `280/0/0/4`; `brica-client` `45/45`), Python `unittest` (`20/20`) y `git diff --check` | Aceptación global de Spec 004 al finalizar Issue 08 y recorrido manual Windows + Word |
 | Issue 02 · `CA-05`, `CA-07`–`CA-09`, `CA-12`–`CA-16`, `CA-18`–`CA-21`, `CA-23`–`CA-25` (Contratos API) | Verificado técnicamente (integrado en `e92f68b`) | Contratos ampliados en clientes, obras, paquetes M:N/pin, versiones `.docx` en 1 paso (`diagnostics[]`), catálogo 5 tipos (`GET /{id}`, `?q=`, protección `409`), historial global `/api/v1/generations` y `output-preview` PNG probados en `Spec004ApiContractsIntegrationTest` y `./mvnw --no-transfer-progress verify` (`brica-server` `289/0/0/4`; `brica-client` `45/45`), Python `unittest` (`20/20`) y `git diff --check` | Aceptación manual final |
 | Issue 03 · `CA-02`, `CA-03`, `CA-04` (Shell React, SPA fallback, CSRF, permisos e Inicio) | Verificado técnicamente (integrado en `0ea559b`) | `brica-web/` (Vite + React + TypeScript, `apiClient`/`serverSession` con CSRF, `ProtectedRoute`, `AppShell`, `LoginPage`, `HomePage`, APIs/DTOs de los 5 dominios y 13 rutas), `SpaForwardController` y `SecurityConfiguration`; `SpaForwardAndSecurityTest` (`3/3`), suite `brica-server` (`291/0/0/4`), `typecheck`, `lint`, Vitest (`9/9`), `vite build` y `git diff --check` | E2E Playwright en Issue 08 y comprobación visual en Windows |
 | Issue 04 · `CA-05`, `CA-06`, `CA-07`, `CA-08` (Clientes y Ficha de cliente) | Verificado técnicamente (integrado en `eccac49`) | `ClientsPage.tsx`, `ClientDetailPage.tsx`, rutas en `App.tsx` y `ClientsPages.test.tsx`; `typecheck`, `lint`, Vitest (`6` archivos / `12/12`), `vite build` (`118` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual en Windows |
 | Issue 05 · `CA-09`–`CA-13` (Obras y asistente de 5 pasos) | Verificado técnicamente (integrado en `8eb09c6`) | `WorksPage.tsx`, `WorkWizardPage.tsx`, `useWorkWizardDraft.ts`, rutas en `App.tsx` y `WorksPages.test.tsx`; `typecheck`, `lint`, Vitest (`7` archivos / `15/15`), `vite build` (`124` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual en Windows |
-| Issue 06 · `CA-14`–`CA-19` (Paquetes `.docx` en 1 paso y Catálogo documental) | Verificado técnicamente | `PackagesPage.tsx`, `ReferenceCatalogPage.tsx`, `ReferenceFieldFormPage.tsx`, rutas en `App.tsx` y `DocumentsPages.test.tsx`; `typecheck`, `lint`, Vitest (`8` archivos / `17/17`), `vite build` (`129` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual/Word en Windows |
-| Issue 07 · `CA-20`–`CA-25` (Generación, Previsualización PNG, Historial y Configuraciones) | Pendiente | — | Requiere Issues 04, 05 y 06 |
+| Issue 06 · `CA-14`–`CA-19` (Paquetes `.docx` en 1 paso y Catálogo documental) | Verificado técnicamente (integrado en `9766147`) | `PackagesPage.tsx`, `ReferenceCatalogPage.tsx`, `ReferenceFieldFormPage.tsx`, rutas en `App.tsx` y `DocumentsPages.test.tsx`; `typecheck`, `lint`, Vitest (`8` archivos / `17/17`), `vite build` (`129` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual/Word en Windows |
+| Issue 07 · `CA-20`–`CA-25` (Generación, Previsualización PNG, Historial y Configuraciones) | Verificado técnicamente | `useGenerationWorkflow.ts`, `GenerationPage.tsx`, `PreviewPage.tsx`, `HistoryPage.tsx`, `SettingsPage.tsx`, `App.tsx` sin placeholders y `GenerationAndSettingsPages.test.tsx`; `typecheck`, `lint`, Vitest (`9` archivos / `21/21`), `vite build` (`136` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual/Word en Windows |
 | Issue 08 · `CA-26`, `CA-27`, `CA-28` (Dockerfile, E2E Playwright/`axe-core` y paridad Stitch) | Pendiente | — | Requiere Issue 07 y aceptación manual Windows + Word |
 
 ## 2. Autorizaciones y decisiones
@@ -201,6 +201,19 @@
 - **Fallos corregidos:** acceso indexado seguro bajo `noUncheckedIndexedAccess` en `PackagesPage.tsx`/`DocumentsPages.test.tsx` y regex exacto `/^Enlazar cliente$/i` en prueba.
 - **Siguiente paso:** commit en `feat/06-web-documents`, `merge --no-ff` en `refactor/spec-004` y continuar con Issue 07 (`feat/07-web-generation-settings`).
 
+### 2026-12-09 — Integración del Issue 06 e implementación y verificación del Issue 07 (`feat/07-web-generation-settings`)
+
+- **Integración previa:** Issue 06 confirmado en `bbb2c6a` e integrado `--no-ff` en `refactor/spec-004` (`9766147`). `feat/07-web-generation-settings` nace de `9766147`.
+- **Cambios:**
+  - `brica-web/src/generation/application/useGenerationWorkflow.ts`: detección de borrador activo (`DRAFT`/`ERROR`), descarte con `If-Match` al cambiar paquete/plantillas, bloqueo in-flight, evaluación de conflictos `D-004b` y refresco automático (`GET`/`PUT .../review`) tras volver de *Completar en registro*.
+  - `brica-web/src/generation/presentation/GenerationPage.tsx`: estado vacío con `0` paquetes listos, selección múltiple de plantillas, carrusel `Error X de N` enrutando *Completar en registro* por `origin` (`CLIENT` vs `WORK`/`ADDITIONAL`), confirmación idempotente y descargas `.docx`/`.zip` condicionadas por `GENERATED_DOCUMENT_DOWNLOAD`.
+  - `brica-web/src/generation/presentation/PreviewPage.tsx`: supervivencia a recarga sin `?generationId`, carrusel de pestañas deseleccionable a estado vacío, visor PNG compilado, manejo `409 GENERATION_VALUES_INVALID` y descarga de borrador.
+  - `brica-web/src/generation/presentation/HistoryPage.tsx`: maestro-detalle estrictamente `Solo lectura`, paginación global `X-Total-Count` (`FINALIZED`), filtro `includeDeleted`, visor PNG `output-preview` accesible a `Practicante` y descargas `.docx`/`.zip` según permiso.
+  - `brica-web/src/settings/presentation/SettingsPage.tsx`: banner informativo descartable, selectores buscables, tarjetas filtradas por `WORKS_WRITE`/`CLIENTS_WRITE` y bajas lógicas en dos pasos (`If-Match` en cliente) sin `CIF`/`NIF`.
+  - `brica-web/src/App.tsx` (13 rutas montadas sin placeholders) y `brica-web/src/test/GenerationAndSettingsPages.test.tsx`.
+- **Verificación:** `npm run typecheck && npm run lint && npm test && npm run build` (`9` archivos / `21/21` pruebas, `136` módulos) y `git diff --check`: aprobados sin fallos.
+- **Siguiente paso:** commit en `feat/07-web-generation-settings`, `merge --no-ff` en `refactor/spec-004` y continuar con Issue 08 (`chore/08-infra-docker-e2e-qa`).
+
 ## 4. Verificación acumulada
 
 | Fecha | Comando/escenario | Resultado | Alcance y límites |
@@ -231,6 +244,7 @@
 | 2026-12-09 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` + `git diff --check` (Issue 04) | Aprobado (Vitest `6` archivos / `12/12`; build `118` módulos) | Cubre `CA-05`–`CA-08` (`ClientsPage`, `ClientDetailPage`) tras ajustar 2 selectores de prueba |
 | 2026-12-09 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` + `git diff --check` (Issue 05) | Aprobado (Vitest `7` archivos / `15/15`; build `124` módulos) | Cubre `CA-09`–`CA-13` (`WorksPage`, `WorkWizardPage`, `useWorkWizardDraft`) |
 | 2026-12-09 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` + `git diff --check` (Issue 06) | Aprobado (Vitest `8` archivos / `17/17`; build `129` módulos) | Cubre `CA-14`–`CA-19` (`PackagesPage`, `ReferenceCatalogPage`, `ReferenceFieldFormPage`) |
+| 2026-12-09 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` + `git diff --check` (Issue 07) | Aprobado (Vitest `9` archivos / `21/21`; build `136` módulos) | Cubre `CA-20`–`CA-25` (`useGenerationWorkflow`, `GenerationPage`, `PreviewPage`, `HistoryPage`, `SettingsPage`) |
 
 ## 5. Cierre de aceptación
 
@@ -242,7 +256,8 @@
   - `CA-05`–`CA-08` (Issue 04, Clientes y Ficha de cliente): verificados técnicamente con Vitest (`12/12`), `typecheck`, `lint`, `vite build` y `git diff --check`.
   - `CA-09`–`CA-13` (Issue 05, Obras y Asistente de 5 pasos): verificados técnicamente con Vitest (`15/15`), `typecheck`, `lint`, `vite build` y `git diff --check`.
   - `CA-14`–`CA-19` (Issue 06, Paquetes y Catálogo documental): verificados técnicamente con Vitest (`17/17`), `typecheck`, `lint`, `vite build` y `git diff --check`.
+  - `CA-20`–`CA-25` (Issue 07, Generación, Previsualización PNG, Historial y Configuraciones): verificados técnicamente con Vitest (`21/21`), `typecheck`, `lint`, `vite build` y `git diff --check`.
 - **Criterios pendientes/diferidos/bloqueados y motivo:**
-  - Pantallas React y E2E Playwright/`axe-core` para `CA-20`–`CA-27`, más `Dockerfile` y aceptación manual visual/Word (`CA-26`–`CA-28`): pendientes en Issues 07–08. Comprobación visual en Windows pendiente.
+  - `Dockerfile`, E2E Playwright/`axe-core` y documentación operativa (`CA-26`–`CA-27`): pendientes en Issue 08; aceptación manual visual y Word (`CA-26`–`CA-28`) en Windows.
 - **Riesgos residuales y operación/despliegue no cubiertos:** pruebas de integración con delegación `cgroup v2` (`3` casos en `IsolatedSourceProcessorTest` y `1` caso en `ExtractionFlowIntegrationTest`) omitidas en este contenedor VM; integración a `main` (`f9f42bc`) pendiente hasta cierre total de Spec 004.
 - **Confirmación del responsable y fecha, si aplica:** Pendiente.
