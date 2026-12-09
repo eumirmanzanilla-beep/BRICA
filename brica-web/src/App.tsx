@@ -8,6 +8,8 @@ import { ProtectedRoute } from './core/navigation/ProtectedRoute';
 import { ROUTE_PERMISSIONS } from './core/navigation/permissions';
 import { AppShell } from './shell/presentation/AppShell';
 import { HomePage } from './shell/presentation/HomePage';
+import { WorksPage } from './works/presentation/WorksPage';
+import { WorkWizardPage } from './works/presentation/WorkWizardPage';
 
 function ModulePlaceholder({ title, description }: { title: string; description: string }) {
   return (
@@ -66,7 +68,7 @@ export function AppRoutes() {
           path={ROUTES.WORKS}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.WORKS}>
-              <ModulePlaceholder title="Obras" description="Listado y detalle de obras." />
+              <WorksPage />
             </ProtectedRoute>
           }
         />
@@ -74,7 +76,7 @@ export function AppRoutes() {
           path={ROUTES.WORK_NEW}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.WORKS_WRITE}>
-              <ModulePlaceholder title="Registrar obra" description="Asistente guiado de obra." />
+              <WorkWizardPage />
             </ProtectedRoute>
           }
         />
@@ -82,7 +84,7 @@ export function AppRoutes() {
           path={ROUTES.WORK_EDIT}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.WORKS_WRITE}>
-              <ModulePlaceholder title="Editar obra" description="Actualización de obra." />
+              <WorkWizardPage />
             </ProtectedRoute>
           }
         />
