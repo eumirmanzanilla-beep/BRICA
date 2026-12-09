@@ -9,6 +9,10 @@
 **/.venv-documents
 **/var/documents
 **/__pycache__
+**/node_modules
+brica-web/dist
+brica-web/test-results
+brica-web/playwright-report
 
 .env
 .env.local

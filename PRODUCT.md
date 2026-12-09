@@ -20,25 +20,24 @@ BRICA is an intentionally minimal, interaction-first internal application. Its w
 
 ## Operating Context
 
-Staff use the desktop client with a Spring API to register and maintain clients and construction works; manage authorized source attachments; configure reference fields, DOCX templates, versions, and packages; and review extraction candidates before confirming data. The client does not connect directly to the database.
+Staff use the React desktop web application (`brica-web`, served same-origin by `brica-server`) with the Spring REST API to register and maintain clients and construction works; manage authorized source attachments; configure reference fields, DOCX templates, versions, and packages; preview and generate operational DOCX documents; and consult read-only generation history. The legacy JavaFX client (`brica-client`) remains temporarily during transition. Neither client connects directly to PostgreSQL.
 
 ## Capabilities and Constraints
 
-- The available system includes authenticated, authorized operations for clients and construction works; soft deletion, concurrency controls, and source attachment management are part of the established product behavior.
-- Document configuration supports reference fields, DOCX templates, versioning, packages, and resolved values. Source extraction requires human review before confirmation.
-- Output-document preview, definitive generation, and export are not currently available product capabilities.
-- The desktop client must keep network and long-running work off the JavaFX UI thread. The server owns validation, authorization, persistence, and managed file storage.
-- PostgreSQL schema evolution is owned by Flyway; historical document versions must not be silently overwritten.
+- The available system includes authenticated, authorized operations for clients and construction works; soft deletion, concurrency controls (`ETag`/`If-Match`), and source attachment management are part of the established product behavior.
+- Document configuration supports 5-type reference fields (`TEXT`, `DATE`, `AMOUNT`, `NUMBER`, `EMAIL`), DOCX templates, 1-step immutable `.docx` versions, M:N client-linked pinned packages, and resolved values. Source extraction requires human review before confirmation.
+- Output-document draft preview (`LibreOfficeDocumentPreviewer` PNG), definitive confirmation, immutable history (`Solo lectura` with `output-preview`), and `.docx`/`.zip` downloads are implemented and gated by server-side permissions; final manual acceptance on Windows + Microsoft Word remains tracked in `specs/004-react-desktop-ui/review.md`.
+- The server owns validation, authorization, persistence, and managed file storage.
+- PostgreSQL schema evolution is owned by Flyway (`V1`–`V28`); historical document versions must not be silently overwritten.
 
 ## Brand Commitments
 
-The BRICA name and an interaction-first, minimalist, intuitive, smooth, pleasant, and elegant experience are durable commitments. No additional brand assets or rules were provided.
+The BRICA name and the flat, calm *Technical Dossier System* desktop experience (`es-MX`, MXN, 16% VAT) are durable commitments.
 
 ## Evidence on Hand
 
-- `README.md` documents current capabilities, technical boundaries, and explicitly unavailable output-document features.
+- `README.md`, `specs/004-react-desktop-ui/spec.md`, and `specs/004-react-desktop-ui/review.md` document implemented capabilities, automated test evidence, and pending manual acceptance on Windows + Word.
 - `docs/informative/` contains early ERS, DAS, and data-dictionary material that describes intent but does not guarantee present implementation.
-- No approved visual assets, testimonials, customer claims, benchmarks, or external proof materials are available for fabrication.
 
 ## Product Principles
 

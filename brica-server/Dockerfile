@@ -1,5 +1,23 @@
 # ============================================================
-# Etapa 1: construcción
+# Etapa 0: construcción de la SPA React (brica-web)
+# ============================================================
+
+FROM node:22-bookworm-slim AS web-build
+
+WORKDIR /web
+
+COPY brica-web/package.json brica-web/package-lock.json ./
+RUN npm ci
+
+COPY brica-web/index.html brica-web/tsconfig.json brica-web/vite.config.ts ./
+COPY brica-web/public ./public
+COPY brica-web/src ./src
+
+RUN npm run build
+
+
+# ============================================================
+# Etapa 1: construcción del servidor Spring Boot
 # ============================================================
 
 FROM eclipse-temurin:25-jdk-noble AS build
@@ -25,10 +43,11 @@ RUN ./mvnw \
     dependency:go-offline
 
 
-# Ahora copiamos únicamente el código del servidor.
+# Ahora copiamos el código del servidor e inyectamos los estáticos compilados de brica-web.
 COPY brica-server/src brica-server/src
+COPY --from=web-build /web/dist /workspace/brica-server/src/main/resources/static
 
-# Compilamos el servidor.
+# Compilamos el servidor con la SPA embebida en el JAR.
 RUN ./mvnw \
     --no-transfer-progress \
     -pl brica-server \
@@ -45,10 +64,14 @@ FROM eclipse-temurin:25-jre-noble
 
 WORKDIR /app
 
-# El procesamiento documental es un proceso local, sin servicio ni acceso a la base.
+# El procesamiento documental y la previsualización PNG son locales, sin servicio ni acceso a la base.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv bubblewrap libseccomp2 tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa \
-    && apt-get clean
+    && apt-get install -y --no-install-recommends \
+        python3 python3-venv bubblewrap libseccomp2 \
+        tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa \
+        libreoffice-writer fonts-liberation fonts-dejavu-core fontconfig \
+    && fc-cache -f \
+    && rm -rf /var/lib/apt/lists/*
 COPY brica-server/src/main/python/requirements.txt /app/documents-python/requirements.txt
 RUN python3 -m venv /opt/brica-document-python \
     && /opt/brica-document-python/bin/pip install --no-cache-dir -r /app/documents-python/requirements.txt \
@@ -60,6 +83,7 @@ ENV BRICA_EXTRACTION_SCRIPT=/app/extraction-python/brica_extraction.py
 ENV BRICA_DOCUMENT_PYTHON=/opt/brica-document-python/bin/python
 ENV BRICA_DOCUMENT_SCRIPT=/app/documents-python/brica_docx.py
 ENV BRICA_DOCUMENT_STORAGE=/app/var/documents
+ENV HOME=/tmp
 
 COPY --from=build \
     /workspace/brica-server/target/brica-server-0.1.0-SNAPSHOT.jar \
