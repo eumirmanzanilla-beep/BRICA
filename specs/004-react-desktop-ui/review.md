@@ -1,7 +1,7 @@
 # Seguimiento de implementación — Spec 004
 
-**Inicio:** 2026-12-08 · **Última actualización:** 2026-12-08
-**Rama observada:** `feat/03-web-shell-auth` (basada en `refactor/spec-004` `e92f68b`)
+**Inicio:** 2026-12-08 · **Última actualización:** 2026-12-09
+**Rama observada:** `feat/04-web-clients` (basada en `refactor/spec-004` `310830f`)
 **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
 
 > Registro factual. Distingue código presente, verificación técnica y aceptación funcional. Añade entradas cronológicas; no borres fallos ni presentes tareas pendientes como completadas.
@@ -10,14 +10,14 @@
 
 **Estado:** En curso
 
-**Issue 01** (`b51e228` -> `cd01784`) e **Issue 02** (`e1ccdf1` -> `e92f68b`) quedaron integrados vía `--no-ff` en `refactor/spec-004`. **Issue 03** (`feat/03-web-shell-auth`) queda **verificado técnicamente**: suite completa `./mvnw -pl brica-server --no-transfer-progress test` (`291` pruebas, `0` fallos, `0` errores, `4` omitidas esperadas por `cgroup v2`), `SpaForwardAndSecurityTest` (`3/3`) y en `brica-web/` `typecheck`, `lint`, Vitest (`9/9`) y `vite build`, además de `git diff --check`. Con autorización del usuario (`I03-push`) se confirmó el commit `1cac723` y su integración `--no-ff` en `refactor/spec-004` (`0ea559b`); el primer `git push` a `origin` fue **rechazado con HTTP 403** (credencial de la VM sin permiso de escritura); tras reinstalar la app de GitHub, el 2026-12-09 se publicaron `refactor/spec-004` y las ramas `feat/01`–`feat/03` en `origin`. Sin PR hacia `main`. La aceptación global de Spec 004 queda pendiente hasta completar Issues 04–08 y el recorrido manual en Windows + Word.
+**Issues 01–03** integrados en `refactor/spec-004` (`310830f`, publicados en `origin`). **Issue 04** (`feat/04-web-clients`) queda **verificado técnicamente**: `ClientsPage` y `ClientDetailPage` con búsqueda/paginación `X-Total-Count`, acordeón de obras/contactos, modos visualización/edición, contactos `0+`, bloque plegable `documentName`, enlaces M:N atómicos con invalidación de caché y recuperación `412`. `typecheck`, `lint`, Vitest (`6/6`, `12/12`), `vite build` y `git diff --check` en verde.
 
 | Criterio/fase | Estado | Evidencia | Pendiente/bloqueo |
 |---|---|---|---|
 | Issue 01 · `CA-01` (Base `V28`, entidades, `v1.1.0`, Jackson `brica-client`) | Verificado técnicamente (integrado en `cd01784`) | Enmienda `v1.1.0` en `docs/constitution.md`, `V28__react_ui_domain_alignment.sql`, entidades JPA, `ClientRevision`, `ReferenceValue` y compatibilidad Jackson integrados (`b51e228` -> `cd01784`), verificados con `./mvnw --no-transfer-progress test` (`brica-server` `280/0/0/4`; `brica-client` `45/45`), Python `unittest` (`20/20`) y `git diff --check` | Aceptación global de Spec 004 al finalizar Issues 03–08 y recorrido manual Windows + Word |
 | Issue 02 · `CA-05`, `CA-07`–`CA-09`, `CA-12`–`CA-16`, `CA-18`–`CA-21`, `CA-23`–`CA-25` (Contratos API) | Verificado técnicamente | Contratos ampliados en clientes, obras, paquetes M:N/pin, versiones `.docx` en 1 paso (`diagnostics[]`), catálogo 5 tipos (`GET /{id}`, `?q=`, protección `409`), historial global `/api/v1/generations` y `output-preview` PNG probados en [`Spec004ApiContractsIntegrationTest`](spec.md) y suite completa `./mvnw --no-transfer-progress verify` (`brica-server` `289/0/0/4`; `brica-client` `45/45`), Python `unittest` (`20/20`) y `git diff --check` | Commit `e1ccdf1` integrado en `refactor/spec-004` (`e92f68b`); aceptación manual final |
-| Issue 03 · `CA-02`, `CA-03`, `CA-04` (Shell React, SPA fallback, CSRF, permisos e Inicio) | Verificado técnicamente | `brica-web/` (Vite + React + TypeScript, `apiClient`/`serverSession` con CSRF, `ProtectedRoute`, `AppShell`, `LoginPage`, `HomePage`, APIs/DTOs de los 5 dominios y 13 rutas), `SpaForwardController` y `SecurityConfiguration` (GET públicos de SPA/estáticos, `/api/v1/**` protegido); `SpaForwardAndSecurityTest` (`3/3`), suite `brica-server` (`291/0/0/4`), `typecheck`, `lint`, Vitest (`9/9`), `vite build` y `git diff --check` | Pantallas de Issues 04–07 (placeholders), E2E Playwright en Issue 08 y comprobación visual en Windows |
-| Issue 04 · `CA-05`, `CA-06`, `CA-07`, `CA-08` (Clientes y Ficha de cliente) | Pendiente | — | Requiere Issue 03 |
+| Issue 03 · `CA-02`, `CA-03`, `CA-04` (Shell React, SPA fallback, CSRF, permisos e Inicio) | Verificado técnicamente (integrado en `0ea559b`) | `brica-web/` (Vite + React + TypeScript, `apiClient`/`serverSession` con CSRF, `ProtectedRoute`, `AppShell`, `LoginPage`, `HomePage`, APIs/DTOs de los 5 dominios y 13 rutas), `SpaForwardController` y `SecurityConfiguration`; `SpaForwardAndSecurityTest` (`3/3`), suite `brica-server` (`291/0/0/4`), `typecheck`, `lint`, Vitest (`9/9`), `vite build` y `git diff --check` | E2E Playwright en Issue 08 y comprobación visual en Windows |
+| Issue 04 · `CA-05`, `CA-06`, `CA-07`, `CA-08` (Clientes y Ficha de cliente) | Verificado técnicamente | `ClientsPage.tsx`, `ClientDetailPage.tsx`, rutas en `App.tsx` y `ClientsPages.test.tsx`; `typecheck`, `lint`, Vitest (`6` archivos / `12/12`), `vite build` (`118` módulos) y `git diff --check` | E2E Playwright (Issue 08) y comprobación visual en Windows |
 | Issue 05 · `CA-09`–`CA-13` (Obras y asistente de 5 pasos) | Pendiente | — | Requiere Issue 03 |
 | Issue 06 · `CA-14`–`CA-19` (Paquetes `.docx` en 1 paso y Catálogo documental) | Pendiente | — | Requiere Issue 03 |
 | Issue 07 · `CA-20`–`CA-25` (Generación, Previsualización PNG, Historial y Configuraciones) | Pendiente | — | Requiere Issues 04, 05 y 06 |
@@ -166,6 +166,18 @@
 - **Aceptación manual:** Pendiente.
 - **Siguiente paso autorizado:** commit en `feat/03-web-shell-auth`, `merge --no-ff` en `refactor/spec-004`, push a `origin` (`I03-push`) y continuar con Issue 04 (`feat/04-web-clients`).
 
+### 2026-12-09 — Implementación y verificación del Issue 04 (`feat/04-web-clients`)
+
+- **Base:** ramificado desde `refactor/spec-004` (`310830f`).
+- **Cambios:**
+  - `brica-web/src/clients/presentation/ClientsPage.tsx`: búsqueda en servidor (`?q=`), contador y paginación `X-Total-Count`, filas `42px` con acordeón expandible (chevron o fila) cargando obras registradas bajo demanda + contactos, clic en nombre abre Ficha en *Modo visualización*, acciones *Editar* y *Paquetes* filtradas por permiso.
+  - `brica-web/src/clients/presentation/ClientDetailPage.tsx`: alta y consulta/edición (`?modo=editar`), razón social con `.`/`,`, bloque plegable opcional `documentName` preservando valor previo, obras registradas, contactos `0+` con validación de correo, visualización de `linkedPackages` sin requerir `DOCUMENT_CONFIG_ADMIN`, enlace M:N atómico `linkedPackageIds` al guardar con invalidación de caché (`clients`/`packages`/`works`/`generations`), recuperación `412` conservando captura y retorno `?returnTo=`.
+  - `brica-web/src/App.tsx`: montadas rutas `/clientes`, `/clientes/nuevo` y `/clientes/:id`.
+  - `brica-web/src/test/ClientsPages.test.tsx`: cobertura Vitest + RTL para `CA-05`–`CA-08`.
+- **Verificación:** `npm run typecheck && npm run lint && npm test && npm run build` (`6` archivos / `12/12` pruebas, `118` módulos) y `git diff --check`: aprobados.
+- **Fallos corregidos:** estrechamiento de tipos TS en cierre de prueba `ClientsPages.test.tsx`, coincidencia de URL `?page=0&size=50&clientId=10` y regex exacto `/^Enlazar paquete$/i` en prueba.
+- **Siguiente paso:** commit en `feat/04-web-clients`, `merge --no-ff` en `refactor/spec-004` y continuar con Issue 05 (`feat/05-web-works`).
+
 ## 4. Verificación acumulada
 
 | Fecha | Comando/escenario | Resultado | Alcance y límites |
@@ -193,6 +205,7 @@
 | 2026-12-08 | `git diff --check` / `git diff --cached --check` (Issue 03) | Aprobado (`0` errores) | Archivos rastreados y nuevos del Issue 03; sin cambios en `V1`–`V28` |
 | 2026-12-08 | `git push origin refactor/spec-004 feat/01-… feat/02-… feat/03-…` (tras `git fetch`, avance rápido confirmado) | Fallido (`403 Permission denied`) | La cuenta tiene permiso `push` en el repositorio, pero la credencial conectada a la VM no permite escritura; ramas conservadas en local (`refactor/spec-004` `ahead 7`) |
 | 2026-12-09 | `git push origin refactor/spec-004 feat/01-… feat/02-… feat/03-…` (tras reinstalar la app de GitHub) | Aprobado | `refactor/spec-004` `f17364c..f272e72`; ramas `feat/01`–`feat/03` creadas en `origin`; `main` sin cambios |
+| 2026-12-09 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` + `git diff --check` (Issue 04) | Aprobado (Vitest `6` archivos / `12/12`; build `118` módulos) | Cubre `CA-05`–`CA-08` (`ClientsPage`, `ClientDetailPage`) tras ajustar 2 selectores de prueba |
 
 ## 5. Cierre de aceptación
 
@@ -201,7 +214,8 @@
   - `CA-01` (Issue 01 integrado `b51e228` -> `cd01784`): verificado técnicamente mediante `ReactUiDomainAlignmentMigrationIntegrationTest` (`3/3`), `ClientRevisionTest` (`2/2`), suite `brica-server` (`280/0/0/4`), `brica-client` (`45/45`) y Python `unittest` (`20/20`).
   - Contratos API backend del Issue 02 (`CA-05`, `CA-07`–`CA-09`, `CA-12`–`CA-16`, `CA-18`–`CA-21`, `CA-23`–`CA-25` en su capa servidor): verificados técnicamente mediante `Spec004ApiContractsIntegrationTest`, `DocumentConfigurationIntegrationTest` (`33/33`), `ReferenceFieldPersistenceIntegrationTest`, pruebas de controlador/servicio y `./mvnw --no-transfer-progress verify` (`brica-server`: `289/0/0/4`; `brica-client`: `45/45`), además de Python `unittest` (`20/20`).
   - `CA-02`–`CA-04` (Issue 03, shell React, SPA fallback, sesión/CSRF, permisos e Inicio): verificados técnicamente con `SpaForwardAndSecurityTest` (`3/3`), suite `brica-server` (`291/0/0/4`) y Vitest (`9/9`), `typecheck`, `lint` y `vite build` en `brica-web/`.
+  - `CA-05`–`CA-08` (Issue 04, Clientes y Ficha de cliente): verificados técnicamente con Vitest (`12/12`), `typecheck`, `lint`, `vite build` y `git diff --check`.
 - **Criterios pendientes/diferidos/bloqueados y motivo:**
-  - Pantallas React y E2E Playwright/`axe-core` para `CA-05`–`CA-27`, más `Dockerfile` y aceptación manual visual/Word (`CA-26`–`CA-28`): pendientes en Issues 04–08. Comprobación visual en Windows de `CA-02`–`CA-04` pendiente.
+  - Pantallas React y E2E Playwright/`axe-core` para `CA-09`–`CA-27`, más `Dockerfile` y aceptación manual visual/Word (`CA-26`–`CA-28`): pendientes en Issues 05–08. Comprobación visual en Windows pendiente.
 - **Riesgos residuales y operación/despliegue no cubiertos:** pruebas de integración con delegación `cgroup v2` (`3` casos en `IsolatedSourceProcessorTest` y `1` caso en `ExtractionFlowIntegrationTest`) omitidas en este contenedor VM; integración a `main` (`f9f42bc`) pendiente hasta cierre total de Spec 004.
 - **Confirmación del responsable y fecha, si aplica:** Pendiente.
