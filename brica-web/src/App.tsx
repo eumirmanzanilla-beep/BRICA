@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from './auth/presentation/LoginPage';
+import { ClientDetailPage } from './clients/presentation/ClientDetailPage';
+import { ClientsPage } from './clients/presentation/ClientsPage';
 import { ROUTES } from './config/clientConfig';
 import { AuthSessionProvider } from './core/http/serverSession';
 import { ProtectedRoute } from './core/navigation/ProtectedRoute';
@@ -40,7 +42,7 @@ export function AppRoutes() {
           path={ROUTES.CLIENTS}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CLIENTS}>
-              <ModulePlaceholder title="Clientes" description="Directorio de clientes registrados." />
+              <ClientsPage />
             </ProtectedRoute>
           }
         />
@@ -48,7 +50,7 @@ export function AppRoutes() {
           path={ROUTES.CLIENT_NEW}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CLIENTS_WRITE}>
-              <ModulePlaceholder title="Nuevo cliente" description="Registro de cliente." />
+              <ClientDetailPage />
             </ProtectedRoute>
           }
         />
@@ -56,7 +58,7 @@ export function AppRoutes() {
           path={ROUTES.CLIENT_DETAIL}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.CLIENTS}>
-              <ModulePlaceholder title="Ficha de cliente" description="Consulta y edición de cliente." />
+              <ClientDetailPage />
             </ProtectedRoute>
           }
         />
