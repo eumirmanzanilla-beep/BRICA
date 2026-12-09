@@ -9,26 +9,14 @@ import { ROUTE_PERMISSIONS } from './core/navigation/permissions';
 import { PackagesPage } from './documents/presentation/PackagesPage';
 import { ReferenceCatalogPage } from './documents/presentation/ReferenceCatalogPage';
 import { ReferenceFieldFormPage } from './documents/presentation/ReferenceFieldFormPage';
+import { GenerationPage } from './generation/presentation/GenerationPage';
+import { HistoryPage } from './generation/presentation/HistoryPage';
+import { PreviewPage } from './generation/presentation/PreviewPage';
+import { SettingsPage } from './settings/presentation/SettingsPage';
 import { AppShell } from './shell/presentation/AppShell';
 import { HomePage } from './shell/presentation/HomePage';
 import { WorksPage } from './works/presentation/WorksPage';
 import { WorkWizardPage } from './works/presentation/WorkWizardPage';
-
-function ModulePlaceholder({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="flex flex-col flex-1">
-      <header className="bg-surface-card border-b border-border-subtle px-6 py-4">
-        <h1 className="font-headline text-headline-lg text-on-surface">{title}</h1>
-        <p className="font-body text-body-md text-on-surface-variant">{description}</p>
-      </header>
-      <main className="p-8 max-w-4xl">
-        <div className="bg-surface-card border border-border-subtle rounded-lg p-6 font-body text-body-md text-on-surface-variant">
-          Vista habilitada con control de acceso por permisos en la estructura de navegación de BRICA.
-        </div>
-      </main>
-    </div>
-  );
-}
 
 export function AppRoutes() {
   return (
@@ -95,7 +83,7 @@ export function AppRoutes() {
           path={ROUTES.WORK_GENERATION}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.GENERATION}>
-              <ModulePlaceholder title="Generación documental" description="Elaboración documental de obra." />
+              <GenerationPage />
             </ProtectedRoute>
           }
         />
@@ -103,7 +91,7 @@ export function AppRoutes() {
           path={ROUTES.WORK_PREVIEW}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.GENERATION}>
-              <ModulePlaceholder title="Previsualización documental" description="Vista previa de documentos." />
+              <PreviewPage />
             </ProtectedRoute>
           }
         />
@@ -119,7 +107,7 @@ export function AppRoutes() {
           path={ROUTES.HISTORY}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.HISTORY}>
-              <ModulePlaceholder title="Historial" description="Historial de generaciones emitidas." />
+              <HistoryPage />
             </ProtectedRoute>
           }
         />
@@ -151,7 +139,7 @@ export function AppRoutes() {
           path={ROUTES.SETTINGS}
           element={
             <ProtectedRoute access={ROUTE_PERMISSIONS.SETTINGS}>
-              <ModulePlaceholder title="Configuraciones" description="Bajas lógicas controladas." />
+              <SettingsPage />
             </ProtectedRoute>
           }
         />
