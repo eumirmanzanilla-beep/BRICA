@@ -10,18 +10,26 @@ Esta especificación define los requisitos funcionales, no funcionales, restricc
 
 ### 1.1 Definiciones del dominio
 
-| Término | Definición |
-|---|---|
-| **Requisitos funcionales** | Condición o comportamiento asociado a una funcionalidad que el Sistema deberá proporcionar a sus usuarios. Su prefijo identificador será **RF**. |
-| **Obra** | Eje central del sistema. Reúne datos generales, datos contractuales base (número de contrato, contratista, montos con IVA en MXN, fechas contractuales y fecha real), campos adicionales, adjuntos fuente y su presupuesto/convenios/generaciones. |
-| **Adjunto fuente** | Archivo original de contrato (`.pdf`, `.docx`) o presupuesto base (`.xlsx`, `.xls`, `.pdf`) asociado a una obra (máx. `10 MiB`), descargable en todo momento y utilizable para extracción asistida. |
-| **Presupuesto** | Estructura jerárquica de costos de una obra organizada en revisiones inmutables (`Budget` → `BudgetRevision` → `BudgetSection` → `BudgetItem`), con una revisión principal vigente. |
-| **Convenio modificatorio** | Modificación formal a una obra con fecha de entrada en vigor (y archivo soporte opcional) que actualiza monto final/IVA, fecha de término, partidas del presupuesto u otros campos autorizados sin alterar generaciones históricas. |
-| **Campo de referencia** | Dato reutilizable identificado por clave canónica `{{CLAVE}}` (`TEXT`, `DATE`, `AMOUNT`, `NUMBER`, `EMAIL`), predefinido del sistema (`CLIENT`/`WORK`) o adicional definido por el usuario. |
-| **Plantilla documental** | Tipo de documento operativo perteneciente a un paquete, respaldado por versiones inmutables `.docx` con marcadores escalares planos `{{CLAVE}}`. |
-| **Paquete documental** | Agrupación de plantillas configurable para clientes (M:N), para uso general o exclusivo de una obra, con fijado opcional (`pinned`) y etapa operativa opcional (`Inicio`, `Convenio`, `Cierre`, `General`). |
-| **Generación documental** | Instancia de elaboración de documentos para una obra (`DRAFT` → `FINALIZED`) ligada a un paquete, versiones exactas de plantilla y valores resueltos, con previsualización PNG y salidas `.docx` inmutables. |
-| **Solicitud de autorización** | Petición registrada por un usuario sin permiso directo (acción acotada) para que un usuario con permiso y mayor jerarquía la apruebe o rechace con trazabilidad. |
+- **I.3.1. Requisitos Funcionales:**
+  Condición o comportamiento asociado a una funcionalidad que el Sistema deberá proporcionar a sus usuarios. Su prefijo identificador será RF
+- **I.3.2. Requisitos No Funcionales:**
+  Condición o comportamiento relacionado a las propiedades de calidad que el Sistema deberá presentar. Su prefijo identificador será RNF
+- **I.3.3. Restricciones:**
+  Condición que limita el comportamiento del Sistema según el entorno y reglas de la Empresa. Su prefijo identificador será RES
+- **I.3.4. Casos de Uso:**
+  Descripción de una interacción entre el usuario y el Sistema. Su prefijo identificador será CU
+- **I.3.5. Paquete documental:**
+  Conjunto de documentos requeridos por un determinado cliente para una etapa específica de la obra
+- **I.3.6. Plantilla documental:**
+  Documento previamente definido que establece la estructura, formato, texto y campos requeridos para generar un determinado documento para un cliente
+- **I.3.7. Contrato:**
+  Documento contractual asociado a una obra del cual se obtienen datos técnicos utilizados para la documentación
+- **I.3.8. Presupuesto:**
+  Documento que contiene información técnica y económica de la obra necesaria para su documentación
+- **I.3.9. Campo de referencia:**
+  Dato identificado dentro del Sistema que puede ser utilizado en una o más plantillas documentales. Representa información reutilizable de una obra.
+- **I.3.10. Estimación:**
+  Conjunto de información generada durante la ejecución de una obra para documentar los trabajos realizados y gestionar el cobro correspondiente.
 
 ---
 
