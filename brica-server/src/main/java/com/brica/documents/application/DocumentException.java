@@ -1,23 +1,35 @@
 package com.brica.documents.application;
 
+import java.util.List;
+import com.brica.documents.domain.DocxAnalysis;
+
 public class DocumentException extends RuntimeException {
     private final int status;
     private final String code;
+    private final List<DocxAnalysis.Diagnostic> diagnostics;
 
     public DocumentException(int status, String code, String message) {
+        this(status, code, message, List.of());
+    }
+
+    public DocumentException(int status, String code, String message, List<DocxAnalysis.Diagnostic> diagnostics) {
         super(message);
         this.status = status;
         this.code = code;
+        this.diagnostics = diagnostics == null ? List.of() : List.copyOf(diagnostics);
     }
 
     public int status() { return status; }
     public String code() { return code; }
+    public List<DocxAnalysis.Diagnostic> diagnostics() { return diagnostics; }
 
     public static String suggestionFor(String code) {
         if (code == null) {
             return "Revisa la selección o consulta su estado antes de reintentar.";
         }
         return switch (code) {
+            case "INVALID_TEMPLATE" ->
+                    "Corrige los marcadores señalados en la plantilla DOCX o regístralos primero en el catálogo documental.";
             case "GENERATION_RENDER_REJECTED" ->
                     "Abre la plantilla DOCX en Word, corrige el problema señalado, registra una nueva versión vigente en «Paquetes, plantillas y versiones» y prepara un borrador nuevo.";
             case "DOCX_RENDERER_UNAVAILABLE", "DOCX_ANALYZER_UNAVAILABLE" ->

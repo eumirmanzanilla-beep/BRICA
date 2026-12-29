@@ -22,3 +22,9 @@ Thumbs.db
 **/__pycache__/
 application-local.yml
 application-local.properties
+
+# Web client build and test artifacts
+brica-web/node_modules/
+brica-web/dist/
+brica-web/test-results/
+brica-web/playwright-report/

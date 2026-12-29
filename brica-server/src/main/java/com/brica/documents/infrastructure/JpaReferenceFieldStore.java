@@ -2,12 +2,13 @@ package com.brica.documents.infrastructure;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import com.brica.documents.application.DuplicateReferenceKeyException;
 import com.brica.documents.application.port.ReferenceFieldStore;
 import com.brica.documents.domain.ReferenceField;
-
+import jakarta.persistence.EntityManager;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -17,9 +18,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JpaReferenceFieldStore implements ReferenceFieldStore {
     private final ReferenceFieldRepository repository;
+    private final EntityManager entityManager;
 
-    public JpaReferenceFieldStore(ReferenceFieldRepository repository) {
+    public JpaReferenceFieldStore(ReferenceFieldRepository repository, EntityManager entityManager) {
         this.repository = repository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -60,6 +63,48 @@ public class JpaReferenceFieldStore implements ReferenceFieldStore {
     @Override
     public List<ReferenceField> list(int page, int size) {
         return repository.findAll(PageRequest.of(page, size, Sort.by("id"))).getContent();
+    }
+
+    @Override
+    public List<ReferenceField> search(int page, int size, String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT f FROM ReferenceField f ");
+        if (pattern != null) {
+            jpql.append("WHERE CONCAT('{{', LOWER(f.key), '}}') LIKE :pattern ESCAPE '!' "
+                    + "OR LOWER(f.visibleName) LIKE :pattern ESCAPE '!' "
+                    + "OR (f.description IS NOT NULL AND LOWER(f.description) LIKE :pattern ESCAPE '!') ");
+        }
+        jpql.append("ORDER BY f.id ASC");
+        var query = entityManager.createQuery(jpql.toString(), ReferenceField.class);
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return query.setFirstResult(page * size).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long count(String q) {
+        String pattern = containsPattern(q);
+        var jpql = new StringBuilder("SELECT COUNT(f) FROM ReferenceField f ");
+        if (pattern != null) {
+            jpql.append("WHERE CONCAT('{{', LOWER(f.key), '}}') LIKE :pattern ESCAPE '!' "
+                    + "OR LOWER(f.visibleName) LIKE :pattern ESCAPE '!' "
+                    + "OR (f.description IS NOT NULL AND LOWER(f.description) LIKE :pattern ESCAPE '!')");
+        }
+        var query = entityManager.createQuery(jpql.toString(), Long.class);
+        if (pattern != null) {
+            query.setParameter("pattern", pattern);
+        }
+        return query.getSingleResult();
+    }
+
+    private static String containsPattern(String q) {
+        if (q == null || q.isBlank()) {
+            return null;
+        }
+        String normalized = q.trim().toLowerCase(Locale.ROOT);
+        String escaped = normalized.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return "%" + escaped + "%";
     }
 
     @Override

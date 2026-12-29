@@ -6,6 +6,7 @@ import java.util.Map;
 import com.brica.clients.application.ClientNotFoundException;
 import com.brica.works.application.WorkNotFoundException;
 import com.brica.server.shared.validation.domain.InvalidDataException;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -39,8 +40,12 @@ public class ApiExceptionHandler {
     }
     @ExceptionHandler(com.brica.documents.application.DocumentException.class)
     public ProblemDetail document(com.brica.documents.application.DocumentException exception) {
-        return problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
+        var result = problem(HttpStatus.valueOf(exception.status()), exception.code(), "Configuración documental",
                 exception.getMessage(), com.brica.documents.application.DocumentException.suggestionFor(exception.code()));
+        if (!exception.diagnostics().isEmpty()) {
+            result.setProperty("diagnostics", exception.diagnostics());
+        }
+        return result;
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
@@ -81,6 +86,26 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail conflict(DataIntegrityViolationException exception) {
+        for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
+                if ("uq_package_active_name".equals(violation.getConstraintName())) {
+                    return problem(HttpStatus.CONFLICT, "PACKAGE_NAME_IN_USE", "Nombre de paquete en uso",
+                            "Ya existe un paquete activo con ese nombre.",
+                            "Elige otro nombre o consulta el paquete existente.");
+                }
+                String scope = switch (violation.getConstraintName()) {
+                    case "uq_document_templates_work_name" -> "esta obra";
+                    case "uq_document_templates_client_name" -> "este catálogo de cliente";
+                    case "uq_document_templates_global_name" -> "el catálogo global";
+                    default -> null;
+                };
+                if (scope != null) {
+                    return problem(HttpStatus.CONFLICT, "TEMPLATE_NAME_IN_USE", "Nombre de plantilla en uso",
+                            "Ya existe una plantilla no eliminada con ese nombre en " + scope + ".",
+                            "Elige otro nombre o consulta la plantilla existente.");
+                }
+            }
+        }
         return problem(HttpStatus.CONFLICT, "DATA_CONFLICT", "Conflicto de datos",
                 "No se pudo guardar la información.", "Actualiza los datos y comprueba sus relaciones.");
     }

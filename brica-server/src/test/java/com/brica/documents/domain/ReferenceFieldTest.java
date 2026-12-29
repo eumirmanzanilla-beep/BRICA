@@ -43,9 +43,22 @@ class ReferenceFieldTest {
 
     @Test
     void shouldEnforceDictionaryVisibleNameLimit() {
-        var field = new ReferenceField("NOMBRE", "A".repeat(50), ReferenceAttribute.WORK_NAME);
-        assertThrows(InvalidDataException.class, () -> field.rename("A".repeat(51)));
-        assertEquals("A".repeat(50), field.getVisibleName());
+        var field = new ReferenceField("NOMBRE", "A".repeat(150), ReferenceAttribute.WORK_NAME);
+        assertThrows(InvalidDataException.class, () -> field.rename("A".repeat(151)));
+        assertEquals("A".repeat(150), field.getVisibleName());
+    }
+
+    @Test
+    void shouldNormalizeDescriptionAndAllowNumberAndEmailAdditionalTypes() {
+        var numberField = ReferenceField.additional("PLAZO", "Plazo en días", ReferenceDataType.NUMBER);
+        numberField.changeDescription("  Duración contractual en días naturales  ");
+        assertEquals("Duración contractual en días naturales", numberField.getDescription());
+        assertEquals(ReferenceDataType.NUMBER, numberField.getType());
+
+        var emailField = ReferenceField.additional("CORREO_RESIDENTE", "Correo del residente", ReferenceDataType.EMAIL);
+        emailField.changeDescription("   ");
+        assertNull(emailField.getDescription());
+        assertEquals(ReferenceDataType.EMAIL, emailField.getType());
     }
 
     @Test

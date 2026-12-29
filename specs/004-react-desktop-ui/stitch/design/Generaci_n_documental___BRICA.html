@@ -1,0 +1,536 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generación documental — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="body-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md">Catálogo documental</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Cabecera contextual -->
+      <header class="bg-surface-card border-b border-border-subtle px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-3">
+            <a href="../obra-registro/ObraRegistro.html" class="inline-flex items-center gap-1 font-label text-label-md text-primary hover:underline">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md">Volver al registro</span>
+            </a>
+            <span class="text-border-strong" aria-hidden="true">|</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">EXP-2026-041</span>
+          </div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Generación documental</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Centro Cultural La Confianza · Ayuntamiento de Valdepeñas
+          </p>
+        </div>
+
+
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="p-6 flex flex-col gap-5">
+        <!-- Banner de estado de acciones -->
+        <div id="action-feedback" class="hidden rounded-lg px-4 py-3 flex items-center gap-2.5 border"></div>
+
+        <!-- Bloque superior ancho completo: Paquete y Plantillas identificadas -->
+        <section aria-label="Paquete y plantillas identificadas" class="bg-surface-card border border-border-subtle rounded-lg p-5 flex flex-col gap-4">
+          <div class="pb-3 border-b border-border-subtle flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-md bg-accent-soft text-on-accent-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 id="paquete-section-title" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Paquete: Licitación Obra Pública</h2>
+                  <span id="tpl-identified-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-label text-label-sm">3 plantillas identificadas</span>
+                  <span id="tpl-selected-count" data-design-text-token="label-sm" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface border border-border-subtle font-label text-label-sm text-on-surface-variant">3 seleccionadas</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Selecciona las plantillas y versiones que se incluirán en la generación documental.
+                </p>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 bg-surface border border-border-strong rounded-md px-3 py-1.5 shrink-0">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">swap_horiz</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cambiar paquete:</span>
+              <select id="gen-paquete-select" class="bg-transparent border-0 py-0.5 pr-7 pl-1 font-label text-label-md text-on-surface focus:ring-0">
+                <option value="licitacion" selected>Licitación Obra Pública</option>
+                <option value="certificacion">Certificación Mensual</option>
+                <option value="recepcion">Recepción y Cierre</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="tpl-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"><label class="p-4 rounded-md bg-accent-soft border border-border-strong flex flex-col justify-between gap-3 cursor-pointer"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2.5 min-w-0"><input type="checkbox" checked data-name="Cuadro de mediciones base" data-file="Mediciones_Base_v2.xlsx" class="gen-tpl-check mt-0.5 w-4 h-4 rounded border-border-strong text-primary focus:ring-2 focus:ring-primary"><span class="font-body text-body-strong text-on-accent-soft">Cuadro de mediciones base</span></div><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">Vigente</span></div><div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2"><span class="font-mono text-mono-sm text-on-accent-soft">Versión v2.0</span><span class="font-label text-label-sm text-on-accent-soft truncate">Mediciones_Base_v2.xlsx</span></div></label><label class="p-4 rounded-md bg-surface-card hover:bg-surface-hover border border-border-subtle flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2.5 min-w-0"><input type="checkbox" checked data-name="Pliego de condiciones técnicas" data-file="Pliego_Tecnico_v1_4.docx" class="gen-tpl-check mt-0.5 w-4 h-4 rounded border-border-strong text-primary focus:ring-2 focus:ring-primary"><span class="font-body text-body-strong text-on-surface">Pliego de condiciones técnicas</span></div><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">Vigente</span></div><div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2"><span class="font-mono text-mono-sm text-on-surface-variant">Versión v1.4</span><span class="font-label text-label-sm text-on-surface-variant truncate">Pliego_Tecnico_v1_4.docx</span></div></label><label class="p-4 rounded-md bg-surface-card hover:bg-surface-hover border border-border-subtle flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2.5 min-w-0"><input type="checkbox" checked data-name="Carátula oficial del expediente" data-file="Caratula_Oficial.docx" class="gen-tpl-check mt-0.5 w-4 h-4 rounded border-border-strong text-primary focus:ring-2 focus:ring-primary"><span class="font-body text-body-strong text-on-surface">Carátula oficial del expediente</span></div><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">Vigente</span></div><div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2"><span class="font-mono text-mono-sm text-on-surface-variant">Versión v1.1</span><span class="font-label text-label-sm text-on-surface-variant truncate">Caratula_Oficial.docx</span></div></label></div>
+          <div id="tpl-empty-selection-msg" class="hidden rounded-md border border-border-subtle bg-surface px-4 py-3 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">info</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Ninguna plantilla seleccionada. Selecciona al menos un elemento para previsualizar o generar documentos.</span>
+          </div>
+        </section>
+
+        <!-- Bloque de errores a ancho completo: un error a la vez con desplazador en el header -->
+        <section aria-label="Errores y advertencias" class="bg-surface-card border border-border-subtle rounded-lg p-5 flex flex-col gap-4">
+          <div class="pb-3 border-b border-border-subtle flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span id="err-section-icon" class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">error_outline</span>
+              <h2 id="err-section-title" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Errores detectados</h2>
+            </div>
+
+            <!-- Desplazable único de errores en el header -->
+            <div id="err-nav-wrap" class="inline-flex items-center gap-1.5">
+              <button id="err-prev-btn" type="button" aria-label="Error anterior" class="w-7 h-7 rounded border border-border-subtle bg-surface hover:bg-surface-hover flex items-center justify-center text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+              </button>
+              <span id="err-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface px-2.5 tabular-nums">Error 1 de 4</span>
+              <button id="err-next-btn" type="button" aria-label="Siguiente error" class="w-7 h-7 rounded border border-border-subtle bg-surface hover:bg-surface-hover flex items-center justify-center text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado sin conflictos (cuando el paquete no tiene errores) -->
+          <div id="err-empty-state" class="hidden rounded-lg border border-border-subtle bg-surface p-5 flex items-center gap-3">
+            <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">check_circle</span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Sin conflictos detectados en este paquete</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Todas las plantillas y variables de este paquete están validadas y listas para generar.</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta del error activo (solo 1 visible a la vez) -->
+          <div id="err-card-body" class="rounded-lg border border-border-subtle bg-surface p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="err-severity-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-danger-tint text-on-danger-tint font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-danger shrink-0" aria-hidden="true"></span><span>Error crítico</span></span>
+              <span id="err-source-file" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Pliego_Tecnico_v1_4.docx</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <h3 id="err-title" data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Falta la fecha de inicio de obra en el pliego</h3>
+              <p id="err-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">La variable {{fecha_inicio}} no tiene valor asignado en el expediente actual y aparecerá vacía al compilar.</p>
+            </div>
+
+            <div class="pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span id="err-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sección: Cláusula 3.2 · Plazos</span>
+              <a href="../obra-registro/ObraRegistro.html" class="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline shrink-0">
+                <span>Completar en registro</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Barra inferior de acciones requeridas -->
+        <div class="bg-surface-card border border-border-subtle rounded-lg px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-cancelar-gen" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-surface-card hover:bg-danger-tint text-danger border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            <span>Cancelar generación</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a id="btn-preview-doc" href="../obra-previsualizacion/ObraPrevisualizacion.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-surface-card hover:bg-surface-hover text-on-surface border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Previsualizar documentos</span>
+            </a>
+
+            <button id="btn-save-draft" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-surface-card hover:bg-surface-hover text-on-surface border border-border-strong font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span>Guardar borrador</span>
+            </button>
+
+            <button id="btn-confirm-gen" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span>Confirmar generación</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var paquetesData = {
+        licitacion: {
+          nombre: 'Licitación Obra Pública',
+          plantillas: [
+            { nombre: 'Cuadro de mediciones base', version: 'Versión v2.0', archivo: 'Mediciones_Base_v2.xlsx', vigente: true },
+            { nombre: 'Pliego de condiciones técnicas', version: 'Versión v1.4', archivo: 'Pliego_Tecnico_v1_4.docx', vigente: true },
+            { nombre: 'Carátula oficial del expediente', version: 'Versión v1.1', archivo: 'Caratula_Oficial.docx', vigente: true }
+          ],
+          errores: [
+            {
+              severity: 'Error crítico',
+              isDanger: true,
+              file: 'Pliego_Tecnico_v1_4.docx',
+              title: 'Falta la fecha de inicio de obra en el pliego',
+              desc: 'La variable {{fecha_inicio}} no tiene valor asignado en el expediente actual y aparecerá vacía al compilar.',
+              hint: 'Sección: Cláusula 3.2 · Plazos'
+            },
+            {
+              severity: 'Error crítico',
+              isDanger: true,
+              file: 'Mediciones_Base_v2.xlsx',
+              title: 'Importe de presupuesto sin IVA confirmado',
+              desc: 'La celda Resumen!D14 requiere validar el tipo impositivo aplicable antes de emitir el documento definitivo.',
+              hint: 'Hoja: Resumen · Celda D14'
+            },
+            {
+              severity: 'Advertencia',
+              isDanger: false,
+              file: 'Caratula_Oficial.docx',
+              title: 'Código postal del cliente incompleto',
+              desc: 'El campo {{cp_cliente}} está vacío en la ficha del Ayuntamiento de Valdepeñas; se omitirá en la portada.',
+              hint: 'Encabezado de carátula'
+            },
+            {
+              severity: 'Advertencia',
+              isDanger: false,
+              file: 'Pliego_Tecnico_v1_4.docx',
+              title: 'Firmante técnico secundario sin teléfono',
+              desc: 'El contacto auxiliar no tiene teléfono registrado; solo se imprimirá su correo institucional.',
+              hint: 'Anexo I · Dirección facultativa'
+            }
+          ]
+        },
+        certificacion: {
+          nombre: 'Certificación Mensual',
+          plantillas: [
+            { nombre: 'Relación valorada mensual', version: 'Versión v3.1', archivo: 'Relacion_Valorada_v3_1.xlsx', vigente: true },
+            { nombre: 'Acta de certificación de obra', version: 'Versión v2.0', archivo: 'Acta_Certificacion_v2.docx', vigente: true }
+          ],
+          errores: []
+        },
+        recepcion: {
+          nombre: 'Recepción y Cierre',
+          plantillas: [
+            { nombre: 'Acta de recepción definitiva', version: 'Versión v1.2', archivo: 'Acta_Recepcion_v1_2.docx', vigente: true }
+          ],
+          errores: [
+            {
+              severity: 'Advertencia',
+              isDanger: false,
+              file: 'Acta_Recepcion_v1_2.docx',
+              title: 'Falta la fecha de recepción provisional',
+              desc: 'El campo {{fecha_recepcion_prov}} no figura en el expediente; puedes completarlo antes de emitir el acta.',
+              hint: 'Sección: Antecedentes de cierre'
+            }
+          ]
+        }
+      };
+
+      var pkgSelect = document.getElementById('gen-paquete-select');
+      var pkgTitle = document.getElementById('paquete-section-title');
+      var headerPkgText = document.getElementById('header-paquete-text');
+      var identifiedBadge = document.getElementById('tpl-identified-badge');
+      var grid = document.getElementById('tpl-cards-grid');
+      var countEl = document.getElementById('tpl-selected-count');
+      var feedback = document.getElementById('action-feedback');
+
+      var activeErrors = [];
+      var currentErr = 0;
+      var errSectionIcon = document.getElementById('err-section-icon');
+      var errSectionTitle = document.getElementById('err-section-title');
+      var errNavWrap = document.getElementById('err-nav-wrap');
+      var errEmptyState = document.getElementById('err-empty-state');
+      var errCardBody = document.getElementById('err-card-body');
+      var errCounter = document.getElementById('err-counter');
+      var errBadge = document.getElementById('err-severity-badge');
+      var errFile = document.getElementById('err-source-file');
+      var errTitle = document.getElementById('err-title');
+      var errDesc = document.getElementById('err-desc');
+      var errHint = document.getElementById('err-hint');
+
+      var emptySelectionMsg = document.getElementById('tpl-empty-selection-msg');
+
+      function updateSelectionUI() {
+        var checks = Array.prototype.slice.call(grid.querySelectorAll('.gen-tpl-check'));
+        var n = checks.filter(function (c) { return c.checked; }).length;
+        countEl.textContent = n + (n === 1 ? ' seleccionada' : ' seleccionadas');
+
+        checks.forEach(function (c) {
+          var card = c.closest('label');
+          if (!card) return;
+          var titleSpan = card.querySelector('.tpl-card-title');
+          var metaSpans = card.querySelectorAll('.tpl-card-meta');
+          if (c.checked) {
+            card.className = 'p-4 rounded-md bg-accent-soft border border-border-strong flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change';
+            if (titleSpan) titleSpan.className = 'tpl-card-title font-body text-body-strong text-on-accent-soft';
+            metaSpans.forEach(function (m) { m.classList.remove('text-on-surface-variant'); m.classList.add('text-on-accent-soft'); });
+          } else {
+            card.className = 'p-4 rounded-md bg-surface-card hover:bg-surface-hover border border-border-subtle flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change';
+            if (titleSpan) titleSpan.className = 'tpl-card-title font-body text-body-strong text-on-surface';
+            metaSpans.forEach(function (m) { m.classList.remove('text-on-accent-soft'); m.classList.add('text-on-surface-variant'); });
+          }
+        });
+
+        if (emptySelectionMsg) {
+          if (n === 0) {
+            emptySelectionMsg.classList.remove('hidden');
+          } else {
+            emptySelectionMsg.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderError(idx) {
+        if (activeErrors.length === 0) {
+          errSectionIcon.textContent = 'check_circle';
+          errSectionIcon.className = 'material-symbols-outlined text-title-md text-success';
+          errSectionTitle.textContent = 'Validación del paquete';
+          errNavWrap.classList.add('hidden');
+          errCardBody.classList.add('hidden');
+          errEmptyState.classList.remove('hidden');
+          return;
+        }
+
+        errSectionIcon.textContent = 'error_outline';
+        errSectionIcon.className = 'material-symbols-outlined text-title-md text-danger';
+        errSectionTitle.textContent = 'Errores detectados';
+        errNavWrap.classList.remove('hidden');
+        errCardBody.classList.remove('hidden');
+        errEmptyState.classList.add('hidden');
+
+        currentErr = (idx + activeErrors.length) % activeErrors.length;
+        var item = activeErrors[currentErr];
+        errCounter.textContent = 'Error ' + (currentErr + 1) + ' de ' + activeErrors.length;
+        errFile.textContent = item.file;
+        errTitle.textContent = item.title;
+        errDesc.textContent = item.desc;
+        errHint.textContent = item.hint;
+
+        if (item.isDanger) {
+          errBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-danger-tint text-on-danger-tint font-label text-label-sm';
+          errBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-danger shrink-0" aria-hidden="true"></span><span>' + item.severity + '</span>';
+        } else {
+          errBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-tint text-on-warning-tint font-label text-label-sm';
+          errBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span><span>' + item.severity + '</span>';
+        }
+      }
+
+      function renderPaquete(key) {
+        var data = paquetesData[key] || paquetesData.licitacion;
+        if (headerPkgText) headerPkgText.textContent = 'Paquete: ' + data.nombre;
+        if (pkgTitle) pkgTitle.textContent = 'Paquete: ' + data.nombre;
+        var total = data.plantillas.length;
+        identifiedBadge.textContent = total + (total === 1 ? ' plantilla identificada' : ' plantillas identificadas');
+
+        grid.innerHTML = '';
+        data.plantillas.forEach(function (tpl) {
+          var label = document.createElement('label');
+          label.className = 'p-4 rounded-md bg-accent-soft border border-border-strong flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change';
+          label.innerHTML =
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-start gap-2.5 min-w-0">' +
+                '<input type="checkbox" checked data-name="' + tpl.nombre + '" data-file="' + tpl.archivo + '" class="gen-tpl-check mt-0.5 w-4 h-4 rounded border-border-strong text-primary focus:ring-2 focus:ring-primary">' +
+                '<span class="tpl-card-title font-body text-body-strong text-on-accent-soft">' + tpl.nombre + '</span>' +
+              '</div>' +
+              '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">Vigente</span>' +
+            '</div>' +
+            '<div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">' +
+              '<span class="tpl-card-meta font-mono text-mono-sm text-on-accent-soft">' + tpl.version + '</span>' +
+              '<span class="tpl-card-meta font-label text-label-sm text-on-accent-soft truncate">' + tpl.archivo + '</span>' +
+            '</div>';
+          grid.appendChild(label);
+        });
+
+        grid.querySelectorAll('.gen-tpl-check').forEach(function (c) {
+          c.addEventListener('change', updateSelectionUI);
+        });
+        updateSelectionUI();
+
+        activeErrors = data.errores || [];
+        renderError(0);
+      }
+
+      pkgSelect.addEventListener('change', function () {
+        renderPaquete(pkgSelect.value);
+      });
+
+      document.getElementById('err-prev-btn').addEventListener('click', function () { renderError(currentErr - 1); });
+      document.getElementById('err-next-btn').addEventListener('click', function () { renderError(currentErr + 1); });
+
+      function showBanner(type, icon, text) {
+        feedback.classList.remove('hidden', 'bg-success-tint', 'text-on-success-tint', 'bg-warning-tint', 'text-on-warning-tint', 'bg-danger-tint', 'text-on-danger-tint');
+        if (type === 'success') {
+          feedback.classList.add('bg-success-tint', 'text-on-success-tint', 'border-border-subtle');
+        } else if (type === 'warning') {
+          feedback.classList.add('bg-warning-tint', 'text-on-warning-tint', 'border-border-subtle');
+        } else {
+          feedback.classList.add('bg-danger-tint', 'text-on-danger-tint', 'border-border-subtle');
+        }
+        feedback.innerHTML = '<span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">' + icon + '</span><span class="font-body text-body-md">' + text + '</span>';
+      }
+
+      document.getElementById('btn-confirm-gen').addEventListener('click', function () {
+        showBanner('success', 'check_circle', 'Generación confirmada: los documentos seleccionados se han compilado en el expediente. <a href="../historial-generaciones/HistorialGeneraciones.html" class="underline font-label ml-2">Ver en historial</a>');
+      });
+      document.getElementById('btn-save-draft').addEventListener('click', function () {
+        showBanner('warning', 'save', 'Borrador guardado con la selección actual de plantillas.');
+      });
+      document.getElementById('btn-cancelar-gen').addEventListener('click', function () {
+        showBanner('danger', 'cancel', 'Generación cancelada. No se han emitido documentos.');
+      });
+
+      renderPaquete('licitacion');
+      renderError(0);
+    })();
+  </script>
+
+
+</body></html>

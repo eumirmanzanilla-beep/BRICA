@@ -49,6 +49,35 @@ class DocxDocumentRendererTest {
     }
 
     @Test
+    void shouldRenderMissingMarkerAndBoldResolvedValueThroughPythonProcess() throws Exception {
+        var renderer = new DocxDocumentRenderer(STRICT_JSON, python(),
+                "src/main/python/brica_docx.py", 10, 1048576, 512, 20971520, 10485760);
+        byte[] template = getClass().getResourceAsStream("/documents/acta-inicio-prototipo.docx").readAllBytes();
+        var rendered = renderer.render(template, Map.of("NOMBRE_OBRA", "Obra de prueba", "NOMBRE_CLIENTE", ""));
+
+        try (var archive = new ZipInputStream(new ByteArrayInputStream(rendered.content()))) {
+            boolean checkedMissing = false;
+            boolean checkedBold = false;
+            for (var entry = archive.getNextEntry(); entry != null; entry = archive.getNextEntry()) {
+                if (entry.getName().equals("word/document.xml")) {
+                    String xml = new String(archive.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    assertTrue(xml.contains("{{NOMBRE_CLIENTE}}"));
+                    checkedMissing = true;
+                } else if (entry.getName().equals("word/footer1.xml")) {
+                    String xml = new String(archive.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    assertTrue(java.util.regex.Pattern.compile(
+                            "<w:r(?:\\s[^>]*)?><w:rPr>(?:(?!</w:rPr>).)*<w:b(?:\\s[^>]*)?/>"
+                                    + "(?:(?!</w:rPr>).)*</w:rPr><w:t[^>]*>Obra de prueba</w:t>",
+                            java.util.regex.Pattern.DOTALL).matcher(xml).find());
+                    checkedBold = true;
+                }
+            }
+            assertTrue(checkedMissing);
+            assertTrue(checkedBold);
+        }
+    }
+
+    @Test
     void shouldMapRenderValidationRejectionInsteadOfInternalError() throws Exception {
         var renderer = new DocxDocumentRenderer(STRICT_JSON, python(),
                 "src/main/python/brica_docx.py", 10, 1048576, 512, 20971520, 10485760);

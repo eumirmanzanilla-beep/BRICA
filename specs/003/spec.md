@@ -45,7 +45,7 @@ La lectura actual de valores usa `DOCUMENT_VALUES_READ`; no autoriza por sí sol
 ## 4. Reglas y datos
 
 - **Reglas:** una ejecución pertenece a una obra y registra paquete, revisión y versión exacta de cada plantilla utilizada. Las nuevas selecciones reutilizan las reglas vigentes de elegibilidad y versión; los borradores conservan su selección fijada. La corrección de información se realiza en su fuente y una nueva generación no modifica las anteriores.
-- **Validaciones y estados:** bloquear obligatorios faltantes o inválidos, opcionales inválidos y marcadores no reconocidos o sin resolver; sustituir opcionales ausentes por vacío, con advertencia. Admitir plantillas registradas explícitamente como estáticas sin alterar el original. Se proponen estados Borrador, Procesando, Finalizada y Error, sujetos a diseño.
+- **Validaciones y estados:** en borradores, conservar los campos faltantes como `{{CLAVE}}`; bloquear valores inválidos y marcadores no reconocidos. La confirmación exige resolver todos los campos, obligatorios u opcionales. Los valores resueltos se muestran en negritas. Admitir plantillas registradas explícitamente como estáticas sin alterar el original. Se proponen estados Borrador, Procesando, Finalizada y Error, sujetos a diseño.
 - **Entradas/salidas y procedencia:** conservar una instantánea de los valores revisados y los efectivamente utilizados. Antes de confirmar, detectar cambios en el origen, mostrar diferencias y exigir actualización y nueva revisión; proteger también el intervalo entre revisión y confirmación.
 - **Sustituciones:** el usuario que elabora, incluido Practicante, puede proponer un valor distinto solo para esa generación, sin cambiar obra o cliente. Mostrar original y propuesta; exigir motivo, registrar ambos valores, motivo y persona, y aplicar validaciones de tipo y obligatoriedad. El confirmante revisa expresamente las sustituciones. Si cambia el origen, advertir y exigir nueva revisión.
 - **Persistencia e historial:** los archivos físicos corresponden al almacenamiento administrado por el servidor; los metadatos y relaciones se conservarán de acuerdo con el diseño aprobado. No sobrescribir salidas históricas; mantenerlas consultables por usuarios autorizados tras bajas lógicas mediante un filtro o sección diferenciada, en modo de solo lectura. Conservar archivos y metadatos indefinidamente, sin eliminación automática, hasta aprobar una política específica y un procedimiento de eliminación. Controlar revisión concurrente, reintentos y duplicados de confirmación.
@@ -97,7 +97,7 @@ Como usuario autorizado, quiero guardar y completar la elaboración para obtener
 | CA-009 | Dos sesiones o un reintento concurren sobre la misma elaboración | Guardan o confirman | Se rechaza la revisión obsoleta y no hay pérdida silenciosa ni duplicados inadvertidos. |
 | CA-012 | Cambia un dato de origen después de la revisión | Solicito confirmar | Se muestran las diferencias y se exige actualizar y revisar nuevamente antes de confirmar. |
 | CA-013 | Practicante propone sustituir un valor | Guarda y un responsable revisa el borrador | Se muestran valores y motivo; se registra la autoría y se revisa la sustitución sin modificar la obra. |
-| CA-014 | Un opcional está ausente, otro inválido o hay un marcador desconocido | Solicito confirmar | El ausente se advierte y sustituye por vacío; los otros impiden confirmar. |
+| CA-014 | Un campo está ausente o inválido, o hay un marcador desconocido | Solicito borrador o confirmación | El borrador conserva el ausente como `{{CLAVE}}`; todos los campos deben resolverse para confirmar. Los inválidos y marcadores desconocidos impiden generar. Los valores resueltos se muestran en negritas. |
 
 ### HU-003 — Consultar resultados
 
@@ -132,6 +132,8 @@ Como usuario autorizado, quiero revisar y obtener documentos previos para utiliz
 | D-002 | Instantánea revisada, detección de cambios y nueva revisión antes de confirmar. | Reproducibilidad y concurrencia. | Usuario / Decidido, 2026-11-25 |
 | D-003 | Vista previa renderizada y descarga de borradores marcados en nombre y contenido; descarga solo para Gerencial y Administrativo. | Renderizado y experiencia. | Usuario / Decidido, 2026-11-25 |
 | D-004 | Reglas estrictas para inválidos y marcadores; opcional ausente vacío con advertencia; estáticos admitidos. | Contenido de salida. | Usuario / Decidido, 2026-11-25 |
+| D-004a | Sustituye la salida vacía de D-004: conservar opcionales ausentes como `{{CLAVE}}` y mostrar valores resueltos en negritas. Se mantienen las validaciones y advertencias. | Contenido de salida. | Usuario / Aprobado, 2026-12-02 |
+| D-004b | Sustituye D-004a en cuanto a campos faltantes: solo el borrador puede contener marcadores; la confirmación requiere resolver todos los campos. | Borrador y salida definitiva. | Usuario / Aprobado, 2026-12-02 |
 | D-005 | Control optimista, confirmación sin duplicados y recuperación explícita ante fallos. | Persistencia y operación. | Usuario / Decidido, 2026-11-25 |
 | D-006 | Descarga individual/múltiple e historial consultable tras baja lógica. | API y almacenamiento. | Usuario / Decidido, 2026-11-25 |
 | D-007 | Sustitución por generación con motivo y trazabilidad; Practicante puede proponer y el confirmante revisa. | Precedencia y fuente de verdad. | Usuario / Decidido, 2026-11-25 |

@@ -31,9 +31,9 @@ public class PythonDocxAnalyzer implements DocxAnalyzer {
             @Value("${brica.documents.python:python3}") String python,
             @Value("${brica.documents.script:src/main/python/brica_docx.py}") String script,
             @Value("${brica.documents.timeout-seconds:20}") int timeout,
-            @Value("${brica.documents.max-bytes:1048576}") int maxBytes,
+            @Value("${brica.documents.max-bytes:10485760}") int maxBytes,
             @Value("${brica.documents.max-entries:512}") int maxEntries,
-            @Value("${brica.documents.max-expanded-bytes:20971520}") int maxExpanded) {
+            @Value("${brica.documents.max-expanded-bytes:83886080}") int maxExpanded) {
         this.json = json;
         this.python = python;
         this.script = Path.of(script).toAbsolutePath().toString();

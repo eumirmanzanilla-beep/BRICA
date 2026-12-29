@@ -3,6 +3,8 @@ package com.brica.clients.api;
 
 import java.util.List;
 
+import com.brica.clients.application.ClientRevision;
+import com.brica.clients.application.ClientView;
 import com.brica.clients.application.ConsultClientService;
 import com.brica.clients.application.DeleteClientService;
 import com.brica.clients.application.ListClientsService;
@@ -70,18 +72,23 @@ class ClientControllerTest {
         when(second.getName()).thenReturn("Constructora XYZ");
         when(second.getLegalRepresentative()).thenReturn("John Doe");
 
-        when(listClientsService.listClients())
-                .thenReturn(List.of(first, second));
+        when(listClientsService.search(0, 50, null))
+                .thenReturn(new ClientView.ClientPage(
+                        List.of(new ClientView(first, 2L, List.of(), List.of()),
+                                new ClientView(second, 0L, List.of(), List.of())),
+                        2L));
 
         mockMvc.perform(get("/api/v1/clients"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "2"))
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Constructora ABC"))
                 .andExpect(jsonPath("$[0].legalRepresentative").value("Jane Doe"))
+                .andExpect(jsonPath("$[0].workCount").value(2))
                 .andExpect(jsonPath("$[1].id").value(2))
                 .andExpect(jsonPath("$[1].name").value("Constructora XYZ"));
 
-        verify(listClientsService).listClients();
+        verify(listClientsService).search(0, 50, null);
     }
 
     @Test
@@ -92,10 +99,13 @@ class ClientControllerTest {
                 "Jane Doe"
         );
 
-        when(registerClientService.registerClient(
+        when(registerClientService.register(
                 "Constructora_ABC",
-                "Jane Doe"
-        )).thenReturn(client);
+                "Jane Doe",
+                null,
+                null,
+                null
+        )).thenReturn(new ClientView(client, 0L, List.of(), List.of()));
 
         mockMvc.perform(
                 post("/api/v1/clients")
@@ -108,11 +118,12 @@ class ClientControllerTest {
                                 """)
         )
                 .andExpect(status().isCreated())
+                .andExpect(header().string("ETag", ClientRevision.etag(client)))
                 .andExpect(jsonPath("$.name").value("Constructora_ABC"))
                 .andExpect(jsonPath("$.legalRepresentative").value("Jane Doe"));
 
         verify(registerClientService)
-                .registerClient("Constructora_ABC", "Jane Doe");
+                .register("Constructora_ABC", "Jane Doe", null, null, null);
     }
 
     @Test
@@ -133,9 +144,10 @@ class ClientControllerTest {
     }
 
     @Test
-    void shouldAcceptClientNamesWithAccentsSpacesAndHyphensButRejectPunctuation() throws Exception {
+    void shouldAcceptClientNamesWithAccentsDotsCommasAndHyphensButRejectUnsupportedPunctuation() throws Exception {
         Client client = new Client("Constructora Álamo - Norte_2", "Jane Doe");
-        when(registerClientService.registerClient("Constructora Álamo - Norte_2", "Jane Doe")).thenReturn(client);
+        when(registerClientService.register("Constructora Álamo - Norte_2", "Jane Doe", null, null, null))
+                .thenReturn(new ClientView(client, 0L, List.of(), List.of()));
 
         mockMvc.perform(
                 post("/api/v1/clients")
@@ -148,12 +160,27 @@ class ClientControllerTest {
                                 """)
         ).andExpect(status().isCreated());
 
+        Client companyClient = new Client("Constructora, SA", "Jane Doe");
+        when(registerClientService.register("Constructora, SA", "Jane Doe", null, null, null))
+                .thenReturn(new ClientView(companyClient, 0L, List.of(), List.of()));
+
         mockMvc.perform(
                 post("/api/v1/clients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "name": "Constructora, SA",
+                                  "legalRepresentative": "Jane Doe"
+                                }
+                                """)
+        ).andExpect(status().isCreated());
+
+        mockMvc.perform(
+                post("/api/v1/clients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Constructora; SA",
                                   "legalRepresentative": "Jane Doe"
                                 }
                                 """)
@@ -169,15 +196,16 @@ class ClientControllerTest {
         when(client.getName()).thenReturn("Constructora ABC");
         when(client.getLegalRepresentative()).thenReturn("Jane Doe");
 
-        when(consultClientService.get(5L))
-                .thenReturn(client);
+        when(consultClientService.getView(5L))
+                .thenReturn(new ClientView(client, 0L, List.of(), List.of()));
 
         mockMvc.perform(get("/api/v1/clients/5"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("ETag", ClientRevision.etag(client)))
                 .andExpect(jsonPath("$.id").value(5))
                 .andExpect(jsonPath("$.name").value("Constructora ABC"));
 
-        verify(consultClientService).get(5L);
+        verify(consultClientService).getView(5L);
     }
 
     @Test
@@ -193,8 +221,11 @@ class ClientControllerTest {
                 5L,
                 "\"client-revision\"",
                 "Nombre actualizado",
-                "Nuevo representante"
-        )).thenReturn(client);
+                "Nuevo representante",
+                null,
+                null,
+                null
+        )).thenReturn(new ClientView(client, 0L, List.of(), List.of()));
 
         mockMvc.perform(
                 put("/api/v1/clients/5")
@@ -208,13 +239,17 @@ class ClientControllerTest {
                                 """)
         )
                 .andExpect(status().isOk())
+                .andExpect(header().string("ETag", ClientRevision.etag(client)))
                 .andExpect(jsonPath("$.name").value("Nombre actualizado"));
 
         verify(updateClientService).update(
                 5L,
                 "\"client-revision\"",
                 "Nombre actualizado",
-                "Nuevo representante"
+                "Nuevo representante",
+                null,
+                null,
+                null
         );
     }
 

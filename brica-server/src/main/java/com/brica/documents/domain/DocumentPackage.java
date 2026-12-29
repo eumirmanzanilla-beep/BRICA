@@ -26,6 +26,13 @@ public class DocumentPackage {
     private java.time.OffsetDateTime deletedAt;
     @Column(nullable = false)
     private boolean ready;
+    @Column(nullable = false)
+    private boolean pinned = false;
+    @ElementCollection
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @CollectionTable(name = "document_package_clients", joinColumns = @JoinColumn(name = "package_id"))
+    @Column(name = "client_id", nullable = false)
+    private Set<Long> linkedClientIds = new HashSet<>();
     @ElementCollection
     @org.hibernate.annotations.BatchSize(size = 50)
     @CollectionTable(name = "document_package_templates", joinColumns = @JoinColumn(name = "package_id"))
@@ -41,7 +48,8 @@ public class DocumentPackage {
     }
     public Long getWorkId() { return workId; }
     public void edit(Long clientId, String name, List<Long> templates, boolean confirm) {
-        if (state == State.CONFIRMED && !java.util.Objects.equals(this.clientId, clientId)) {
+        if (state == State.CONFIRMED && this.clientId != null && clientId != null
+                && !java.util.Objects.equals(this.clientId, clientId)) {
             throw new DocumentRuleException("PACKAGE_CLIENT_FIXED", "El cliente de un paquete confirmado no puede cambiar.");
         }
         if (templates == null || templates.stream().anyMatch(java.util.Objects::isNull)
@@ -52,31 +60,53 @@ public class DocumentPackage {
         com.brica.server.shared.validation.domain.InputRules.validName(errors, "name", name, 150);
         com.brica.server.shared.validation.domain.InputRules.rejectErrors(errors);
         if (confirm) {
-            if (clientId == null || name == null || name.isBlank()) {
-                throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
+            if (name == null || name.isBlank()) {
+                throw new InvalidDataException(java.util.Map.of("package", "Indica el nombre del paquete."));
             }
             state = State.CONFIRMED;
         }
-        this.clientId = clientId;
+        if (clientId != null) {
+            this.clientId = clientId;
+            if (this.workId != null) {
+                linkedClientIds.clear();
+                linkedClientIds.add(clientId);
+            } else {
+                linkedClientIds.add(clientId);
+            }
+        } else if (state == State.DRAFT && linkedClientIds.isEmpty()) {
+            this.clientId = null;
+        }
         this.name = name;
         templateIds.clear();
         templateIds.addAll(templates);
     }
     public Long getId() { return id; }
+    public void addTemplate(Long templateId) { templateIds.add(templateId); }
     public void delete() { deletedAt = java.time.OffsetDateTime.now(); }
     public java.time.OffsetDateTime getDeletedAt() { return deletedAt; }
     public boolean isReady() { return ready; }
     public void markReady() {
-        if (clientId == null || name == null || name.isBlank()) {
-            throw new InvalidDataException(java.util.Map.of("package", "Indica cliente y nombre del paquete."));
+        if (name == null || name.isBlank()) {
+            throw new InvalidDataException(java.util.Map.of("package", "Indica el nombre del paquete."));
         }
         state = State.CONFIRMED;
         ready = true;
     }
     public void invalidateReadiness() { ready = false; }
+    public void setReady(boolean ready) { this.ready = ready; }
+    public void syncLegacyClientId(Long clientId) { this.clientId = clientId; }
     public Long getClientId() { return clientId; }
     public String getName() { return name; }
     public State getState() { return state; }
     public Long getRevision() { return revision; }
     public Set<Long> getTemplateIds() { return Set.copyOf(templateIds); }
+    public boolean isPinned() { return pinned; }
+    public void setPinned(boolean pinned) { this.pinned = pinned; }
+    public Set<Long> getLinkedClientIds() { return Set.copyOf(linkedClientIds); }
+    public void replaceLinkedClients(Set<Long> clientIds) {
+        linkedClientIds.clear();
+        if (clientIds != null) {
+            linkedClientIds.addAll(clientIds);
+        }
+    }
 }

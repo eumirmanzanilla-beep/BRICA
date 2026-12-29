@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo documental — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="body-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="body-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Catálogo documental</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Cabecera única -->
+      <header class="bg-surface-card border-b border-border-subtle px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Catálogo documental</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Creación y administración de campos referenciales para plantillas y generación automática.
+          </p>
+        </div>
+
+        <a href="../campo-referencial/CampoReferencial.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Nuevo campo referencial</span>
+        </a>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="p-6 flex flex-col gap-4">
+        <!-- Barra de búsqueda -->
+        <section aria-label="Buscar campos referenciales" class="bg-surface-card border border-border-subtle rounded-lg p-4 flex items-center justify-between gap-4">
+          <label class="relative flex items-center w-full max-w-md">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="fields-search" type="search" placeholder="Buscar por {{CLAVE}}, etiqueta o uso..." class="w-full pl-9 pr-3 py-1.5 rounded bg-surface border border-border-subtle font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+
+          <span id="fields-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant shrink-0">9 campos referenciales</span>
+        </section>
+
+        <!-- Tabla de campos referenciales -->
+        <section aria-label="Listado de campos referenciales">
+          <div class="w-full overflow-x-auto border border-border-subtle rounded-lg bg-surface-card">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="h-11 bg-surface border-b border-border-subtle">
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">Clave</th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">Etiqueta y descripción</th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">Tipo</th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="fields-tbody" class="divide-y divide-border-subtle"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var fields = [
+        { id: 'f1', key: '{{NOMBRE_OBRA}}', label: 'Nombre de la obra', desc: 'Denominación oficial del proyecto o expediente de obra.', type: 'Texto' },
+        { id: 'f2', key: '{{CODIGO_EXPEDIENTE}}', label: 'Código de expediente', desc: 'Identificador único asignado al registrar la obra.', type: 'Texto' },
+        { id: 'f3', key: '{{UBICACION_OBRA}}', label: 'Emplazamiento', desc: 'Dirección completa, municipio y provincia de ejecución.', type: 'Texto' },
+        { id: 'f4', key: '{{FECHA_INICIO}}', label: 'Fecha de inicio de obra', desc: 'Fecha prevista o real de acta de replanteo e inicio.', type: 'Fecha' },
+        { id: 'f5', key: '{{CLIENTE_NOMBRE}}', label: 'Nombre del cliente', desc: 'Razón social o entidad promotora vinculada a la obra.', type: 'Texto' },
+        { id: 'f6', key: '{{REPRESENTANTE_LEGAL}}', label: 'Representante legal', desc: 'Persona firmante autorizada por parte del cliente.', type: 'Texto' },
+        { id: 'f7', key: '{{CP_CLIENTE}}', label: 'Código postal del cliente', desc: 'Código postal de la sede fiscal o administrativa del cliente.', type: 'Texto' },
+        { id: 'f8', key: '{{PRESUPUESTO_BASE}}', label: 'Presupuesto base (sin IVA)', desc: 'Importe total de ejecución material extraído del presupuesto.', type: 'Importe (€)' },
+        { id: 'f9', key: '{{FECHA_EMISION}}', label: 'Fecha de emisión documental', desc: 'Fecha automática del sistema al confirmar la generación.', type: 'Fecha' }
+      ];
+
+      var tbody = document.getElementById('fields-tbody');
+      var searchInput = document.getElementById('fields-search');
+      var countEl = document.getElementById('fields-count');
+
+      function renderTable() {
+        var q = (searchInput.value || '').toLowerCase().trim();
+        var filtered = fields.filter(function (f) {
+          return !q || f.key.toLowerCase().indexOf(q) !== -1 || f.label.toLowerCase().indexOf(q) !== -1 || f.desc.toLowerCase().indexOf(q) !== -1;
+        });
+
+        countEl.textContent = filtered.length + (filtered.length === 1 ? ' campo referencial' : ' campos referenciales');
+        tbody.innerHTML = '';
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center font-body text-body-md text-on-surface-variant">No hay campos referenciales que coincidan con la búsqueda actual.</td></tr>';
+          return;
+        }
+
+        filtered.forEach(function (f) {
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-surface-hover transition-colors duration-state-change';
+
+          tr.innerHTML =
+            '<td class="px-4 py-3 whitespace-nowrap">' +
+              '<code class="px-2 py-1 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-surface">' + f.key + '</code>' +
+            '</td>' +
+            '<td class="px-4 py-3">' +
+              '<div class="flex flex-col">' +
+                '<span class="font-body text-body-strong text-on-surface">' + f.label + '</span>' +
+                '<span class="font-body text-body-md text-on-surface-variant">' + f.desc + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap font-label text-label-sm text-on-surface-variant">' + f.type + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-right">' +
+              '<div class="inline-flex items-center gap-1">' +
+                '<a href="../campo-referencial/CampoReferencial.html?modo=editar" class="p-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface transition-colors duration-state-change" title="Editar campo">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>' +
+                '</a>' +
+                '<button type="button" class="del-field p-1.5 rounded text-on-surface-variant hover:text-danger hover:bg-surface transition-colors duration-state-change" title="Eliminar campo">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+                '</button>' +
+              '</div>' +
+            '</td>';
+
+          tr.querySelector('.del-field').addEventListener('click', function () {
+            fields = fields.filter(function (item) { return item.id !== f.id; });
+            renderTable();
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      searchInput.addEventListener('input', renderTable);
+
+      renderTable();
+    })();
+  </script>
+</body></html>

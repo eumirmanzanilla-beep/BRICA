@@ -29,4 +29,11 @@ public class CorrectWorkService {
         work.correctGeneralInformation(name, location, description);
         return repository.save(work);
     }
+
+    @Transactional
+    public WorkView.WorkItem correctItem(Long id, String expectedEtag, String name, String location, String description) {
+        Work saved = correct(id, expectedEtag, name, location, description);
+        boolean hasPending = !repository.workIdsWithActiveDocuments(java.util.List.of(saved.getId())).contains(saved.getId());
+        return new WorkView.WorkItem(saved, hasPending);
+    }
 }
