@@ -33,7 +33,6 @@ RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 # Copiamos primero los POM para aprovechar la caché de Docker.
 COPY pom.xml .
 COPY brica-server/pom.xml brica-server/pom.xml
-COPY brica-client/pom.xml brica-client/pom.xml
 
 # Descarga dependencias antes de copiar el código fuente.
 RUN ./mvnw \

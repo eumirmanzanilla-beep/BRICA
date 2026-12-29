@@ -1,9 +1,9 @@
 # Servidor BRICA
 
 > **Contexto de integración:** el estado técnico descrito procede de la rama de trabajo `actualization`; parte del código, rutas y experimentos aún no están integrados en `main`. Contrasta con la rama que estés utilizando.
-`brica-server` es el backend de BRICA: una aplicación Spring Boot que ofrece la API REST, aplica reglas y permisos, coordina persistencia e integraciones y administra archivos. El escritorio JavaFX consume esta API; no se conecta directamente a PostgreSQL.
+`brica-server` es el backend de BRICA: una aplicación Spring Boot que ofrece la API REST, sirve la interfaz web React (`brica-web`) en el mismo origen, aplica reglas y permisos, coordina persistencia e integraciones y administra archivos. El cliente web consume esta API; no se conecta directamente a PostgreSQL.
 
-El servidor forma parte de un reactor Maven con el módulo hermano `brica-client`. Su configuración compartida y los comandos del Wrapper están en la raíz del repositorio. Este README se centra en el código y desarrollo del backend, no en el recorrido de uso del sistema; para instalarlo y usarlo consulta la [guía de instalación](../docs/installation-guide.md) y el [README principal](../README.md).
+El servidor se compila desde el reactor Maven en la raíz del repositorio mediante Maven Wrapper. Este README se centra en el código y desarrollo del backend, no en el recorrido de uso del sistema; para instalarlo y usarlo consulta la [guía de instalación](../docs/installation-guide.md) y el [README principal](../README.md).
 
 ## Qué está implementado en el módulo
 
@@ -98,7 +98,7 @@ BRICA/ # Raíz del repositorio que reúne el servidor, el cliente y la configura
 ├── .env.example # Documenta variables de entorno de ejemplo sin incluir secretos.
 ├── compose.yml # Define los servicios locales, especialmente PostgreSQL.
 ├── docs/ # Reúne requisitos, especificaciones y documentación general del proyecto.
-├── brica-client/ # Aplicación de escritorio JavaFX que consume la API del servidor.
+├── brica-web/ # Interfaz web de escritorio en React que consume la API del servidor en el mismo origen.
 └── brica-server/ # Aplicación Spring Boot que aplica reglas, expone la API y administra los datos.
     ├── pom.xml # Declara dependencias y empaquetado específicos del servidor.
     ├── Dockerfile # Construye la imagen ejecutable del servidor.
@@ -111,7 +111,7 @@ BRICA/ # Raíz del repositorio que reúne el servidor, el cliente y la configura
         │   │       ├── clients/ # Administra la identidad y los datos de los clientes.
         │   │       │   ├── api/ # Traduce las operaciones de clientes entre HTTP y casos de uso.
         │   │       │   │   ├── ClientController.java # Expone registro, consulta, listado, edición y baja lógica.
-        │   │       │   │   ├── ClientResponse.java # Devuelve al cliente JavaFX una vista sin exponer la entidad persistida.
+        │   │       │   │   ├── ClientResponse.java # Devuelve al cliente web una vista sin exponer la entidad persistida.
         │   │       │   │   ├── RegisterClientRequest.java # Recibe y valida los datos de alta.
         │   │       │   │   └── UpdateClientRequest.java # Recibe los cambios permitidos en una edición.
         │   │       │   ├── application/ # Coordina los casos de uso y sus reglas de operación.

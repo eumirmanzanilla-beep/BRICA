@@ -84,7 +84,7 @@ Antes de cambiar de rama, inspecciona y conserva el trabajo local. No fuerces un
 
 ## 4. Implementar y validar
 
-- Mantén el cambio limitado al resultado aprobado. En backend sigue la estructura funcional existente y valida reglas/autorización en el servidor; JavaFX consume la API y no debe bloquear su hilo de interfaz.
+- Mantén el cambio limitado al resultado aprobado. En backend sigue la estructura funcional existente y valida reglas/autorización en el servidor; `brica-web` consume la API REST y no accede directamente a PostgreSQL.
 - Para cambios de esquema, agrega una migración Flyway nueva; no edites migraciones ya aplicadas. No elimines datos o volúmenes para hacer pasar verificaciones.
 - Añade o actualiza pruebas para el comportamiento y los errores relevantes. Las pruebas de integración usan Testcontainers y requieren Docker.
 - Para cambios Java, las verificaciones habituales desde la raíz son:
@@ -96,7 +96,7 @@ Antes de cambiar de rama, inspecciona y conserva el trabajo local. No fuerces un
   ```
 
   En PowerShell usa `./mvnw.cmd` en lugar de `./mvnw`. `verify` puede ejecutar pruebas de integración, que requieren Docker y, para determinadas pruebas documentales, el entorno Python preparado según `README.md`.
-- Si se modifica JavaFX, además de compilar, abre y recorre la pantalla afectada en Windows. Comprueba FXML, navegación y estados asíncronos. Si la aceptación requiere Word o un formato operativo, registra esa comprobación por separado.
+- Si se modifica `brica-web`, ejecuta `npm run typecheck && npm run lint && npm test && npm run build` (y `npm run test:e2e` cuando corresponda) y recorre visualmente la pantalla afectada. Si la aceptación requiere Word o un formato operativo, registra esa comprobación por separado.
 - Para documentación, revisa el Markdown, enlaces, comandos y consistencia con el estado actual; ejecuta `git diff --check`.
 - Registra con honestidad qué se ejecutó, qué resultado tuvo y qué queda pendiente. No sustituyas una comprobación visual por una prueba HTTP o una compilación.
 
@@ -197,13 +197,13 @@ No describas workflows propuestos como si estuvieran activos. Si se configura CI
 
 Al aprobar su implementación, configurar un workflow de GitHub Actions en PRs contra `main` y en pushes a `main`, como mínimo para:
 
-1. Configurar JDK 25 y utilizar Maven Wrapper.
-2. Ejecutar `./mvnw verify` en ambos módulos; asegurar que Docker esté disponible para Testcontainers y configurar el entorno Python documental requerido por la suite.
+1. Configurar JDK 25 (con Maven Wrapper) y Node.js 22.
+2. Ejecutar `./mvnw verify` en `brica-server` (asegurando Docker para Testcontainers y el entorno Python documental) y las verificaciones de `brica-web/` (`npm run typecheck`, `lint`, `test`, `build`).
 3. Ejecutar `git diff --check` sobre los cambios del PR.
 4. Publicar logs/resultados como checks y fallar el workflow si una verificación falla; no exponer secretos en logs.
 5. Habilitar protección de `main` y exigir el check exitoso y revisión humana antes de integrar, una vez comprobado que el workflow es estable.
 
-Las pruebas visuales de JavaFX en Windows/Word y las aceptaciones de negocio que no estén automatizadas deben seguir apareciendo como verificaciones manuales en el PR. No inventar un check automatizado para ellas.
+Las pruebas visuales en Windows/Word y las aceptaciones de negocio que no estén automatizadas deben seguir apareciendo como verificaciones manuales en el PR. No inventar un check automatizado para ellas.
 
 ## 8. CD y despliegue
 

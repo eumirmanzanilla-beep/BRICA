@@ -13,13 +13,11 @@
 
     <modules>
         <module>brica-server</module>
-        <module>brica-client</module>
     </modules>
 
     <properties>
         <java.version>25</java.version>
         <spring-boot.version>4.1.1</spring-boot.version>
-        <javafx.version>25.0.2</javafx.version>
         <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
         <maven.surefire.plugin.version>3.6.0</maven.surefire.plugin.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

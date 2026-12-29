@@ -1,6 +1,6 @@
 ---
 name: brica-refactor
-description: "Ejecuta refactors que preservan el comportamiento en BRICA. Úsala al mover clases, dividir controladores JavaFX, extraer diálogos o reorganizar Clientes, Obras u otros módulos."
+description: "Ejecuta refactors que preservan el comportamiento en BRICA. Úsala al mover clases, dividir componentes React o servicios, extraer diálogos o reorganizar Clientes, Obras u otros módulos."
 ---
 
 ## Delimitar el cambio
@@ -11,8 +11,8 @@ description: "Ejecuta refactors que preservan el comportamiento en BRICA. Úsala
 
 ## Ejecutar en pasos comprobables
 
-1. Localiza la clase y sus usos en Java, pruebas, FXML y carga de recursos. Distingue código compartido de código propio de una funcionalidad.
-2. Extrae o mueve una responsabilidad a la vez. Ajusta paquetes, imports y consumidores en el mismo paso. Al mover un controlador, comprueba fx:controller, fx:id, manejadores y rutas de FXMLLoader. Si existe module-info.java, comprueba las declaraciones opens y exports afectadas.
-3. Mantén el flujo asíncrono y las actualizaciones de interfaz en el hilo JavaFX. Conserva el contrato REST, las validaciones y los estados de carga o error que ya espera el usuario.
-4. Revisa el diff y el estado de Git. Confirma que cada clase nueva forma parte del cambio y que las rutas antiguas ya no se utilizan. Ejecuta las comprobaciones Maven pertinentes del módulo afectado.
-5. Si cambió la presentación, deja un caso concreto para abrir y recorrer la pantalla en Windows. Registra por separado la compilación, las pruebas automatizadas y la prueba de apertura en JavaFX.
+1. Localiza la clase o componente y sus usos en Java (`brica-server`), TypeScript/React (`brica-web`) y pruebas. Distingue código compartido de código propio de una funcionalidad.
+2. Extrae o mueve una responsabilidad a la vez. Ajusta paquetes, imports, rutas y consumidores en el mismo paso.
+3. Conserva el contrato REST, la hidratación de sesión/CSRF, las validaciones, las `queryKeys` de TanStack Query y los estados de carga o error que ya espera el usuario.
+4. Revisa el diff y el estado de Git. Confirma que cada archivo nuevo forma parte del cambio y que las rutas antiguas ya no se utilizan. Ejecuta las comprobaciones Maven y/o de `brica-web/` pertinentes del módulo afectado.
+5. Si cambió la presentación, deja un caso concreto para abrir y recorrer la pantalla en el navegador. Registra por separado la compilación, las pruebas automatizadas y la verificación visual.

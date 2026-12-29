@@ -114,7 +114,7 @@ def main():
     print(result)
     print("Servidor de revisión:", url)
     print("Estado y registro privados:", state_dir)
-    print("Cliente (terminal aparte): BRICA_ALLOW_HTTP=true BRICA_SERVER_URL=" + url + " ./mvnw -pl brica-client javafx:run")
+    print("Interfaz web: abre " + url + " en tu navegador (si el JAR incluye brica-web/dist) o inicia Vite en brica-web/ apuntando a " + url)
     print("Para detener sin borrar: kill", process.pid, "y docker stop", container)
     print("La BD es temporal: detener el contenedor pierde sus datos. No se elimina ningún volumen de desarrollo.")
 

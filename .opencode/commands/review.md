@@ -22,8 +22,8 @@ comportamiento esperado.
 
 2. Busca defectos introducidos por el cambio, regresiones y criterios de
    aceptación incumplidos. Si cambia una API, revisa ambos lados del
-   contrato. Si cambia JavaFX, comprueba las referencias de fx:controller,
-   fx:id y los manejadores afectados.
+   contrato (`brica-server` y `brica-web`). Si cambia la interfaz web,
+   comprueba tipos, rutas, estados de carga/error y accesibilidad afectados.
 
 3. Presenta primero los hallazgos por gravedad. Para cada uno, indica
    archivo y línea, condición que lo activa, efecto observable y una

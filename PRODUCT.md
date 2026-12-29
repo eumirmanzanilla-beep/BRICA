@@ -20,7 +20,7 @@ BRICA is an intentionally minimal, interaction-first internal application. Its w
 
 ## Operating Context
 
-Staff use the React desktop web application (`brica-web`, served same-origin by `brica-server`) with the Spring REST API to register and maintain clients and construction works; manage authorized source attachments; configure reference fields, DOCX templates, versions, and packages; preview and generate operational DOCX documents; and consult read-only generation history. The legacy JavaFX client (`brica-client`) remains temporarily during transition. Neither client connects directly to PostgreSQL.
+Staff use the React desktop web application (`brica-web`, served same-origin by `brica-server`) with the Spring REST API to register and maintain clients and construction works; manage authorized source attachments; configure reference fields, DOCX templates, versions, and packages; preview and generate operational DOCX documents; and consult read-only generation history. The web client never connects directly to PostgreSQL.
 
 ## Capabilities and Constraints
 
