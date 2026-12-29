@@ -36,18 +36,20 @@ public class DocumentSelectionService {
     public List<ResolvedDocument> resolve(Long workId, Long packageId, Long packageRevision, List<Selection> selections) {
         Long client = store.workClient(workId).orElseThrow(() -> new WorkNotFoundException(workId));
         var p = store.documentPackage(packageId, false);
-        if (!p.isReady() || readiness.problem(p, false) != null || p.getState() != DocumentPackage.State.CONFIRMED || !Objects.equals(p.getClientId(), client)
+        if (!p.isReady() || readiness.problem(p, false) != null || p.getState() != DocumentPackage.State.CONFIRMED
+                || !p.getLinkedClientIds().contains(client)
                 || p.getWorkId() != null && !p.getWorkId().equals(workId)
                 || !Objects.equals(p.getRevision(), packageRevision)) { throw stale(); }
         if (selections == null || selections.isEmpty() || selections.stream().anyMatch(Objects::isNull)) {
             throw new DocumentException(400, "EMPTY_SELECTION", "Selecciona al menos una plantilla.");
         }
-        Set<String> types = new HashSet<>();
+        Set<Long> templateIds = new HashSet<>();
         List<ResolvedDocument> result = new ArrayList<>();
         for (var selection : selections) {
             if (selection.templateId() == null || selection.version() == null) { throw stale(); }
             var t = store.template(selection.templateId(), false);
-            if (!p.getTemplateIds().contains(t.getId()) || !t.isEligible() || !t.appliesTo(client, workId) || !types.add(t.getDocumentType())) { throw stale(); }
+            if (!p.getTemplateIds().contains(t.getId()) || !t.isEligible() || !t.appliesTo(client, workId)
+                    || !templateIds.add(t.getId())) { throw stale(); }
             var v = readiness.availableVersion(t.getId()).orElseThrow(this::stale);
             if (!v.getId().number().equals(selection.version())) { throw stale(); }
             result.add(resolveVersion(workId, t.getId(), v.getId().number()));

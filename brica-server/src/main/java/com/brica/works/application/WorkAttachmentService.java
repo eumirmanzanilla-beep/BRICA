@@ -34,8 +34,11 @@ public class WorkAttachmentService {
         String safeName = filename.replace('\\', '/'); safeName = safeName.substring(safeName.lastIndexOf('/') + 1);
         var key = UUID.randomUUID(); files.put(key, content);
         store.retireActive(workId, kind);
-        return View.from(store.save(new WorkAttachment(workId, kind, safeName, mime, files.relativePath(key),
-                content.length, DocumentHashes.sha256(content))));
+        var saved = store.save(new WorkAttachment(workId, kind, safeName, mime, files.relativePath(key),
+                content.length, DocumentHashes.sha256(content)));
+        lockedWork.touchUpdatedAt();
+        works.save(lockedWork);
+        return View.from(saved);
     }
     @PreAuthorize("@accessPolicy.hasPermission('WORKS_READ')")
     @Transactional(readOnly = true)
@@ -61,7 +64,10 @@ public class WorkAttachmentService {
     public record Download(String name, String mime, byte[] content) { }
     @PreAuthorize("@accessPolicy.hasPermission('WORKS_WRITE')")
     public void delete(Long workId, Long id) {
-        work(workId);
+        var lockedWork = works.findForUpdate(workId).orElseThrow(() -> new WorkNotFoundException(workId));
+        if (lockedWork.getClient().getDeletedAt() != null) { throw new WorkNotFoundException(workId); }
         store.find(id, workId).orElseThrow(() -> new DocumentException(404, "WORK_ATTACHMENT_NOT_FOUND", "El archivo no pertenece a esta obra o está eliminado.")).delete();
+        lockedWork.touchUpdatedAt();
+        works.save(lockedWork);
     }
 }

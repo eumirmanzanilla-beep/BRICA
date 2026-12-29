@@ -39,6 +39,8 @@ public record ReferenceValue(
                 }
                 case AMOUNT -> rawValue instanceof java.math.BigDecimal decimal ? decimal.toPlainString()
                         : new java.math.BigDecimal((String) rawValue).toPlainString();
+                case NUMBER -> resolveNumber(rawValue);
+                case EMAIL -> resolveEmail(rawValue);
             };
             return new ReferenceValue(new ReferenceKey(field.getKey()).marker(), field.getKey(), field.getType(),
                     value, field.getOrigin(), ResolutionStatus.PRESENT);
@@ -46,6 +48,43 @@ public record ReferenceValue(
             return new ReferenceValue(new ReferenceKey(field.getKey()).marker(), field.getKey(), field.getType(),
                     null, field.getOrigin(), ResolutionStatus.INVALID);
         }
+    }
+
+    private static String resolveNumber(Object rawValue) {
+        if (rawValue instanceof java.math.BigDecimal decimal) {
+            return decimal.toPlainString();
+        }
+        if (rawValue instanceof Integer || rawValue instanceof Long
+                || rawValue instanceof Short || rawValue instanceof Byte) {
+            return java.math.BigDecimal.valueOf(((Number) rawValue).longValue()).toPlainString();
+        }
+        if (rawValue instanceof java.math.BigInteger bigInt) {
+            return new java.math.BigDecimal(bigInt).toPlainString();
+        }
+        if (rawValue instanceof Number number) {
+            double val = number.doubleValue();
+            if (!Double.isFinite(val)) {
+                throw new IllegalArgumentException("Non-finite number");
+            }
+            return new java.math.BigDecimal(number.toString()).toPlainString();
+        }
+        if (rawValue instanceof String text) {
+            return new java.math.BigDecimal(text.trim()).toPlainString();
+        }
+        throw new IllegalArgumentException("Invalid number");
+    }
+
+    private static String resolveEmail(Object rawValue) {
+        if (!(rawValue instanceof String text)) {
+            throw new IllegalArgumentException("Email must be text");
+        }
+        String email = text.trim();
+        if (email.length() > 255
+                || email.chars().anyMatch(ch -> ch < 32 || ch == 127)
+                || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new IllegalArgumentException("Invalid email");
+        }
+        return email;
     }
 
     private static java.time.LocalDate parseDate(String text) {

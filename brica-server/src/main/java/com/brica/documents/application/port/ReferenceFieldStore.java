@@ -13,5 +13,7 @@ public interface ReferenceFieldStore {
     List<ReferenceField> findAllById(Collection<Long> ids);
     List<ReferenceField> findAllByKey(Collection<String> keys);
     List<ReferenceField> list(int page, int size);
+    List<ReferenceField> search(int page, int size, String q);
+    long count(String q);
     void delete(Long id);
 }

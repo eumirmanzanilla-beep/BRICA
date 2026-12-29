@@ -20,14 +20,30 @@ public class RegisterReferenceFieldService {
 
     @Transactional
     public ReferenceField register(String key, String visibleName, ReferenceAttribute attribute) {
-        var field = new ReferenceField(key, visibleName, attribute);
+        return register(key, visibleName, attribute, null);
+    }
+
+    @Transactional
+    public ReferenceField register(String key, String visibleName, ReferenceAttribute attribute, String description) {
+        String effectiveName = (visibleName == null || visibleName.isBlank()) ? key : visibleName;
+        var field = new ReferenceField(key, effectiveName, attribute);
+        field.changeDescription(description);
         return save(field);
     }
 
     @Transactional
     public ReferenceField registerAdditional(String key, String visibleName, ReferenceDataType type) {
-        return save(ReferenceField.additional(key, visibleName, type));
+        return registerAdditional(key, visibleName, type, null);
     }
+
+    @Transactional
+    public ReferenceField registerAdditional(String key, String visibleName, ReferenceDataType type, String description) {
+        String effectiveName = (visibleName == null || visibleName.isBlank()) ? key : visibleName;
+        var field = ReferenceField.additional(key, effectiveName, type);
+        field.changeDescription(description);
+        return save(field);
+    }
+
     @Transactional
     public ReferenceField registerInternal(String key, ReferenceDataType additionalType) {
         var attribute = ReferenceAttribute.forKey(key);

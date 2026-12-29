@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import com.brica.documents.application.port.ReferenceFieldStore;
+import com.brica.documents.domain.DocumentRuleException;
 import com.brica.documents.domain.ReferenceAttribute;
+import com.brica.documents.domain.ReferenceDataType;
 import com.brica.documents.domain.ReferenceField;
 import com.brica.server.shared.validation.domain.InvalidDataException;
 
@@ -54,6 +56,18 @@ class ReferenceFieldServicesTest {
     }
 
     @Test
+    void shouldUpdateVisibleNameAndDescription() {
+        var field = ReferenceField.additional("EXTRA_CORREO", "Correo previo", ReferenceDataType.EMAIL);
+        when(store.findById(3L)).thenReturn(Optional.of(field));
+        when(store.save(field)).thenReturn(field);
+        var updated = new UpdateReferenceFieldService(store).update(3L, "Correo supervisor", "Correo institucional");
+        assertSame(field, updated);
+        assertEquals("Correo supervisor", updated.getVisibleName());
+        assertEquals("Correo institucional", updated.getDescription());
+        assertEquals(ReferenceDataType.EMAIL, updated.getType());
+    }
+
+    @Test
     void shouldRejectMissingFieldAndInvalidIdentifier() {
         var service = new UpdateReferenceFieldService(store);
         assertThrows(InvalidDataException.class, () -> service.rename(0L, "Nombre"));
@@ -64,13 +78,19 @@ class ReferenceFieldServicesTest {
     }
 
     @Test
-    void shouldDeleteOnlyAnExistingField() {
+    void shouldProtectSystemFieldsFromDeletionAndAllowAdditionalFields() {
         var service = new UpdateReferenceFieldService(store);
         assertThrows(InvalidDataException.class, () -> service.delete(0L));
         assertThrows(ReferenceFieldNotFoundException.class, () -> service.delete(1L));
         when(store.findById(1L)).thenReturn(Optional.of(new ReferenceField("OBRA", "Obra", ReferenceAttribute.WORK_NAME)));
-        service.delete(1L);
-        verify(store).delete(1L);
+        var protectedError = assertThrows(DocumentRuleException.class, () -> service.delete(1L));
+        assertEquals("SYSTEM_REFERENCE_FIELD_PROTECTED", protectedError.code());
+        verify(store, never()).delete(1L);
+
+        when(store.findById(2L)).thenReturn(Optional.of(
+                ReferenceField.additional("FOLIO_EXTRA", "Folio", ReferenceDataType.NUMBER)));
+        service.delete(2L);
+        verify(store).delete(2L);
     }
 
     @Test

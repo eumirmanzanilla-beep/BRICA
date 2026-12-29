@@ -9,6 +9,7 @@ import com.brica.works.application.DeleteWorkService;
 import com.brica.works.application.ListWorksService;
 import com.brica.works.application.RegisterWorkService;
 import com.brica.works.application.WorkRevision;
+import com.brica.works.application.WorkView;
 import com.brica.works.domain.Work;
 
 import jakarta.validation.Valid;
@@ -55,36 +56,24 @@ public class WorkController {
     }
 
     @GetMapping
-    public List<WorkResponse> listWorks(
-            @RequestParam(value = "page", required = false)
-            Integer page,
+    public ResponseEntity<List<WorkResponse>> listWorks(
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size,
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "clientId", required = false) Long clientId,
+            @RequestParam(value = "includeDeleted", defaultValue = "false") boolean includeDeleted) {
 
-            @RequestParam(value = "size", required = false)
-            Integer size,
-
-            @RequestParam(value = "includeDeleted", defaultValue = "false")
-            boolean includeDeleted) {
-
-        List<Work> works;
-
-        if (page == null && size == null) {
-            works = includeDeleted ? listWorksService.listWorks(0, 50, true) : listWorksService.listWorks();
-        } else {
-            works = listWorksService.listWorks(
-                    page == null ? 0 : page,
-                    size == null ? 50 : size,
-                    includeDeleted
-            );
-        }
-
-        return works.stream()
-                .map(WorkResponse::from)
-                .toList();
+        int resolvedPage = page == null ? 0 : page;
+        int resolvedSize = size == null ? 50 : size;
+        var result = listWorksService.search(resolvedPage, resolvedSize, q, clientId, includeDeleted);
+        var body = result.items().stream().map(WorkResponse::from).toList();
+        return ResponseEntity.ok()
+                .header("X-Total-Count", Long.toString(result.total()))
+                .body(body);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public WorkResponse registerWork(
+    public ResponseEntity<WorkResponse> registerWork(
             @Valid @RequestBody RegisterWorkRequest request) {
 
         Work work = registerWorkService.registerWork(
@@ -96,18 +85,20 @@ public class WorkController {
                 request.endDate()
         );
 
-        return WorkResponse.from(work);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .eTag(WorkRevision.etag(work))
+                .body(WorkResponse.from(work, true));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<WorkResponse> get(
             @PathVariable("id") Long id) {
 
-        Work work = consultService.get(id);
+        var item = consultService.getItem(id);
 
         return ResponseEntity.ok()
-                .eTag(WorkRevision.etag(work))
-                .body(WorkResponse.from(work));
+                .eTag(WorkRevision.etag(item.work()))
+                .body(WorkResponse.from(item));
     }
 
     @PutMapping("/{id}/general-information")
@@ -119,7 +110,7 @@ public class WorkController {
             ) String expectedEtag,
             @Valid @RequestBody CorrectWorkRequest request) {
 
-        Work work = correctService.correct(
+        var item = correctService.correctItem(
                 id,
                 expectedEtag,
                 request.name(),
@@ -128,15 +119,15 @@ public class WorkController {
         );
 
         return ResponseEntity.ok()
-                .eTag(WorkRevision.etag(work))
-                .body(WorkResponse.from(work));
+                .eTag(WorkRevision.etag(item.work()))
+                .body(WorkResponse.from(item));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-        public void deleteWork(@PathVariable("id") Long id) {
-            deleteWorkService.delete(id);
-        }
+    public void deleteWork(@PathVariable("id") Long id) {
+        deleteWorkService.delete(id);
+    }
 
     @PutMapping("/{id}/document-information")
     public ResponseEntity<DocumentInformationResponse> updateDocumentInformation(@PathVariable("id") Long id,
@@ -151,26 +142,32 @@ public class WorkController {
         var work = consultService.get(id);
         return ResponseEntity.ok().eTag(WorkRevision.etag(work)).body(DocumentInformationResponse.from(work));
     }
+
     @GetMapping("/{id}/information")
     public ResponseEntity<CompleteResponse> information(@PathVariable("id") Long id) {
-        var work = consultService.get(id);
-        return ResponseEntity.ok().eTag(WorkRevision.etag(work)).body(CompleteResponse.from(work));
+        var item = consultService.getItem(id);
+        return ResponseEntity.ok().eTag(WorkRevision.etag(item.work())).body(CompleteResponse.from(item));
     }
+
     @PutMapping("/{id}/information")
     public ResponseEntity<CompleteResponse> updateInformation(@PathVariable("id") Long id,
             @RequestHeader(value = "If-Match", required = false) String etag,
             @RequestBody com.brica.works.application.DocumentInformationService.CompleteInformation information) {
-        var work = documentInformationService.updateAll(id, etag, information);
-        return ResponseEntity.ok().eTag(WorkRevision.etag(work)).body(CompleteResponse.from(work));
+        var item = documentInformationService.updateAllItem(id, etag, information);
+        return ResponseEntity.ok().eTag(WorkRevision.etag(item.work())).body(CompleteResponse.from(item));
     }
+
     public record CompleteResponse(WorkResponse work, DocumentInformationResponse documentInformation) {
         static CompleteResponse from(Work work) { return new CompleteResponse(WorkResponse.from(work), DocumentInformationResponse.from(work)); }
+        static CompleteResponse from(WorkView.WorkItem item) { return new CompleteResponse(WorkResponse.from(item), DocumentInformationResponse.from(item.work())); }
     }
-    public record DocumentNameRequest(@com.fasterxml.jackson.annotation.JsonProperty(required=true) String documentName) { }
+
+    public record DocumentNameRequest(@com.fasterxml.jackson.annotation.JsonProperty(required = true) String documentName) { }
+
     @PutMapping("/{id}/document-name")
     public ResponseEntity<WorkResponse> documentName(@PathVariable("id") Long id,
-            @RequestHeader(value="If-Match",required=false) String expected,@RequestBody DocumentNameRequest request) {
-        var work=documentInformationService.updateDocumentName(id,expected,request.documentName());
-        return ResponseEntity.ok().eTag(WorkRevision.etag(work)).body(WorkResponse.from(work));
+            @RequestHeader(value = "If-Match", required = false) String expected, @RequestBody DocumentNameRequest request) {
+        var item = documentInformationService.updateDocumentNameItem(id, expected, request.documentName());
+        return ResponseEntity.ok().eTag(WorkRevision.etag(item.work())).body(WorkResponse.from(item));
     }
 }

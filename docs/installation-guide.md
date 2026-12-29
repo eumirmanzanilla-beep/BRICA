@@ -3,11 +3,11 @@
 > **Contexto de integración:** el estado técnico descrito procede de la rama de trabajo `actualization`; parte del código, rutas y experimentos aún no están integrados en `main`. Contrasta con la rama que estés utilizando.
 Esta guía prepara una instalación **local de desarrollo o pruebas en Windows**:
 
-- PostgreSQL y servidor dentro de Docker.
-- Escritorio JavaFX ejecutado desde PowerShell.
+- PostgreSQL y `brica-server` (con la interfaz web `brica-web` embebida) dentro de Docker.
+- Acceso desde el navegador en `http://localhost:8080`.
 - Datos y documentos conservados en volúmenes persistentes.
 
-No es un despliegue público. HTTP se habilita únicamente para uso local. El servidor en Docker ya incluye Java y el entorno Python documental; no necesitas instalar PostgreSQL, Maven, JavaFX ni Python por separado para este recorrido. El escritorio sí requiere JDK 25.
+No es un despliegue público. HTTP se habilita únicamente para uso local. El servidor en Docker ya incluye Java, la interfaz web compilada (`brica-web`), LibreOffice y el entorno Python documental; no necesitas instalar PostgreSQL, Maven, Node.js ni Python por separado para este recorrido.
 
 ## 1. Instalar los requisitos
 
@@ -175,19 +175,15 @@ Las contraseñas no se muestran al escribirlas. Requieren al menos ocho caracter
 
 **No hay una contraseña predeterminada.** Las cuentas y claves de otra instalación no se descargan con Git. No utilices `tools/ReplaceTestAccounts.java` para el alta inicial: sirve para una sustitución específica de cuentas antiguas, no para instalar desde cero. Tampoco necesitas el entorno temporal de `tools/review-environment.py`.
 
-## 7. Abrir el escritorio
+## 7. Abrir la interfaz web
 
-En otra terminal PowerShell, desde la raíz:
+Con el contenedor `brica-server` activo, abre en tu navegador:
 
-```powershell
-$env:BRICA_ALLOW_HTTP="true"
-$env:BRICA_SERVER_URL="http://localhost:8080"
-.\mvnw.cmd -pl brica-client javafx:run
+```text
+http://localhost:8080
 ```
 
-Maven Wrapper descarga Maven y las dependencias del escritorio la primera vez. Accede con `UsuarioGerencial` o `UsuarioAdministrativo` y la contraseña que definiste para esa cuenta.
-
-Estas variables se aplican a la terminal actual; repítelas en una terminal nueva. No uses el puerto temporal antiguo `49745`. La propiedad JVM `brica.server.url`, si estuviera configurada, tiene precedencia sobre `BRICA_SERVER_URL`.
+Accede con `UsuarioGerencial` o `UsuarioAdministrativo` y la contraseña que definiste para esa cuenta. Si desarrollas el frontend fuera de Docker, consulta el flujo de Vite + `spring-boot:run` en [README.md](../README.md).
 
 ## 8. Primer recorrido de uso
 
@@ -206,7 +202,7 @@ Las plantillas DOCX tienen un límite de análisis de **1 MiB**, distinto del l�
 
 ## 9. Detener y volver a iniciar
 
-Cierra el escritorio. Para detener sin borrar los datos:
+Cierra la pestaña del navegador. Para detener sin borrar los datos:
 
 ```powershell
 docker compose stop
@@ -216,10 +212,9 @@ Para volver a iniciar:
 
 ```powershell
 docker compose up -d brica-server
-$env:BRICA_ALLOW_HTTP="true"
-$env:BRICA_SERVER_URL="http://localhost:8080"
-.\mvnw.cmd -pl brica-client javafx:run
 ```
+
+Luego vuelve a abrir `http://localhost:8080` en el navegador.
 
 Las cuentas y datos permanecen en el volumen PostgreSQL. Los archivos permanecen en el volumen documental, que conserva el nombre histórico `brica_document_test_files`; no es almacenamiento temporal. Ambos servicios tienen política `unless-stopped`.
 
@@ -244,7 +239,7 @@ git pull --ff-only
 docker compose up -d --build brica-server
 ```
 
-Cierra y vuelve a abrir el escritorio con el paso 7. Flyway aplica las nuevas migraciones al iniciar; si alguna falla, revisa los registros. No edites migraciones aplicadas, no borres volúmenes y no fuerces la actualización del historial para resolverlo.
+Recarga la interfaz web en el navegador (`http://localhost:8080`). Flyway aplica las nuevas migraciones al iniciar; si alguna falla, revisa los registros. No edites migraciones aplicadas, no borres volúmenes y no fuerces la actualización del historial para resolverlo.
 
 ## 12. Problemas frecuentes
 
@@ -252,14 +247,13 @@ Cierra y vuelve a abrir el escritorio con el paso 7. Flyway aplica las nuevas mi
 |---|---|
 | GitHub indica repositorio inexistente | URL y acceso de tu cuenta al repositorio privado. |
 | Docker no conecta | Docker Desktop abierto y motor disponible. |
-| JavaFX o Maven no inicia | `java` y `javac` deben usar JDK 25; revisar `JAVA_HOME`. |
-| Puerto 8080 ocupado | Detener el otro servidor o cambiar `BRICA_SERVER_PORT` y la URL del cliente. |
+| Maven no inicia localmente | `java` y `javac` deben usar JDK 25; revisar `JAVA_HOME`. |
+| Puerto 8080 ocupado | Detener el otro servidor o cambiar `BRICA_SERVER_PORT` en `.env`. |
 | Puerto 5433 ocupado | Cambiar `POSTGRES_PORT`; el servidor Docker sigue conectando internamente a `postgres:5432`. |
-| Salud responde, pero no permite acceder | `BRICA_ALLOW_HTTP=true` en `.env` y en el entorno del escritorio. |
+| Salud responde, pero no permite acceder | `BRICA_ALLOW_HTTP=true` en `.env` (solo desarrollo local sin TLS). |
 | Usuario incorrecto | Crear la cuenta con `security-admin` y revisar mayúsculas. |
 | La administración exige terminal interactiva | Ejecutar `docker compose exec` sin `-T`, redirecciones ni tuberías. |
 | Se cambió `.env`, pero no el servidor | Reaplicar `docker compose up -d brica-server`; editar la contraseña no cambia una base existente. |
-| El cliente conecta a otro puerto | Configurar `BRICA_SERVER_URL` y revisar la propiedad JVM `brica.server.url`. |
 
 ## Referencia rápida
 

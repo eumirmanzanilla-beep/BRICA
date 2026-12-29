@@ -58,5 +58,5 @@ limitaciones de OCR y aislamiento se documentan en `specs/002/plan.md`.
 Las pruebas de lectores usan archivos sintéticos. Las pruebas que llaman al
 lector directamente no demuestran aislamiento del sistema operativo; las
 pruebas de integración con PostgreSQL tampoco sustituyen el recorrido visual
-JavaFX ni la verificación del entorno aislado de destino. No uses documentos
+de la interfaz web ni la verificación del entorno aislado de destino. No uses documentos
 reales sin autorización individual.

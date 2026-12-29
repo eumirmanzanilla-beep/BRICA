@@ -20,7 +20,11 @@ public interface DocumentConfigurationStore {
     Optional<RegistrationOperation> registration(UUID id, boolean lock);
     DocumentPackage documentPackage(Long id, boolean lock);
     List<DocumentPackage> packages(int page, int size, Long clientId, boolean confirmedOnly);
+    List<DocumentPackage> packages(int page, int size, Long clientId, boolean confirmedOnly, String q);
+    long countPackages(Long clientId, boolean confirmedOnly, String q);
     List<DocumentPackage> scopedPackages(int page, int size, Long clientId, Long workId);
+    List<DocumentPackage> scopedPackages(int page, int size, Long clientId, Long workId, String q);
+    long countScopedPackages(Long clientId, Long workId, String q);
     List<Long> packageIdsContaining(Long templateId);
     void discard(DocumentPackage documentPackage);
     boolean activeClient(Long id);

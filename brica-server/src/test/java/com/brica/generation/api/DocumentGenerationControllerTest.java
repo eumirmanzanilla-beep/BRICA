@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(DocumentGenerationController.class)
+@WebMvcTest({DocumentGenerationController.class, GenerationHistoryController.class})
 @WithMockUser
 @Import({ApiExceptionHandler.class, SecurityConfiguration.class, PasswordConfiguration.class})
 class DocumentGenerationControllerTest {
@@ -62,17 +62,19 @@ class DocumentGenerationControllerTest {
 
     @Test
     void shouldDeclareExplicitNamesOnAllPathAndQueryParameters() {
-        for (Method method : DocumentGenerationController.class.getDeclaredMethods()) {
-            for (Parameter parameter : method.getParameters()) {
-                PathVariable path = parameter.getAnnotation(PathVariable.class);
-                if (path != null) {
-                    assertFalse(path.value().isBlank() && path.name().isBlank(),
-                            () -> "Missing explicit @PathVariable name in " + method.getName());
-                }
-                RequestParam query = parameter.getAnnotation(RequestParam.class);
-                if (query != null) {
-                    assertFalse(query.value().isBlank() && query.name().isBlank(),
-                            () -> "Missing explicit @RequestParam name in " + method.getName());
+        for (Class<?> controller : List.of(DocumentGenerationController.class, GenerationHistoryController.class)) {
+            for (Method method : controller.getDeclaredMethods()) {
+                for (Parameter parameter : method.getParameters()) {
+                    PathVariable path = parameter.getAnnotation(PathVariable.class);
+                    if (path != null) {
+                        assertFalse(path.value().isBlank() && path.name().isBlank(),
+                                () -> "Missing explicit @PathVariable name in " + controller.getSimpleName() + "." + method.getName());
+                    }
+                    RequestParam query = parameter.getAnnotation(RequestParam.class);
+                    if (query != null) {
+                        assertFalse(query.value().isBlank() && query.name().isBlank(),
+                                () -> "Missing explicit @RequestParam name in " + controller.getSimpleName() + "." + method.getName());
+                    }
                 }
             }
         }
@@ -189,6 +191,35 @@ class DocumentGenerationControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.detail").value("Ocurrió un error interno al procesar la solicitud."));
+    }
+
+    @Test
+    void shouldPreviewFinalizedOutputAndListGlobalHistory() throws Exception {
+        OffsetDateTime confirmedAt = OffsetDateTime.parse("2026-12-01T15:30:00Z");
+        when(generationService.outputPreview(7L, 11L, 21L))
+                .thenReturn(new GenerationService.Preview(21L, List.of(new GenerationService.PreviewPage("cG5n", 800, 1100))));
+        when(generationService.listHistory(0, 20, true))
+                .thenReturn(new GenerationService.HistoryPage(List.of(new GenerationService.HistoryItemView(
+                        11L, 7L, "Obra Baja", true, 3L, "Paquete A", 2L,
+                        GenerationStatus.FINALIZED, 2L, confirmedAt, confirmedAt, confirmedAt, List.of())), 1L));
+
+        mockMvc.perform(get("/api/v1/works/7/generations/11/documents/21/output-preview"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentId").value(21))
+                .andExpect(jsonPath("$.pages[0].pngBase64").value("cG5n"))
+                .andExpect(jsonPath("$.pages[0].width").value(800));
+
+        mockMvc.perform(get("/api/v1/generations?page=0&size=20&includeDeleted=true"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "1"))
+                .andExpect(jsonPath("$[0].id").value(11))
+                .andExpect(jsonPath("$[0].workId").value(7))
+                .andExpect(jsonPath("$[0].workName").value("Obra Baja"))
+                .andExpect(jsonPath("$[0].workDeleted").value(true))
+                .andExpect(jsonPath("$[0].packageName").value("Paquete A"));
+
+        verify(generationService).outputPreview(7L, 11L, 21L);
+        verify(generationService).listHistory(0, 20, true);
     }
 
     private static GenerationService.View sampleView(Long id, Long workId, GenerationStatus state, Long revision) {

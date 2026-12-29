@@ -61,6 +61,16 @@ public class TemplateController {
         }
         return ResponseEntity.ok(result.operation());
     }
+    @PostMapping(value = "/document-templates/{id}/versions/direct", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public TemplateManagementService.VersionView registerDirect(
+            @PathVariable("id") Long id,
+            @RequestPart("file") MultipartFile file,
+            @RequestParam("name") String name,
+            @RequestParam("confirmationId") UUID confirmationId) throws IOException {
+        var op = versions.registerDirect(id, confirmationId, file.getOriginalFilename(), file.getBytes(), name);
+        return templates.version(id, op.versionNumber());
+    }
     @GetMapping("/document-templates/{id}/versions")
     public List<TemplateManagementService.VersionView> versions(@PathVariable("id") Long id) { return templates.versions(id); }
     @GetMapping("/document-templates/{id}/versions/{number}")
@@ -93,7 +103,7 @@ public class TemplateController {
     public RegisterTemplateVersionService.OperationView recover(@PathVariable("id") UUID id) { return versions.recover(id); }
 
     public record TemplateRequest(@NotBlank @Size(max = 150) String name,
-            @NotBlank @Size(max = 100) String documentType, @NotNull TemplateState state,
+            @Size(max = 100) String documentType, @NotNull TemplateState state,
             @Positive Long clientId, @Positive Long workId) { }
     public record ConfirmationRequest(@NotNull UUID confirmationId, @NotBlank String fingerprint,
             @NotNull @Size(max = 5000) Map<@Positive Long, @NotNull Boolean> required, boolean staticAccepted,

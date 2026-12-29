@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <!-- Marca BRICA -->
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="label-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="body-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md">Catálogo documental</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Pie de barra lateral -->
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Cabecera única -->
+      <header class="bg-surface-card border-b border-border-subtle px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Clientes</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Directorio de promotores, entidades públicas y empresas con datos de contacto.
+          </p>
+        </div>
+        <!-- COMPONENT: button-with-icon -->
+        <a href="../cliente-ficha/ClienteFicha.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-engineering-blue hover:bg-engineering-blue-hover text-on-primary font-label text-label-md border border-engineering-blue transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Registrar cliente</span>
+        </a>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="p-6 flex flex-col gap-4">
+        <!-- Barra de búsqueda simple -->
+        <section aria-label="Buscar clientes" class="bg-surface-card border border-border-subtle rounded-lg p-4 flex items-end justify-between gap-4">
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full max-w-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Buscar cliente</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="clientes-search" type="search" placeholder="Nombre del cliente o representante legal..." class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-card border border-border-subtle font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </label>
+          <span id="clientes-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant shrink-0">6 clientes mostrados</span>
+        </section>
+
+        <!-- Tabla de directorio de clientes -->
+        <section aria-label="Directorio de clientes">
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto border border-border-subtle rounded-lg bg-surface-card">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="h-11 bg-surface border-b border-border-subtle">
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">
+                    <span data-design-text-token="label-md">Nombre del cliente</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant">
+                    <span data-design-text-token="label-md">Representante legal</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant text-center">
+                    <span data-design-text-token="label-md">Obras</span>
+                  </th>
+                  <th scope="col" class="px-4 font-label text-label-md text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="clientes-tbody" class="divide-y divide-border-subtle">
+                <!-- Cliente 1 (expandido por defecto) -->
+                <tr data-client-id="cli-1" data-expanded="true" class="cliente-main-row h-11 bg-surface-selected hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="true" aria-label="Expandir detalle de Ayuntamiento de Valdepeñas" class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change rotate-90" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Ayuntamiento de Valdepeñas</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Carlos Morales Navarro</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">4</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-1" class="cliente-detail-row bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Centro Cultural La Confianza</span>
+                          </li>
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Pavimentación Plaza Constitución</span>
+                          </li>
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-on-surface-variant shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Parque Infantil Sur</span>
+                          </li>
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Reforma Mercado Municipal</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Carlos Morales Navarro</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">926 32 92 00</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">urbanismo@valdepenas.es</span>
+                          </li>
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Lucía Jiménez Díaz</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">618 44 10 29</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">l.jimenez@valdepenas.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Cliente 2 -->
+                <tr data-client-id="cli-2" data-expanded="false" class="cliente-main-row h-11 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de Constructora Sierra Norte S.L." class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Constructora Sierra Norte S.L.</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Elena Ruiz Fernández</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">3</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-2" class="cliente-detail-row hidden bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Rehabilitación Nave Sector 4</span>
+                          </li>
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Almacén Logístico Norte</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Elena Ruiz Fernández</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">914 82 11 04</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">obras@sierranorte.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Cliente 3 -->
+                <tr data-client-id="cli-3" data-expanded="false" class="cliente-main-row h-11 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de Promociones Alcarria S.A." class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Promociones Alcarria S.A.</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Javier Ortega Muñoz</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">2</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-3" class="cliente-detail-row hidden bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Edificio Calle Mayor 18</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Javier Ortega Muñoz</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">949 21 55 30</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">tecnico@alcarria.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Cliente 4 -->
+                <tr data-client-id="cli-4" data-expanded="false" class="cliente-main-row h-11 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de Clínica Salud Integral S.L." class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Clínica Salud Integral S.L.</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Marta Serrano Gil</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">1</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-4" class="cliente-detail-row hidden bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-on-surface-variant shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Clínica Dental Argüelles</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Marta Serrano Gil</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">915 44 08 19</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">proyectos@clinicasalud.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Cliente 5 -->
+                <tr data-client-id="cli-5" data-expanded="false" class="cliente-main-row h-11 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de Ayuntamiento de Manzanares" class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Ayuntamiento de Manzanares</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Luis Gómez Castellanos</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">2</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-5" class="cliente-detail-row hidden bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Cubierta Polideportivo Municipal</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Luis Gómez Castellanos</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">926 61 04 00</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">contratacion@manzanares.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Cliente 6 -->
+                <tr data-client-id="cli-6" data-expanded="false" class="cliente-main-row h-11 hover:bg-surface-hover transition-colors duration-state-change cursor-pointer">
+                  <td class="px-4 font-body text-body-strong text-on-surface">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" aria-expanded="false" aria-label="Expandir detalle de Logística Manchega S.A." class="cliente-toggle-btn inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                      </button>
+                      <span data-design-text-token="body-strong">Logística Manchega S.A.</span>
+                    </div>
+                  </td>
+                  <td class="px-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-md">Beatriz López Pardo</span>
+                  </td>
+                  <td class="px-4 font-mono text-mono-md text-on-surface text-center tabular-nums">
+                    <span data-design-text-token="mono-md">2</span>
+                  </td>
+                  <td class="px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../cliente-ficha/ClienteFicha.html?modo=editar" class="inline-flex items-center px-2.5 py-1 rounded text-on-surface hover:bg-surface-hover border border-border-subtle font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Editar</span>
+                      </a>
+                      <a href="../paquetes/Paquetes.html" class="inline-flex items-center px-2.5 py-1 rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change">
+                        <span data-design-text-token="label-md">Paquetes</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-detail-for="cli-6" class="cliente-detail-row hidden bg-surface">
+                  <td colspan="4" class="px-6 py-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div class="lg:col-span-5 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Obras registradas</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Muelles de Carga P-12</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-span-7 flex flex-col gap-2">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Medios de contacto</span>
+                        <ul class="border border-border-subtle rounded-md bg-surface-card divide-y divide-border-subtle">
+                          <li class="px-3.5 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <span data-design-text-token="body-strong" class="font-body text-body-strong text-on-surface">Beatriz López Pardo</span>
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">926 50 77 12</span>
+                            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">infraestructuras@logmanchega.es</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var search = document.getElementById('clientes-search');
+      var tbody = document.getElementById('clientes-tbody');
+      var count = document.getElementById('clientes-count');
+      var mainRows = Array.prototype.slice.call(tbody.querySelectorAll('tr.cliente-main-row'));
+
+      function setExpanded(row, expanded) {
+        var cid = row.getAttribute('data-client-id');
+        var detail = tbody.querySelector('tr[data-detail-for="' + cid + '"]');
+        var btn = row.querySelector('.cliente-toggle-btn');
+        var icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
+        row.setAttribute('data-expanded', expanded ? 'true' : 'false');
+        if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (icon) icon.classList.toggle('rotate-90', expanded);
+        if (detail) {
+          var isHidden = row.classList.contains('hidden');
+          detail.classList.toggle('hidden', isHidden || !expanded);
+        }
+      }
+
+      mainRows.forEach(function (row) {
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('a')) return;
+          var current = row.getAttribute('data-expanded') === 'true';
+          setExpanded(row, !current);
+        });
+      });
+
+      search.addEventListener('input', function () {
+        var q = (search.value || '').toLowerCase().trim();
+        var visible = 0;
+        mainRows.forEach(function (r) {
+          var match = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+          r.classList.toggle('hidden', !match);
+          setExpanded(r, r.getAttribute('data-expanded') === 'true');
+          if (match) visible++;
+        });
+        count.textContent = visible + ' clientes mostrados';
+      });
+    })();
+  </script>
+</body></html>

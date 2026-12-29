@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import com.brica.clients.domain.Client;
@@ -172,7 +174,7 @@ class ReferenceFieldPersistenceIntegrationTest {
 
     @Test
     void shouldRejectBlankAndTooLongVisibleNamesInDatabase() {
-        for (String name : new String[] {"", "  ", "\t\n", "A".repeat(51)}) {
+        for (String name : new String[] {"", "  ", "\t\n", "A".repeat(151)}) {
             String key = "K_" + UUID.randomUUID().toString().replace("-", "").toUpperCase();
             assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
                     INSERT INTO reference_fields (key, visible_name, data_type, origin, source_path)
@@ -199,20 +201,47 @@ class ReferenceFieldPersistenceIntegrationTest {
         String key = "K_" + UUID.randomUUID().toString().replace("-", "").toUpperCase();
         var ready = new CountDownLatch(2);
         var start = new CountDownLatch(1);
-        var first = concurrentSave(key, ReferenceAttribute.WORK_NAME, ready, start);
-        var second = concurrentSave(key, ReferenceAttribute.CLIENT_NAME, ready, start);
-        assertTrue(ready.await(10, TimeUnit.SECONDS));
-        start.countDown();
-        var outcomes = List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS));
-        assertEquals(1, outcomes.stream().filter("saved"::equals).count());
-        assertEquals(1, outcomes.stream().filter("duplicate"::equals).count());
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var first = concurrentSave(key, ReferenceAttribute.WORK_NAME, ready, start, executor);
+            var second = concurrentSave(key, ReferenceAttribute.CLIENT_NAME, ready, start, executor);
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            var outcomes = List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS));
+            assertEquals(1, outcomes.stream().filter("saved"::equals).count());
+            assertEquals(1, outcomes.stream().filter("duplicate"::equals).count());
+        }
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM reference_fields WHERE key = ?", Integer.class, key));
         assertThrows(DuplicateReferenceKeyException.class,
                 () -> register.register(key, "Otra", ReferenceAttribute.WORK_NAME));
     }
 
+    @Test
+    @Transactional
+    void shouldSearchByKeyVisibleNameOrDescriptionAndUpdateDescription() {
+        var extra = register.registerAdditional("CORREO_OBRA", "Correo residente",
+                com.brica.documents.domain.ReferenceDataType.EMAIL, "Contacto principal de obra");
+        var updated = update.update(extra.getId(), "Correo supervisor", "Destinatario para bitácora");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals("Correo supervisor", updated.getVisibleName());
+        assertEquals("Destinatario para bitácora", updated.getDescription());
+
+        var byBracedKey = list.search(0, 50, "{{correo_obra}}");
+        assertTrue(byBracedKey.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+        assertTrue(byBracedKey.total() >= 1);
+
+        var byVisibleName = list.search(0, 50, "supervisor");
+        assertTrue(byVisibleName.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+
+        var byDescription = list.search(0, 50, "bitácora");
+        assertTrue(byDescription.items().stream().anyMatch(f -> f.getId().equals(extra.getId())));
+
+        assertEquals(0L, list.search(0, 50, "inexistente_xyz_999").total());
+    }
+
     private CompletableFuture<String> concurrentSave(String key, ReferenceAttribute attribute,
-            CountDownLatch ready, CountDownLatch start) {
+            CountDownLatch ready, CountDownLatch start, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {
             ready.countDown();
             try {
@@ -227,7 +256,7 @@ class ReferenceFieldPersistenceIntegrationTest {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException(exception);
             }
-        });
+        }, executor);
     }
 
     private Work createWork(String name, String clientName) {

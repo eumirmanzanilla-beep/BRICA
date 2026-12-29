@@ -1,0 +1,630 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de generaciones — BRICA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="095dc1704dbb9824===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#26292C',
+        'primary-hover': '#3A3F45',
+        'primary-tint': '#ECEEF1',
+        'on-primary': '#FFFFFF',
+        'sidebar-bg': '#26292C',
+        'sidebar-hover': '#35393E',
+        'on-sidebar': '#F5F6F8',
+        'on-sidebar-muted': '#9BA3AE',
+        'accent-soft': '#DCE9F8',
+        'on-accent-soft': '#1E3A5F',
+        'accent-chart': '#7FB0E8',
+        'engineering-blue': '#26292C',
+        'engineering-blue-hover': '#3A3F45',
+        'engineering-blue-tint': '#ECEEF1',
+        'surface': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'surface-hover': '#F0F2F5',
+        'surface-selected': '#ECEEF1',
+        'border-subtle': '#E4E7EC',
+        'border-strong': '#CBD2D9',
+        'on-surface': '#1C2024',
+        'on-surface-variant': '#5A6572',
+        'success': '#1E6B4B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5EE',
+        'on-success-tint': '#1E6B4B',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFF5DF',
+        'on-warning-tint': '#624000',
+        'danger': '#A63A3A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FCECEC',
+        'on-danger-tint': '#852224',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'sidebar': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex">
+    <!-- Barra lateral fija de 220px -->
+    <aside class="w-sidebar shrink-0 bg-sidebar-bg text-on-sidebar min-h-screen flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-on-sidebar text-sidebar-bg flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" stroke="currentColor" stroke-width="1.6"></rect>
+              <line x1="2" y1="9" x2="18" y2="9" stroke="currentColor" stroke-width="1.6"></line>
+              <line x1="9" y1="9" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"></line>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-sidebar leading-tight">BRICA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Archivo técnico</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-1">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md">Inicio</span>
+          </a>
+          <a href="../clientes/Clientes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+            <span data-design-text-token="body-md">Clientes</span>
+          </a>
+          <a href="../obras/Obras.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="body-md">Obras</span>
+          </a>
+          <a href="../paquetes/Paquetes.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md">Paquetes</span>
+          </a>
+          <a href="../historial-generaciones/HistorialGeneraciones.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-sidebar-hover text-on-sidebar font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Historial</span>
+          </a>
+          <a href="../obra-documentos/ObraDocumentos.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md">Catálogo documental</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sidebar-muted">Servidor conectado</span>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-body text-body-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área principal: Sidebar exclusiva de paquetes confirmados + Previsualización de versión (solo lectura) -->
+    <div class="flex-1 min-w-0 flex min-h-screen">
+      <!-- SIDEBAR EXCLUSIVA DE PAQUETES CONFIRMADOS -->
+      <aside aria-label="Paquetes confirmados" class="w-[340px] shrink-0 bg-surface border-r border-border-subtle flex flex-col">
+        <!-- Cabecera de la sidebar -->
+        <div class="px-4 py-3.5 bg-surface-card border-b border-border-subtle flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Historial confirmado</h1>
+            <span id="pkg-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">3 paquetes confirmados</span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface border border-border-subtle text-on-surface-variant font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock</span>
+            <span>Solo lectura</span>
+          </span>
+        </div>
+
+        <!-- Lista de paquetes confirmados (acordeón de plantillas) -->
+        <div id="pkg-sidebar-list" class="p-3 flex flex-col gap-2.5"></div>
+      </aside>
+
+      <!-- PANEL DERECHO: HEADER INMUTABLE + CONTENIDO CONFIRMADO (SOLO LECTURA) -->
+      <main class="flex-1 min-w-0 flex flex-col bg-surface">
+        <!-- HEADER INMUTABLE -->
+        <header class="bg-surface-card border-b border-border-subtle px-6 py-3.5 flex items-center justify-between gap-4 shrink-0">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="hdr-pkg" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant whitespace-nowrap truncate">Licitación Obra Pública · EXP-2026-041</span>
+              <span class="text-on-surface-variant" aria-hidden="true">·</span>
+              <span id="hdr-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>Confirmada</span>
+              </span>
+            </div>
+            <h2 id="hdr-tpl" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Cuadro de mediciones base</h2>
+          </div>
+
+          <!-- Selector de versión confirmada (solo lectura) -->
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="ver-select" class="sr-only">Versión confirmada</label>
+            <select id="ver-select" class="px-3 py-1.5 rounded-md bg-surface border border-border-subtle font-mono text-mono-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"></select>
+          </div>
+        </header>
+
+        <!-- BODY: CONTENIDO DEL DOCUMENTO CONFIRMADO -->
+        <div class="flex-1 p-6">
+          <article id="docx-body" aria-label="Contenido del documento confirmado" class="max-w-3xl mx-auto bg-surface-card border border-border-subtle rounded-md px-10 py-9 flex flex-col gap-5"></article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var data = [
+        {
+          id: 'pkg-1',
+          name: 'Licitación Obra Pública',
+          obra: 'Centro Cultural La Confianza',
+          expediente: 'EXP-2026-041',
+          confirmedAt: '03/12/2026 · 10:42',
+          templates: [
+            {
+              id: 'tpl-1',
+              name: 'Cuadro de mediciones base',
+              confirmedAt: '03/12/2026',
+              versions: [
+                {
+                  id: 'v1',
+                  name: 'v2.0 · Confirmada',
+                  file: 'Cuadro_Mediciones_v2.docx',
+                  date: '03/12/2026 · 10:42',
+                  docTitle: 'CUADRO DE MEDICIONES BASE — EMISIÓN CONFIRMADA',
+                  docSubtitle: 'Centro Cultural La Confianza · Ayuntamiento de Valdepeñas (EXP-2026-041)',
+                  sections: [
+                    {
+                      heading: '1. Objeto del documento',
+                      paragraphs: [
+                        'Documento emitido y confirmado en el expediente EXP-2026-041 con la estructura normalizada de capítulos y partidas para la licitación pública.'
+                      ]
+                    },
+                    {
+                      heading: '2. Resumen de capítulos confirmados',
+                      table: [
+                        ['Código', 'Capítulo / Partida tipo', 'Unidad', 'Importe'],
+                        ['01.01', 'Excavación en zanja a cielo abierto', 'm³', '28.450,00 €'],
+                        ['02.04', 'Hormigón armado HA-25 en cimentación', 'm³', '142.800,00 €'],
+                        ['03.12', 'Carpintería con rotura de puente térmico', 'm²', '64.200,00 €'],
+                        ['04.08', 'Instalación de climatización VRV', 'ud', '89.120,00 €']
+                      ]
+                    }
+                  ]
+                },
+                {
+                  id: 'v2',
+                  name: 'v1.2 · Confirmación previa',
+                  file: 'Cuadro_Mediciones_v1_2.docx',
+                  date: '20/11/2026 · 16:05',
+                  docTitle: 'CUADRO DE MEDICIONES BASE — EMISIÓN PREVIA',
+                  docSubtitle: 'Versión histórica confirmada antes del ajuste final de mediciones',
+                  sections: [
+                    {
+                      heading: '1. Alcance de la emisión v1.2',
+                      paragraphs: [
+                        'Emisión confirmada correspondiente a la revisión intermedia de partidas de cimentación y albañilería.'
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'tpl-2',
+              name: 'Pliego de condiciones técnicas',
+              confirmedAt: '03/12/2026',
+              versions: [
+                {
+                  id: 'v3',
+                  name: 'v1.4 · Confirmada',
+                  file: 'Pliego_Tecnico_v1_4.docx',
+                  date: '03/12/2026 · 10:42',
+                  docTitle: 'PLIEGO DE PRESCRIPCIONES TÉCNICAS PARTICULARES',
+                  docSubtitle: 'Condiciones de ejecución, control de calidad y recepción confirmadas',
+                  sections: [
+                    {
+                      heading: 'Artículo 1. Objeto y ámbito de aplicación',
+                      paragraphs: [
+                        'El presente pliego regula las condiciones técnicas exigibles para la correcta ejecución de las unidades de obra incluidas en el expediente EXP-2026-041.'
+                      ]
+                    },
+                    {
+                      heading: 'Artículo 2. Control de recepción de materiales',
+                      paragraphs: [
+                        'Todos los suministros contarán con marcado CE, declaración de prestaciones y certificados de ensayo previos a su puesta en obra.'
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'tpl-3',
+              name: 'Carátula oficial del expediente',
+              confirmedAt: '03/12/2026',
+              versions: [
+                {
+                  id: 'v4',
+                  name: 'v1.1 · Confirmada',
+                  file: 'Caratula_Oficial.docx',
+                  date: '03/12/2026 · 10:42',
+                  docTitle: 'CARÁTULA OFICIAL — EXP-2026-041',
+                  docSubtitle: 'Promotor: Ayuntamiento de Valdepeñas · Representante: Carlos Morales Navarro',
+                  sections: [
+                    {
+                      heading: 'Datos de identificación emitidos',
+                      paragraphs: [
+                        'Obra: Centro Cultural La Confianza. Emplazamiento: Valdepeñas, Ciudad Real (C/ Real, 42). Emisión archivada en modo solo lectura.'
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'pkg-2',
+          name: 'Certificación Mensual',
+          obra: 'Rehabilitación Nave Sector 4',
+          expediente: 'EXP-2026-038',
+          confirmedAt: '01/12/2026 · 17:15',
+          templates: [
+            {
+              id: 'tpl-4',
+              name: 'Relación valorada de obra',
+              confirmedAt: '01/12/2026',
+              versions: [
+                {
+                  id: 'v5',
+                  name: 'v3.0 · Confirmada',
+                  file: 'Relacion_Valorada_v3.docx',
+                  date: '01/12/2026 · 17:15',
+                  docTitle: 'RELACIÓN VALORADA MENSUAL DE OBRA — CONFIRMADA',
+                  docSubtitle: 'Rehabilitación Nave Sector 4 · Constructora Sierra Norte S.L.',
+                  sections: [
+                    {
+                      heading: '1. Resumen de certificación a origen',
+                      paragraphs: [
+                        'Certificación ordinaria confirmada al cierre del periodo mensual con el desglose aprobado por dirección facultativa.'
+                      ]
+                    },
+                    {
+                      heading: '2. Desglose por capítulos',
+                      table: [
+                        ['Capítulo', 'Descripción', '% Origen', 'Importe certificado'],
+                        ['01', 'Movimiento de tierras', '100%', '7.770,00 €'],
+                        ['02', 'Cimentación y estructura', '65%', '17.121,65 €'],
+                        ['03', 'Fachadas y carpintería', '20%', '5.828,00 €']
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'tpl-5',
+              name: 'Acta de certificación',
+              confirmedAt: '01/12/2026',
+              versions: [
+                {
+                  id: 'v6',
+                  name: 'v1.1 · Confirmada',
+                  file: 'Acta_Certificacion_v1_1.docx',
+                  date: '01/12/2026 · 17:15',
+                  docTitle: 'ACTA DE CERTIFICACIÓN ORDINARIA MENSUAL',
+                  docSubtitle: 'Documento firmado y archivado en expediente EXP-2026-038',
+                  sections: [
+                    {
+                      heading: 'Conformidad de ejecución',
+                      paragraphs: [
+                        'Se acredita la ejecución conforme de las unidades incluidas en la relación valorada adjunta, suscrita por Dirección de Obra, Propiedad y Contratista.'
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'pkg-3',
+          name: 'Recepción y Cierre',
+          obra: 'Edificio Calle Mayor 18',
+          expediente: 'EXP-2026-029',
+          confirmedAt: '27/11/2026 · 09:30',
+          templates: [
+            {
+              id: 'tpl-6',
+              name: 'Acta de recepción definitiva',
+              confirmedAt: '27/11/2026',
+              versions: [
+                {
+                  id: 'v7',
+                  name: 'v1.0 · Confirmada',
+                  file: 'Acta_Recepcion_v1.docx',
+                  date: '27/11/2026 · 09:30',
+                  docTitle: 'ACTA DE RECEPCIÓN DEFINITIVA DE OBRA',
+                  docSubtitle: 'Edificio Calle Mayor 18 · Promociones Alcarria S.A. (EXP-2026-029)',
+                  sections: [
+                    {
+                      heading: 'Declaración de recepción',
+                      paragraphs: [
+                        'Comprobada la completa ejecución de la obra sin reservas pendientes, queda archivada su recepción formal en el historial.'
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      var expandedPkgId = 'pkg-1';
+      var activePkgId = 'pkg-1';
+      var activeTplId = 'tpl-1';
+      var activeVerId = 'v1';
+
+      var pkgCount = document.getElementById('pkg-count');
+      var pkgSidebarList = document.getElementById('pkg-sidebar-list');
+      var hdrPkg = document.getElementById('hdr-pkg');
+      var hdrStatus = document.getElementById('hdr-status');
+      var hdrTpl = document.getElementById('hdr-tpl');
+      var verSelect = document.getElementById('ver-select');
+      var docxBody = document.getElementById('docx-body');
+
+      function getPkg(id) {
+        return data.find(function (p) { return p.id === id; });
+      }
+
+      function getActivePkg() {
+        return activePkgId ? getPkg(activePkgId) : null;
+      }
+
+      function getActiveTpl() {
+        var pkg = getActivePkg();
+        if (!pkg || !activeTplId) return null;
+        return pkg.templates.find(function (t) { return t.id === activeTplId; }) || null;
+      }
+
+      function getActiveVer() {
+        var tpl = getActiveTpl();
+        if (!tpl || !tpl.versions.length) return null;
+        return tpl.versions.find(function (v) { return v.id === activeVerId; }) || tpl.versions[0];
+      }
+
+      function renderSidebar() {
+        pkgCount.textContent = data.length + (data.length === 1 ? ' paquete confirmado' : ' paquetes confirmados');
+        pkgSidebarList.innerHTML = '';
+
+        data.forEach(function (pkg) {
+          var isExpanded = pkg.id === expandedPkgId;
+          var isActivePkg = pkg.id === activePkgId;
+
+          var wrapper = document.createElement('div');
+          wrapper.className = 'rounded-md border transition-colors duration-state-change '
+            + (isExpanded ? 'bg-surface-card border-border-strong' : 'bg-surface-card border-border-subtle');
+
+          var row = document.createElement('div');
+          row.className = 'p-3 flex items-start justify-between gap-2 cursor-pointer hover:bg-surface-hover rounded-md transition-colors duration-state-change';
+
+          var tplCountTxt = pkg.templates.length + (pkg.templates.length === 1 ? ' plantilla' : ' plantillas');
+          row.innerHTML = '<div class="flex items-start gap-2 min-w-0 flex-1">'
+            + '<span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">' + (isExpanded ? 'expand_more' : 'chevron_right') + '</span>'
+            + '<div class="flex flex-col gap-0.5 min-w-0">'
+            + '<span class="pkg-title font-body text-body-strong text-on-surface truncate"></span>'
+            + '<span class="font-label text-label-sm text-on-surface-variant truncate">' + pkg.expediente + ' · ' + tplCountTxt + '</span>'
+            + '<span class="font-mono text-mono-sm text-on-surface-variant">' + pkg.confirmedAt + '</span>'
+            + '</div>'
+            + '</div>'
+            + '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">Confirmado</span>';
+
+          row.querySelector('.pkg-title').textContent = pkg.name;
+
+          row.addEventListener('click', function () {
+            expandedPkgId = (expandedPkgId === pkg.id) ? null : pkg.id;
+            renderSidebar();
+          });
+
+          wrapper.appendChild(row);
+
+          if (isExpanded) {
+            var dropdown = document.createElement('div');
+            dropdown.className = 'border-t border-border-subtle bg-surface p-2 flex flex-col gap-1.5 rounded-b-md';
+
+            var tplHeader = document.createElement('div');
+            tplHeader.className = 'px-1.5 py-1 flex items-center justify-between gap-2';
+            tplHeader.innerHTML = '<span class="font-label text-label-sm text-on-surface-variant">Plantillas confirmadas</span>';
+            dropdown.appendChild(tplHeader);
+
+            pkg.templates.forEach(function (tpl) {
+              var isTplSel = isActivePkg && tpl.id === activeTplId;
+              var item = document.createElement('button');
+              item.type = 'button';
+              item.className = 'w-full text-left p-2.5 rounded border flex items-start justify-between gap-2 transition-colors duration-state-change '
+                + (isTplSel ? 'bg-accent-soft border-border-strong' : 'bg-surface-card hover:bg-surface-hover border-border-subtle');
+
+              var verLabel = tpl.versions.length ? tpl.versions[0].name.split(' · ')[0] : 'v1.0';
+              item.innerHTML = '<div class="flex flex-col gap-1 min-w-0 flex-1">'
+                + '<span class="tpl-name font-body text-body-strong ' + (isTplSel ? 'text-on-accent-soft' : 'text-on-surface') + ' truncate"></span>'
+                + '<div class="flex items-center gap-2 flex-wrap">'
+                + '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Confirmada</span>'
+                + '<span class="font-mono text-mono-sm ' + (isTplSel ? 'text-on-accent-soft' : 'text-on-surface-variant') + '">' + verLabel + '</span>'
+                + '<span class="font-label text-label-sm ' + (isTplSel ? 'text-on-accent-soft' : 'text-on-surface-variant') + '">' + tpl.confirmedAt + '</span>'
+                + '</div>'
+                + '</div>';
+
+              item.querySelector('.tpl-name').textContent = tpl.name;
+
+              item.addEventListener('click', function () {
+                if (isTplSel) {
+                  activePkgId = null;
+                  activeTplId = null;
+                  activeVerId = null;
+                } else {
+                  activePkgId = pkg.id;
+                  activeTplId = tpl.id;
+                  activeVerId = tpl.versions.length ? tpl.versions[0].id : null;
+                }
+                renderAll();
+              });
+
+              dropdown.appendChild(item);
+            });
+
+            wrapper.appendChild(dropdown);
+          }
+
+          pkgSidebarList.appendChild(wrapper);
+        });
+      }
+
+      function renderPreview() {
+        var pkg = getActivePkg();
+        var tpl = getActiveTpl();
+        var ver = getActiveVer();
+
+        hdrPkg.textContent = pkg ? (pkg.name + ' · ' + pkg.expediente) : 'Historial confirmado';
+
+        if (!tpl) {
+          if (hdrStatus) hdrStatus.classList.add('hidden');
+          hdrTpl.textContent = 'Sin plantilla seleccionada';
+          verSelect.innerHTML = '';
+          verSelect.disabled = true;
+          verSelect.classList.add('hidden');
+          docxBody.innerHTML = '<div class="py-16 flex flex-col items-center justify-center gap-2 text-center">'
+            + '<span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">description</span>'
+            + '<p class="font-body text-body-strong text-on-surface">Ningún elemento seleccionado</p>'
+            + '<p class="font-body text-body-md text-on-surface-variant">Selecciona una plantilla confirmada del menú lateral para consultar su versión emitida.</p>'
+            + '</div>';
+          return;
+        }
+
+        if (hdrStatus) hdrStatus.classList.remove('hidden');
+        verSelect.disabled = false;
+        verSelect.classList.remove('hidden');
+        hdrTpl.textContent = tpl.name;
+
+        verSelect.innerHTML = '';
+        tpl.versions.forEach(function (v) {
+          var opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.name + ' (' + v.date + ')';
+          if (ver && v.id === ver.id) opt.selected = true;
+          verSelect.appendChild(opt);
+        });
+
+        if (!ver) return;
+
+        var html = '<div class="pb-4 border-b border-border-subtle flex flex-col gap-1">'
+          + '<span class="font-mono text-mono-sm text-on-surface-variant">' + ver.file + ' · ' + ver.date + '</span>'
+          + '<h3 class="font-headline text-headline-md text-on-surface">' + (ver.docTitle || tpl.name) + '</h3>'
+          + (ver.docSubtitle ? '<p class="font-body text-body-md text-on-surface-variant">' + ver.docSubtitle + '</p>' : '')
+          + '</div>';
+
+        (ver.sections || []).forEach(function (sec) {
+          html += '<section class="flex flex-col gap-2">';
+          html += '<h4 class="font-headline text-title-md text-on-surface">' + sec.heading + '</h4>';
+          if (sec.paragraphs) {
+            sec.paragraphs.forEach(function (p) {
+              html += '<p class="font-body text-body-md text-on-surface leading-relaxed">' + p + '</p>';
+            });
+          }
+          if (sec.table && sec.table.length) {
+            html += '<div class="overflow-x-auto border border-border-subtle rounded mt-1"><table class="w-full text-left border-collapse">';
+            sec.table.forEach(function (row, idx) {
+              if (idx === 0) {
+                html += '<thead class="bg-surface"><tr>' + row.map(function (c) {
+                  return '<th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">' + c + '</th>';
+                }).join('') + '</tr></thead><tbody>';
+              } else {
+                html += '<tr class="border-t border-border-subtle">' + row.map(function (c, cIdx) {
+                  return '<td class="px-3 py-2 ' + (cIdx === 0 ? 'font-mono text-mono-sm text-on-surface-variant' : 'font-body text-body-md text-on-surface') + '">' + c + '</td>';
+                }).join('') + '</tr>';
+              }
+            });
+            html += '</tbody></table></div>';
+          }
+          html += '</section>';
+        });
+
+        docxBody.innerHTML = html;
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderPreview();
+      }
+
+      verSelect.addEventListener('change', function () {
+        activeVerId = verSelect.value;
+        renderPreview();
+      });
+
+      renderAll();
+    })();
+  </script>
+
+</body></html>
